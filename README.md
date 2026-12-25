@@ -1,6 +1,6 @@
 # DealSpec
 
-**Evidence-linked financing review, with arithmetic you can inspect.** DealSpec is a local-first venture financing document review prototype. It turns selected terms into source-backed inputs, deterministic calculations, and reports that keep assumptions and unresolved facts visible.
+ DealSpec is a local-first venture financing document review prototype. It turns selected terms into source-backed inputs, deterministic calculations, and reports that keep assumptions and unresolved facts visible.
 
 **Watch the 62-second product walkthrough:** [DealSpec synthetic demo](https://github.com/gchalono/DealSpec-Portfolio/releases/download/v0.1.0/dealspec-synthetic-demo-62s.webm) · [Open the synthetic example report](https://github.com/gchalono/DealSpec-Portfolio/releases/download/v0.1.0/synthetic-report.html) · [Browse the screenshots](artifacts/)
 
