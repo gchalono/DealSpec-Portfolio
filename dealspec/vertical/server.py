@@ -5,6 +5,9 @@ from threading import RLock
 from urllib.parse import urlparse,parse_qs
 import argparse,json,hashlib,copy
 from datetime import datetime,timezone
+from http.cookies import SimpleCookie
+import os,secrets,re,time
+from threading import local
 from .pipeline import snapshot,sample,scenario,ECONOMICS_MODEL
 from .storage import Store, canonical, json_packet, document_bytes
 
@@ -854,20 +857,131 @@ def synthetic_tranche_reader(store,token,calculation_id):
                 "scope":"separate_synthetic_journal_not_current_workspace"}
     return read
 
-def handler(workspace,*,issuance_reader=None,tranche_reader=None):
+class PublicDemoWorkspaceRouter:
+    """Bounded in-memory workspaces keyed by an opaque browser cookie."""
+    def __init__(self, *, max_sessions=12, idle_seconds=1800):
+        self.max_sessions=max_sessions
+        self.idle_seconds=idle_seconds
+        self._guard=RLock()
+        self._thread=local()
+        self._sessions={}
+        self._request_windows={}
+        self._revision_counts={}
+        self._source=(Path(__file__).resolve().parents[2]/"examples"/"synthetic_financing"/"synthetic_spa.html").read_text(encoding="utf-8")
+
+    def _new_workspace(self):
+        workspace=Workspace(":memory:")
+        workspace.ingest({"mode":"real","documents":{"spa--demo":{"role":"spa","format":"html","content":self._source}}})
+        return workspace
+
+    def bind(self, request, *, create=False):
+        cookie=SimpleCookie()
+        try:cookie.load(request.headers.get("Cookie",""))
+        except Exception:cookie=SimpleCookie()
+        morsel=cookie.get("dealspec_demo")
+        token=morsel.value if morsel and re.fullmatch(r"[a-f0-9]{64}",morsel.value) else None
+        now=time.monotonic()
+        with self._guard:
+            for expired,(ws,touched) in list(self._sessions.items()):
+                if now-touched>self.idle_seconds:
+                    self._sessions.pop(expired,None)
+                    self._request_windows.pop(expired,None)
+                    self._revision_counts.pop(expired,None)
+                    ws.close()
+            if token not in self._sessions:
+                if not create:raise PermissionError("A public demo browser session is required.")
+                if len(self._sessions)>=self.max_sessions:
+                    raise RuntimeError("Public demo is at capacity. Please try again later.")
+                token=secrets.token_hex(32)
+                self._sessions[token]=(self._new_workspace(),now)
+                request.new_demo_cookie=token
+            else:
+                ws,_=self._sessions[token]
+                self._sessions[token]=(ws,now)
+            started,count=self._request_windows.get(token,(now,0))
+            if now-started>=60:started,count=now,0
+            if count>=120:raise PublicDemoRateLimited("Too many requests for this demo session.")
+            self._request_windows[token]=(started,count+1)
+            self._thread.workspace=self._sessions[token][0]
+            self._thread.token=token
+
+    def __getattr__(self,name):
+        workspace=getattr(self._thread,"workspace",None)
+        if workspace is None:raise RuntimeError("request workspace was not bound")
+        return getattr(workspace,name)
+
+    def close(self):
+        with self._guard:
+            for workspace,_ in self._sessions.values():workspace.close()
+            self._sessions.clear()
+            self._request_windows.clear()
+            self._revision_counts.clear()
+
+    def revise_source(self, snapshot_id):
+        workspace=self._thread.workspace
+        token=self._thread.token
+        revisions=self._revision_counts.get(token,0)
+        if revisions>=5:raise ValueError("This demo session has reached its five source revision limit.")
+        head=workspace.store.current()
+        if snapshot_id!=head.report.get("snapshot_id"):
+            raise ValueError("stale document snapshot")
+        docs={}
+        for document in head.report.get("documents",[]):
+            source=head.raw[document["id"]]
+            content=document_bytes(source).decode("utf-8-sig")
+            if document["id"]=="spa--demo":content+="\n<!-- public demo source revision -->\n"
+            docs[document["id"]]={"role":document["role"],"format":document["format"],"content":content}
+        report=workspace.ingest({"mode":"real","documents":docs,"snapshot_id":snapshot_id})
+        self._revision_counts[token]=revisions+1
+        return report
+
+
+class PublicDemoRateLimited(Exception):
+    pass
+
+
+def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=False):
     root=Path(__file__).with_name("static")
     class Handler(BaseHTTPRequestHandler):
+        def send_response(self,code,message=None):
+            super().send_response(code,message)
+            token=getattr(self,"new_demo_cookie",None)
+            if token:
+                secure="; Secure" if os.environ.get("RENDER_EXTERNAL_HOSTNAME") else ""
+                self.send_header("Set-Cookie",f"dealspec_demo={token}; Path=/; HttpOnly{secure}; SameSite=Lax; Max-Age=1800")
         def send_json(self,result,code=200):
             raw=json.dumps(result,ensure_ascii=False,allow_nan=False).encode()
             self.send_response(code);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(raw)
         def allowed(self):
             host=self.headers.get("Host","")
-            if not (host=="127.0.0.1" or host.startswith("127.0.0.1:") or host=="localhost" or host.startswith("localhost:")):return False
+            if public_demo:
+                expected=os.environ.get("RENDER_EXTERNAL_HOSTNAME","").lower()
+                if expected:
+                    if host.lower()!=expected:return False
+                    proto=self.headers.get("X-Forwarded-Proto","https").split(",",1)[0].strip()
+                else:
+                    if not (host=="127.0.0.1" or host.startswith("127.0.0.1:") or host=="localhost" or host.startswith("localhost:")):return False
+                    proto="http"
+            else:
+                if not (host=="127.0.0.1" or host.startswith("127.0.0.1:") or host=="localhost" or host.startswith("localhost:")):return False
+                proto="http"
             origin=self.headers.get("Origin")
-            return origin is None or origin==("http://"+host)
+            return origin is None or origin==(proto+"://"+host)
         def do_GET(self):
             if not self.allowed():self.send_json({"error":"local origin required"},403);return
             path=urlparse(self.path).path
+            if path=="/health":
+                self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
+            if public_demo:
+                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report"}:
+                    self.send_json({"error":"not found"},404);return
+                try:workspace.bind(self,create=path=="/")
+                except PermissionError:
+                    self.send_json({"error":"Open the demo page to create a browser session."},403);return
+                except PublicDemoRateLimited:
+                    self.send_json({"error":"This demo session reached its request limit. Wait one minute or refresh the demo."},429);return
+                except RuntimeError:
+                    self.send_json({"error":"Public demo is busy. Please try again later."},503);return
             if path=="/api/financing-analysis-report":
                 with workspace.lock:record=workspace.financing_analysis_report()
                 if not record:self.send_json({"error":"No reviewed uploaded-packet analysis is available"},404);return
@@ -920,13 +1034,27 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None):
             files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css")}
             if path not in files:self.send_json({"error":"not found"},404);return
             file,mime=files[path];raw=(root/file).read_bytes()
+            if public_demo and path=="/":raw=raw.replace(b"<meta name=\"color-scheme\" content=\"light\">",b"<meta name=\"color-scheme\" content=\"light\"><meta name=\"dealspec-public-demo\" content=\"true\">")
             self.send_response(200);self.send_header("Content-Type",mime+"; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.send_header("Cache-Control","no-store");self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'");self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(raw)
         def do_POST(self):
             if not self.allowed():self.send_json({"error":"local origin required"},403);return
+            if public_demo:
+                if self.path in {"/api/ingest","/api/render-original","/api/demo"}:
+                    self.send_json({"error":"This public sandbox uses its preloaded fictional packet; document upload and reset are disabled."},403);return
+                if self.path not in {"/api/review","/api/correct-fact","/api/provisional-schedule-analysis","/api/source-evidence-options","/api/demo-revise-source"}:
+                    self.send_json({"error":"not found"},404);return
+                try:workspace.bind(self,create=False)
+                except PermissionError:
+                    self.send_json({"error":"Open the demo page to create a browser session."},403);return
+                except PublicDemoRateLimited:
+                    self.send_json({"error":"This demo session reached its request limit. Wait one minute or refresh the demo."},429);return
+                except RuntimeError:
+                    self.send_json({"error":"Public demo is busy. Please try again later."},503);return
             if self.headers.get_content_type()!="application/json":self.send_json({"error":"JSON required"},415);return
             try:
                 n=int(self.headers.get("Content-Length","0"))
-                if not 0<n<=65000000:raise ValueError("request size exceeds the 65 MB encoded-packet bound")
+                limit=65536 if public_demo else 65000000
+                if not 0<n<=limit:raise ValueError("request size exceeds the configured request bound")
                 def pairs(items):
                     d={}
                     for k,v in items:
@@ -936,7 +1064,10 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None):
                 body=json.loads(self.rfile.read(n),object_pairs_hook=pairs,parse_constant=lambda x: (_ for _ in ()).throw(ValueError("invalid number")))
                 if not isinstance(body,dict):raise ValueError("JSON object required")
                 with workspace.lock:
-                    if self.path=="/api/ingest":
+                    if public_demo and self.path=="/api/demo-revise-source":
+                        if set(body)!={"snapshot_id"} or not isinstance(body["snapshot_id"],str):raise ValueError("current source snapshot required")
+                        result=workspace.revise_source(body["snapshot_id"])
+                    elif self.path=="/api/ingest":
                         if "snapshot_id" not in body:raise ValueError("snapshot_id required")
                         result=workspace.ingest(body)
                     elif self.path=="/api/render-original":
@@ -971,7 +1102,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None):
                 else:self.send_json({"error":"Invalid request. Check the supplied fields and current workspace revision."},400)
     return Handler
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--port",type=int,default=8765);p.add_argument("--db",default=".dealspec.sqlite3",help="local SQLite file (use :memory: for ephemeral demo)");p.add_argument("--synthetic-issuance-journal",help="operator-selected fictional journal only")
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--port",type=int,default=int(os.environ.get("PORT","8765")));p.add_argument("--db",default=".dealspec.sqlite3",help="local SQLite file (use :memory: for ephemeral demo)");p.add_argument("--public-demo",action="store_true",help="serve the fixed fictional packet in isolated, ephemeral browser sessions");p.add_argument("--synthetic-issuance-journal",help="operator-selected fictional journal only")
     p.add_argument("--issuance-id",type=int)
     p.add_argument("--synthetic-tranche-journal",help="operator-selected fictional tranche journal only")
     p.add_argument("--tranche-id",type=int)
@@ -994,9 +1125,19 @@ def main():
         reader=synthetic_issuance_reader(EvidenceStore(a.synthetic_issuance_journal),
                                          getpass("Journal read credential (not sent to browser): "),a.issuance_id)
         reader()  # Fail before starting server if real or unauthorized.
-    workspace=Workspace(a.db)
-    server=DealSpecHTTPServer(("127.0.0.1",a.port),handler(workspace,issuance_reader=reader,tranche_reader=tranche_reader))
-    print(f"DealSpec local workspace: http://127.0.0.1:{server.server_port}",flush=True)
+    if a.public_demo:
+        if reader is not None or tranche_reader is not None:p.error("public demo cannot load external journal data")
+        try:max_sessions=max(1,min(12,int(os.environ.get("DEALSPEC_MAX_SESSIONS","12"))))
+        except ValueError:p.error("DEALSPEC_MAX_SESSIONS must be an integer from 1 to 12")
+        try:idle_seconds=max(300,min(1800,int(os.environ.get("DEALSPEC_SESSION_IDLE_SECONDS","1800"))))
+        except ValueError:p.error("DEALSPEC_SESSION_IDLE_SECONDS must be an integer from 300 to 1800")
+        workspace=PublicDemoWorkspaceRouter(max_sessions=max_sessions,idle_seconds=idle_seconds)
+        bind_host="0.0.0.0"
+    else:
+        workspace=Workspace(a.db)
+        bind_host="127.0.0.1"
+    server=DealSpecHTTPServer((bind_host,a.port),handler(workspace,issuance_reader=reader,tranche_reader=tranche_reader,public_demo=a.public_demo))
+    print(f"DealSpec {'public synthetic sandbox' if a.public_demo else 'local workspace'} listening on {bind_host}:{server.server_port}",flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:server.server_close();workspace.close()

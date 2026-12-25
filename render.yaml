@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: dealspec-public-synthetic-sandbox
+    runtime: python
+    plan: free
+    region: ohio
+    autoDeploy: true
+    buildCommand: python -m pip install --disable-pip-version-check -r requirements-public.lock
+    startCommand: python -m dealspec.vertical.server --public-demo
+    healthCheckPath: /health
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: DEALSPEC_MAX_SESSIONS
+        value: "12"
+      - key: DEALSPEC_SESSION_IDLE_SECONDS
+        value: "1800"
