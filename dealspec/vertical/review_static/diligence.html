@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DealSpec | Private diligence</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><b>DealSpec</b><span>Private diligence · Review only</span></header><main>
+<h1>Transaction diligence</h1><p>Provisional findings only. Original-document rendering, operative legal determinations and assurance are disabled.</p>
+<section><h2>Reviewer access</h2><label>Journal credential <input id="credential" type="password" autocomplete="off" spellcheck="false"></label> <button id="login">Authenticate</button> <button id="logout">Clear session</button><p id="status" role="status"></p></section>
+<div id="workspace" hidden>
+<section id="overview"><h2 id="transaction"></h2><p id="identity"></p><p id="summary"></p>
+<nav class="diligence-nav" aria-label="Report sections"><a href="#financial">Financial reconciliation</a><a href="#chronology">Chronology</a><a href="#rights">Investor rights</a><a href="#gaps">Open questions</a></nav>
+<button id="refresh">Revalidate inputs</button> <button id="export">Download private JSON report</button></section>
+<section id="financial"><h2>Financial reconciliation</h2><p>Each obligation is separate. Reported amounts, assumptions and conditional arithmetic are not payment or ownership assurance.</p><div id="groups"></div></section>
+<section id="chronology"><h2>Transaction chronology</h2><p>Reporting periods and filing dates differ; the timeline does not establish causation.</p><div id="events"></div></section>
+<section id="rights"><h2>Historical investor rights</h2><p>Conditions and exceptions are candidate annotations, not evaluated legal rules.</p><div id="right-rows"></div></section>
+<section id="evidence"><h2>Evidence inspector</h2><p id="evidence-help">Select a reference in any finding to inspect its exact version and coordinates.</p><div id="evidence-detail" tabindex="-1"></div></section>
+<section id="gaps"><h2>Missing evidence and coverage</h2><div id="questions"></div><div id="coverage"></div></section>
+<section><h2>Input versions and limitations</h2><div id="versions"></div></section>
+</div></main></body></html>

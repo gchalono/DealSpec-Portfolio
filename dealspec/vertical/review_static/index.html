@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DealSpec | Private review</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><b>DealSpec</b><span>Private review · Synthetic only</span></header><main>
+<h1>Scheduled consideration review</h1><p>Real originals remain locked pending independent renderer acceptance. This local console does not establish payment, issuance, closing, or rounding.</p>
+<section><h2>Reviewer access</h2><label>Journal credential <input id="credential" type="password" autocomplete="off" spellcheck="false"></label> <button id="login">Authenticate</button> <button id="logout">Clear session</button><p id="status" role="status"></p></section>
+<div id="workspace" hidden>
+<section><h2>Source evidence</h2><p id="identity"></p><p id="eligibility"></p><label>Document <select id="document"></select></label><label>Section <select id="section"></select></label>
+<details><summary>Fictional original text and SHA-256</summary><pre id="original"></pre></details>
+<label>Visible normalized section (select text to create a reference)<textarea id="projection" readonly rows="9"></textarea></label><button id="reference">Create exact reference</button><pre id="anchor"></pre></section>
+<section><h2>Contractual mapping</h2><p>Compose or paste the operator CLI mapping JSON. Review every scope, label, amount, dependency, condition and exception. A citation alone is not an operative interpretation.</p><label>Mapping JSON<textarea id="mapping" rows="14" spellcheck="false"></textarea></label><label>Review reason<textarea id="reason" rows="3"></textarea></label><label><input id="confirm" type="checkbox"> I independently reviewed the supporting terms and qualifications.</label><button id="approve">Record approval</button> <button id="unresolved">Record unresolved</button></section>
+<section><h2>Review history</h2><p id="agreement"></p><pre id="history"></pre><button id="refresh">Refresh</button></section>
+<section><h2>Persisted calculation</h2><label>Two chronological review IDs <input id="reviewids" placeholder="1,2"></label><button id="calculate">Calculate and persist</button><label>Saved result <select id="results"></select></label><button id="read">Replay result</button><p id="resultstatus"></p><pre id="result"></pre></section>
+<section><h2>Withdrawal</h2><label>Review ID <input id="withdrawid" type="number" min="1"></label><label>Withdrawal reason <input id="withdrawreason"></label><label><input id="withdrawconfirm" type="checkbox"> Confirm withdrawal</label><button id="withdraw">Withdraw review</button></section>
+</div></main></body></html>
