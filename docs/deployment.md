@@ -22,7 +22,7 @@ The included [`render.yaml`](../render.yaml) defines one Render Free Python web 
 6. From a clean checkout, install Playwright's Chromium runtime and run the browser acceptance against that exact URL:
 
    ```sh
-   python3.13 -m venv .venv
+   python3.15 -m venv .venv
    . .venv/bin/activate
    python -m pip install -r requirements-public.lock
    python -m playwright install chromium
@@ -36,7 +36,7 @@ Render access, account authorization, and the final deploy action are provider-s
 ## Local deployment-mode check
 
 ```sh
-python3.13 -m venv .venv
+python3.15 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-public.lock
 python -m dealspec.vertical.server --public-demo --port 8765
