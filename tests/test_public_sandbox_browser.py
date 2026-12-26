@@ -125,6 +125,7 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 page.locator("#revise-demo-source").click()
                 page.locator('#nav [data-page="packet-analysis"]').click()
                 expect(page.locator("#provisional-schedule-result")).to_contain_text("historical",timeout=5000)
+                capture(page,"07-historical-after-revision.png")
                 browser.close()
         finally:
             if process is not None:
