@@ -780,8 +780,10 @@ class ServerRouteTests(unittest.TestCase):
             self.assertEqual(out["schema"], "dealspec-legal-rights-0.1")
             self.assertIs(out["assurance_eligible"], False)
             if (Path(__file__).resolve().parents[1] / "examples" / "synthetic_financing" / "packet" / "expected_answers.json").exists():
-                # Claude 2's Larkspur packet: rights are found, and every one is grounded in a document span.
+                # Claude 2's Larkspur packet: rights are found, none is reviewed by a human, and every one is grounded
+                # in a document span.
                 self.assertGreater(out["counts"]["supported"], 0)
+                self.assertEqual(out["counts"]["human_reviewed"], 0)
                 for f in out["findings"]:
                     if f["status"] != "missing":
                         self.assertEqual(f["operative_rule"]["evidence"]["quote"], next(
@@ -798,8 +800,7 @@ class ServerRouteTests(unittest.TestCase):
             self.assertEqual(status, 200)
             view = json.loads(body)
             self.assertEqual((view["schema"], view["provenance"]["synthetic"]), ("dealspec.rights_analysis.v1", True))
-            if not larkspur:
-                self.assertEqual(view["status"], "insufficient_evidence")
+            self.assertEqual(view["status"], "available" if larkspur else "insufficient_evidence")
         finally:
             server.shutdown()
             server.server_close()
