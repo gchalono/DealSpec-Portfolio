@@ -27,7 +27,9 @@ GOLDEN_PATH = FIXTURES / "legal_rights" / "analysis_golden.json"
 SHOTS = os.environ.get("DEALSPEC_SCREENSHOT_DIR")
 DESKTOP = {"width": 1360, "height": 900}
 MOBILE = {"width": 390, "height": 844}
-NAV = ["overview", "packet-analysis", "rights", "rights-compare", "rights-history", "consents", "ask", "documents"]
+# Integrated shell navigation (Claude 1's shell mounts these pages from DealSpecRights.PAGES).
+NAV = ["overview", "rounds", "packet-analysis", "economics", "documents",
+       "rights", "rights-compare", "rights-history", "consents", "ask", "review"]
 
 
 def rights(mutate=None):
@@ -150,8 +152,10 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             shot(page, "02-transaction-rights-summary.png", summary)
             shot(page, "03-drag-along.png", drag)
             drag.locator('[data-drag-field="covered_transactions"] .rx-source').first.click()
-            expect(page.locator("h1")).to_have_text("Document evidence")
-            expect(page.locator(".clause.highlight")).to_contain_text("Sale of the Company means")
+            # Design-fixture documents exist only in the client-patched snapshot, not on the
+            # server: the integrated viewer fails closed instead of showing another document.
+            expect(page.locator("#crumb")).to_have_text("Documents")
+            expect(page.locator("[data-doc-missing]")).to_contain_text("Cited document not in this packet")
             self.assertEqual(page.errors, [])
 
     def test_compare_selection_relations_and_mobile(self):
@@ -168,6 +172,7 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             expect(board.locator("td").nth(1)).to_contain_text("Does not receive")
             expect(matrix.locator('tr[data-relation="investor_specific"]', has_text="Management rights letter").first).to_be_visible()
             expect(matrix.locator('tr[data-relation="same"]').first).to_be_visible()
+            page.wait_for_load_state("networkidle")  # AI panels load after first render
             shot(page, "04-compare-investors.png", page.locator(".rx-matrix-card"))
             page.locator('[data-rx-compare="Illustrative Angel LLC"]').uncheck()
             expect(matrix.locator("thead th")).to_have_count(3)
@@ -210,7 +215,8 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             expect(modified).to_contain_text("monthly reporting")
             shot(page, "06-rights-history.png")
             modified.locator(".rx-source").first.click()
-            expect(page.locator("h1")).to_have_text("Document evidence")
+            expect(page.locator("#crumb")).to_have_text("Documents")
+            expect(page.locator("[data-doc-missing]")).to_be_visible()
             self.assertEqual(page.errors, [])
 
     def test_consents_render_prerequisites_and_downgrade_untraceable(self):
@@ -250,7 +256,8 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             expect(answer.locator('[data-ask-omitted="1"]')).to_be_visible()
             shot(page, "08-ask-dealspec.png")
             answer.locator(".rx-para .rx-source").first.click()
-            expect(page.locator("h1")).to_have_text("Document evidence")
+            expect(page.locator("#crumb")).to_have_text("Documents")
+            expect(page.locator("[data-doc-missing]")).to_be_visible()
             self.assertEqual(page.errors, [])
 
     def test_ask_unavailable_never_simulates(self):
@@ -263,8 +270,9 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             expect(page.locator(".rx-answer .rx-para")).to_have_count(0)
 
     def test_pending_states_on_unmodified_server(self):
+        # The integrated server serves the analysis routes; simulate a server without them.
         with public_demo() as base, sync_playwright() as p:
-            page = self.open(p, base)
+            page = self.open(p, base, legal=None, history=None, consent=None, ai=None)
             self.go(page, "rights")
             expect(page.locator(".rx-empty")).to_have_attribute("data-rights-state", "pending")
             for selector in (".rx-right", ".rx-narrative", ".rx-fixture"):

@@ -51,7 +51,7 @@ class LarkspurLegalViewsTests(unittest.TestCase):
                         if tag == "mobile":
                             page.locator("#menu").click()
                         page.locator(f'#nav [data-page="{page_id}"]').click()
-                        page.wait_for_selector(".rx-ai-item, .rx-empty", timeout=20000)
+                        page.wait_for_selector(".rx-ask-form" if page_id == "ask" else ".rx-ai-item, .rx-empty", timeout=20000)
                         page.wait_for_timeout(1500)  # clause labels load from the document view
 
                     for page_id in PAGES:
@@ -80,7 +80,9 @@ class LarkspurLegalViewsTests(unittest.TestCase):
                     go("rights")
                     page.locator(".rx-ai .rx-source").first.click()
                     page.wait_for_timeout(1500)
-                    self.assertGreater(page.locator(".docs-h1, .clause.highlight").count(), 0)
+                    # The documents viewer highlights the cited passage (mark.doc-cite).
+                    self.assertEqual(page.locator("#crumb").inner_text(), "Documents")
+                    self.assertGreater(page.locator("mark.doc-cite").count(), 0)
                     self.assertEqual(errors, [], tag)
                 browser.close()
 

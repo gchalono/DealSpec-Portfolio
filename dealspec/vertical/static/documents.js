@@ -250,7 +250,16 @@
     try { lib = await loadLibrary(); } catch (error) { viewer.innerHTML = '<p class="calc-error" role="alert">' + h(error.message) + '</p>'; return; }
     historyStrip(lib);
     const all = (lib.groups || []).flatMap(g => g.documents);
-    if (!all.some(d => d.document_id === state.doc)) { state.doc = all[0]?.document_id; state.docVersion = null; }
+    if (!all.some(d => d.document_id === state.doc)) {
+      const cited = state.docCite && state.docCite.document_id === state.doc ? state.doc : null;
+      state.doc = all[0]?.document_id; state.docVersion = null;
+      if (cited) {
+        // Fail closed: never show a different document in place of the one cited.
+        state.docCite = null; libraryPanel(lib);
+        viewer.innerHTML = '<div class="docs-cite stale" role="status" data-doc-missing="' + h(cited) + '"><strong>Cited document not in this packet</strong><p>The cited source (' + h(cited) + ') is not among the documents in this workspace, so it cannot be shown. DealSpec does not substitute another document.</p></div>';
+        return;
+      }
+    }
     libraryPanel(lib);
     const entry = all.find(d => d.document_id === state.doc);
     if (!entry) { viewer.innerHTML = '<p>No documents in this packet.</p>'; return; }
