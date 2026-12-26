@@ -93,17 +93,18 @@
     if(text(ev.raw_sha256)&&ev.raw_sha256!==entry.doc.raw_sha256)return null;
     const start=Number.isInteger(ev.start)?ev.start:null,end=Number.isInteger(ev.end)?ev.end:null,quote=text(ev.quote)||null;
     const base={document_id:ev.document_id,start,end,quote,raw_sha256:text(ev.raw_sha256)||null,title:entry.doc.display_name||entry.doc.title||ev.document_id,short:text(entry.doc.short_title)||shortTitle(entry.doc.display_name||entry.doc.title||ev.document_id),earlier:!!entry.doc.superseded_by,version:text(entry.doc.version_label),clauseHint:typeof ev.label==='string'&&/^[A-Z]?[\d.()a-z]+$/i.test(ev.label.trim())?ev.label.trim():''};
+    const projection=typeof entry.doc.review_projection?.text==='string'?entry.doc.review_projection.text:typeof entry.doc.text==='string'?entry.doc.text:'';
+    const spanMatches=()=>start!==null&&end!==null&&!!quote&&start>=0&&end>start&&end<=projection.length&&norm(projection.slice(start,end))===norm(quote);
     if(ev.section_id!==undefined&&ev.section_id!==null&&String(ev.section_id)!==''){
       const section=entry.sections.get(String(ev.section_id));if(!section)return null;
-      if(quote&&!norm(section.text).includes(norm(quote)))return null;
+      // A long quote may run past its starting section; accept it only when the exact span matches the document text.
+      if(quote&&!norm(section.text).includes(norm(quote))&&!spanMatches())return null;
       const sid=String(ev.section_id);
       // Whole-document sections carry no useful number; label them by the passage quoted instead.
       const label=/^canonical-[a-z-]*\d+$/.test(sid)?(quote?'“'+(quote.length>34?quote.slice(0,32).trim()+'…':quote)+'”':'full text'):'§ '+sid;
       return {...base,section_id:sid,label};
     }
-    const projection=typeof entry.doc.review_projection?.text==='string'?entry.doc.review_projection.text:typeof entry.doc.text==='string'?entry.doc.text:'';
-    if(start===null||end===null||!quote||start<0||end<=start||end>projection.length)return null;
-    if(norm(projection.slice(start,end))!==norm(quote))return null;
+    if(!spanMatches())return null;
     return {...base,section_id:'',label:'passage '+start+'–'+end};
   }
   // A small resolver with a drop counter, shared by every adapter.
