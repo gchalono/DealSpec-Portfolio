@@ -93,3 +93,20 @@ No code or candidate branch was modified during this acceptance. No authentic do
 - No code, product branch, merge, or deployment was performed during this independent review.
 
 No new code blocker identified. Live Render build/health/browser verification remains the sole deployment acceptance gate before public launch.
+
+
+## Final release gate — PR #8 evidence and promotion decision
+
+**Final overall verdict: CONDITIONAL PASS. Code release: PASS. Live deployment: not yet accepted.**
+
+- PR #8 is open and mergeable, based on `d5a7a8d05b35b55dfb67d5a6283df635004cd3e7`; GitHub compare confirms the successor is two commits ahead. Exact accepted commit/tree: `b225d6522de2340f7c41f0afff6a9e720983b71d` / `863ddc590552b8acc1b7fff2b1c06488f9087891`.
+- Full run [51874321021](https://github.com/gchalono/DealSpec-Portfolio/actions/runs/51874321021) and Chromium run [51874320971](https://github.com/gchalono/DealSpec-Portfolio/actions/runs/51874320971) both pass on that SHA. The full log records commit and tree; suite summary is 28 passed, no skips; the targeted eight-browser suite is 8 passed; the complete browser journey is passed.
+- The journey test directly checks synthetic landing state, `POST /api/ingest` denied with 403, candidate evidence synchronization, provisional arithmetic and report, separate browser cookie jar behavior, mobile viewport, and historical state after source revision. The six PR #6 HTTP tests remain present and passed, including capacity and visitor-isolation across source revision.
+- PR #8 only changes the workflow, public JavaScript, public HTML, and frontend regression tests. No server or private API code changed. Public mode still allows only its fixed public route set; upload/reset/render routes are denied; the app references no private issuance API.
+- The mobile test checks Enter-open, Escape-close with focus restored, close-nav behavior, Enter navigation, and `aria-expanded`. Revised assertions now check visible/async UI state and exact 403 behavior; the prior ineffective session probe was replaced while effective server-side isolation coverage remains in PR #6 and the complete browser journey.
+
+### Promotion and deployment
+
+Safe to promote to `main` as the synthetic-only portfolio release. This is an engineering handoff authorization to Codex 1 for release preparation. It does not authorize merging or deploying; those still require the user's separate approval.
+
+Render configuration remains one Free Python web service, Python 3.14.10, locked requirements build, `--public-demo` start, `/health` health check, 12-session ceiling, 30-minute idle timeout, no persistent disk/database, and no required secrets. No code acceptance blocker remains. Before public launch, the user must approve merge/deployment; the authorized operator must create/sync the Blueprint from repository `main`, confirm one Free service/no add-ons, wait for Live, verify `/health`, run the complete browser journey against the deployed URL, and publish the public link only after that passes. Live deployment acceptance remains pending.
