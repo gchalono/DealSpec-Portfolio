@@ -316,7 +316,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                     page.locator("#revise-demo-source").click()
                     page.locator('#nav [data-page="packet-analysis"]').click()
                     expect(page.locator("#provisional-schedule-result")).to_contain_text(
-                        "historical",
+                        "Historical after source revision",
                         timeout=5000,
                     )
                 finally:
