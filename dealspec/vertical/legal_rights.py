@@ -30,7 +30,7 @@ SCHEMA = "dealspec-legal-rights-0.1"
 CATEGORIES = (
     "liquidation_preference", "anti_dilution", "information_inspection", "pro_rata",
     "board_governance", "protective_provisions", "transfer_rofr_cosale", "drag_along",
-    "registration", "side_letter_mfn",
+    "registration", "side_letter_mfn", "voting_consent", "amendment_waiver_termination",
 )
 CATEGORY_LABELS = {
     "liquidation_preference": "Liquidation preference, seniority, participation and conversion",
@@ -43,6 +43,8 @@ CATEGORY_LABELS = {
     "drag_along": "Drag-along rights",
     "registration": "Registration rights",
     "side_letter_mfn": "Side-letter rights, exceptions and MFN",
+    "voting_consent": "Investor-specific voting and consent (veto) rights",
+    "amendment_waiver_termination": "Amendments, waivers and termination",
 }
 # Where each category is customarily documented. Used only to explain missing
 # evidence ("expected document not supplied"), never to infer a right.
@@ -52,6 +54,7 @@ EXPECTED_ROLES = {
     "board_governance": ("voting", "charter"), "protective_provisions": ("charter",),
     "transfer_rofr_cosale": ("rofr",), "drag_along": ("voting",),
     "registration": ("ira",), "side_letter_mfn": ("side",),
+    "voting_consent": ("side", "voting", "charter"), "amendment_waiver_termination": ("ira", "voting", "rofr", "side"),
 }
 OPERATIVE_ROLES = frozenset({"charter", "spa", "ira", "voting", "rofr", "side", "consent"})
 STATUSES = ("supported", "ambiguous", "missing", "conflicting")
@@ -60,7 +63,7 @@ REVIEW_STATES = ("unreviewed", "human_reviewed", "review_stale")
 REVIEW_DECISIONS = ("confirmed", "rejected", "needs_changes")
 APPLICABILITY = ("applies", "does_not_apply", "conditional_unknown")
 INTERACTION_KINDS = ("side_letter_override", "amendment", "supplement", "conflict",
-                     "mfn_election_candidate", "cross_reference", "reference_mismatch")
+                     "mfn_election_candidate", "cross_reference", "reference_mismatch", "defined_term_inconsistency")
 
 MAX_CLAUSE = 4000
 NUMBER = r"[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+"
@@ -87,8 +90,12 @@ HOLDER_THRESHOLD = re.compile(rf"(?:for )?so long as (?P<who>[A-Z][A-Za-z0-9 &'â
 DEF_THRESHOLD = re.compile(rf"holds at least (?P<n>{NUMBER}) shares of (?P<cls>{CLASS})")
 MULTIPLE = re.compile(rf"(?P<m>\d+(?:\.\d+)?|one and one-half|one|two|three|four|five) times the (?P<cls>Series [A-Z][A-Z0-9-]{{0,6}}) Original Issue Price")
 TIMING = re.compile(r"within (?P<days>\d+) (?:calendar )?days after the end of each (?P<period>fiscal year|fiscal quarter|quarter|month)")
+EFFECTIVE_DATE = re.compile(r"\b(?:dated|effective|entered into) as of (?P<d>(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4})")
+OUTSTANDING = re.compile(rf"(?P<n>{NUMBER}) shares of (?P<cls>{CLASS}) (?:are|were) issued and outstanding")
+MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August",
+                                      "September", "October", "November", "December"), 1)}
 DELIVERABLE = re.compile(r"(?P<item>(?:annual|quarterly|monthly)(?: audited| unaudited)? (?:financial statements|management accounts|budget))\s+within (?P<days>\d+) (?:calendar )?days after the end of each (?P<period>fiscal year|fiscal quarter|quarter|month)")
-OPERATIVE_LANGUAGE = re.compile(r"\b(?:shall|means|will|entitled|is non-participating|convertible|receive|may not|must|hereby|agrees?|grants?)\b")
+OPERATIVE_LANGUAGE = re.compile(r"\b(?:shall|means|will|entitled|is non-participating|convertible|receive|may not|must|hereby|agrees?|grants?|may be)\b")
 SUBJECT_TO_REF = re.compile(r"subject to the (?P<kind>exclusions|exceptions|conditions|limitations) (?:in|set forth in|of) (?=Sections? )")
 DEFINED_ELSEWHERE = re.compile(r"(?P<term>[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,4}) as defined in the (?P<doc>Certificate of Incorporation|Investors[â€™'] Rights Agreement|Voting Agreement|Right of First Refusal and Co-Sale Agreement)")
 EXCEPTION = re.compile(r"(?:provided,? however,? that|provided that|except(?:ing)?(?: for| that)?|excluding|other than|shall not apply to|subject to)\s+[^.;]{3,400}", re.I)
@@ -209,6 +216,24 @@ class _Packet:
         for row in self.considered:
             if row["document_id"] in self.draft_docs:
                 row["execution_qualifier"] = self.draft_docs[row["document_id"]]
+        self.effective_dates = {}
+        for c in self.clauses:
+            for m in EFFECTIVE_DATE.finditer(c.text):
+                mo, rest = m["d"].split(" ", 1)
+                day_, year = rest.replace(",", "").split()
+                iso = f"{int(year):04d}-{MONTHS[mo]:02d}-{int(day_):02d}"
+                self.effective_dates.setdefault(c.doc["id"], []).append({"date": iso, "evidence": c.match_span(m)})
+        for row in self.considered:
+            dates = self.effective_dates.get(row["document_id"]) or []
+            distinct = sorted({d["date"] for d in dates})
+            row["effective_date"] = distinct[0] if len(distinct) == 1 else None
+            row["effective_date_state"] = ("stated" if len(distinct) == 1 else "conflicting" if distinct else "not_stated")
+            row["effective_date_evidence"] = [d["evidence"] for d in dates]
+        self.outstanding = {}
+        for c in self.clauses:
+            if c.doc.get("role") in OPERATIVE_ROLES:
+                for m in OUTSTANDING.finditer(c.text):
+                    self.outstanding.setdefault(_class_key(m["cls"]), []).append({"shares": _num(m["n"]), "evidence": c.match_span(m)})
         self.holdings = {}
         for c in self.clauses:
             if c.doc.get("role") not in OPERATIVE_ROLES:
@@ -242,9 +267,20 @@ class _Packet:
         names = sorted(self.investors, key=len, reverse=True)
         return [n for n in names if n in text]
 
-    def definition(self, term):
+    def definition(self, term, doc_id=None):
+        """Definitions govern their own agreement: prefer the clause's document.
+
+        Elsewhere-defined terms resolve only when every supplied definition has
+        the same text; otherwise all competing definitions are returned so the
+        caller reports them as unresolved rather than choosing one.
+        """
         rows = self.definitions.get(term) or []
-        return rows
+        if doc_id is not None:
+            local = [r for r in rows if r[0].doc["id"] == doc_id]
+            if local:
+                return local
+        texts = {re.sub(r"\s+", " ", m.group(0)) for _, m in rows}
+        return rows[:1] if len(texts) == 1 else rows
 
 
 # ----------------------------------------------------------- field extraction
@@ -264,7 +300,7 @@ def _thresholds(c, text_offset=0, text=None, packet=None, approving_role="approv
             idx = text.find(term)
             if idx < 0 or term == "Selling Investors":
                 continue
-            defs = packet.definition(term)
+            defs = packet.definition(term, c.doc["id"])
             row = {"approving_body": term, "measure": "defined term", "value": None, "comparator": None,
                    "fraction": None, "basis": None, "source": "definition",
                    "evidence": c.span(text_offset + idx, text_offset + idx + len(term))}
@@ -535,11 +571,22 @@ def _recognise_protective(c, packet):
     m = re.search(r"shall not,? (?:either directly or indirectly[^,]*,? )?without the (?:prior )?(?:written consent or affirmative vote|affirmative vote or written consent|written consent|affirmative vote) of (?P<who>.+?),(?P<rest>.*)$", t)
     if not m:
         return []
-    f = _new(c, "protective_provisions", "consent_right", "class_right", packet)
+    named = [n for n in packet.known_investor_in(m["who"])]
+    if named:
+        f = _new(c, "voting_consent", "side_letter_consent" if c.doc.get("role") == "side" else "investor_consent",
+                 "investor_specific", packet)
+        i = t.find(named[0], m.start("who"))
+        f["beneficiaries"].append({"party": named[0], "kind": "named_investor", "evidence": c.span(i, i + len(named[0]))})
+        f["thresholds"] = [{"approving_body": named[0], "security_class": None, "measure": "individual consent", "value": "consent",
+                            "comparator": None, "fraction": None, "basis": "individual written consent", "source": "clause",
+                            "evidence": c.span(i, i + len(named[0]))}]
+    else:
+        f = _new(c, "protective_provisions", "consent_right", "class_right", packet)
+        f["thresholds"] = _thresholds(c, packet=packet)
     f["bound_parties"].append({"party": "Company", "kind": "company", "evidence": c.match_span(re.search(r"Company", t))})
-    f["thresholds"] = _thresholds(c, packet=packet)
     for th in f["thresholds"]:
-        f["beneficiaries"].append({"party": th["approving_body"], "kind": "approval_holders", "evidence": th["evidence"]})
+        if f["category"] == "protective_provisions":
+            f["beneficiaries"].append({"party": th["approving_body"], "kind": "approval_holders", "evidence": th["evidence"]})
     actions = [{"key": a["k"], "text": a["body"].strip(" ,."), "evidence": c.match_span(a)} for a in ENUMERATED.finditer(t, m.start("rest"))]
     if not actions:
         r = re.search(r"[a-z][^.]{5,300}", m["rest"])
@@ -687,7 +734,7 @@ def _recognise_drag(c, packet):
         drag["exceptions"].append(e)
     # Definition of the covered transaction (exact definitional text, never paraphrased)
     for cov in drag["covered_transactions"]:
-        defs = packet.definition(cov["term"])
+        defs = packet.definition(cov["term"], c.doc["id"])
         if len(defs) == 1:
             dc, dm = defs[0]
             items = [{"key": x["k"], "text": x["body"].strip(" ,."), "evidence": dc.match_span(x)}
@@ -706,6 +753,8 @@ def _recognise_side_letter(c, packet):
     if c.doc.get("role") != "side":
         return []
     t = c.text
+    if re.search(r"shall not,? .{0,80}without the (?:prior )?(?:written consent|affirmative vote)", t):
+        return _recognise_protective(c, packet)
     if re.search(r"Most Favou?red Nation|\bMFN\b|more favou?rable than those granted", t):
         f = _new(c, "side_letter_mfn", "mfn", "investor_specific", packet)
         f["beneficiaries"] = [b for b in _beneficiaries(c, packet) if b["kind"] == "named_investor"][:1]
@@ -738,7 +787,52 @@ def _recognise_side_letter(c, packet):
     return [f]
 
 
-RECOGNISERS = (_recognise_side_letter, _recognise_drag, _recognise_liquidation, _recognise_anti_dilution,
+def _recognise_amend_terminate(c, packet):
+    t = c.text
+    out = []
+    m = re.search(r"may be amended(?:,? modified)?(?: or (?:terminated|waived))?(?:,? and the observance of any term [^,]+ may be waived[^,]*,?)? only (?:by|with) (?:a written instrument signed by |the written consent of )(?P<who>.+?)(?:\.|$)", t)
+    if m or re.search(r"may be (?:amended|waived) only", t):
+        f = _new(c, "amendment_waiver_termination", "amendment_waiver", "class_right", packet)
+        f["thresholds"] = _thresholds(c, packet=packet)
+        bm = BOARD_APPROVAL.search(t) or re.search(r"\bthe Company\b", t)
+        if bm and not any(x["approving_body"] == "Company" for x in f["thresholds"]):
+            f["thresholds"].insert(0, {"approving_body": "Company", "measure": "party signature", "value": None, "comparator": None,
+                                       "fraction": None, "basis": "signature of the Company", "source": "clause", "evidence": c.match_span(bm)})
+        for n in packet.known_investor_in(t):
+            i = t.find(n)
+            f["thresholds"].append({"approving_body": n, "security_class": None, "measure": "individual consent", "value": "consent",
+                                    "comparator": None, "fraction": None, "basis": "named party signature", "source": "clause",
+                                    "evidence": c.span(i, i + len(n))})
+        f["required"].append("thresholds")
+        f["no_beneficiary_expected"] = True
+        out.append(f)
+        return out
+    m = re.search(r"(?:shall|will) (?:automatically )?terminate(?: and be of no further force (?:or|and) effect)?(?P<when> (?:upon|on|at|when|if)[^.]+)", t) or \
+        re.search(r"(?:shall|will) (?:cease to apply|expire)(?P<when> (?:upon|on|at|when|if)[^.]+)", t)
+    if m:
+        f = _new(c, "amendment_waiver_termination", "termination", "company_obligation", packet)
+        f["fields"]["termination_trigger"] = _f(m["when"].strip(), c.match_span(m, "when"))
+        for tm in re.finditer(rf"holds? (?:fewer|less) than (?P<n>{NUMBER}) shares(?: of (?P<cls>{CLASS}))?", t):
+            f["conditions"].append({"kind": "ownership_threshold", "scope": "holder_below", "min_shares": _num(tm["n"]),
+                                    "security_class": _class_key(tm["cls"]) if tm["cls"] else None, "text": tm.group(0),
+                                    "evidence": c.match_span(tm)})
+        f["no_beneficiary_expected"] = True
+        out.append(f)
+        return out
+    m = re.search(r"hereby (?:irrevocably )?waives?(?P<what>[^.]+)", t)
+    if m:
+        f = _new(c, "amendment_waiver_termination", "waiver", "investor_specific", packet)
+        f["fields"]["waived"] = _f(m["what"].strip(), c.match_span(m, "what"))
+        named = [b for b in _beneficiaries(c, packet) if b["kind"] == "named_investor"]
+        f["beneficiaries"] = named[:1]
+        f["fields"]["waiving_party"] = _f(named[0]["party"] if named else None, named[0]["evidence"] if named else c.whole())
+        f["required"].append("waiving_party")
+        f["no_beneficiary_expected"] = True
+        out.append(f)
+    return out
+
+
+RECOGNISERS = (_recognise_amend_terminate, _recognise_side_letter, _recognise_drag, _recognise_liquidation, _recognise_anti_dilution,
                _recognise_protective, _recognise_registration, _recognise_information, _recognise_pro_rata,
                _recognise_transfer, _recognise_board)
 
@@ -799,6 +893,23 @@ def _attach(raw, unrecognised, packet):
                 f.setdefault("attached", []).append(entry)
                 (f["exceptions"] if kind == "exception" else f["conditions"]).append(
                     {"text": t.body.strip(), "evidence": t.whole(), "via": t.key, **({} if kind == "exception" else {"kind": "limitation"})})
+    # Termination provisions end the provisions they name (or, in a side letter
+    # that names none, the letter's own rights): a condition, not an inference.
+    for term in [f for f in raw if f["subtype"] == "termination"]:
+        tc = term["clause"]
+        targets = []
+        for m in SECTION_REF.finditer(tc.text):
+            targets += [t.key for t in _resolve_ref(packet, tc, m["labels"], m["doc"]) if t.key != tc.key]
+        if not targets and tc.doc.get("role") == "side" and re.search(r"\b(?:this|the) (?:letter|side letter|agreement)\b", tc.text, re.I):
+            targets = [f["clause"].key for f in raw if f["clause"].doc["id"] == tc.doc["id"] and f is not term]
+        for f in raw:
+            if f["clause"].key in targets and f is not term:
+                f["conditions"].append({"kind": "termination", "text": tc.body.strip(), "evidence": tc.whole(), "via": tc.key,
+                                        "trigger": term["fields"]["termination_trigger"]["value"],
+                                        **({"min_shares": term["conditions"][0]["min_shares"], "holder_below": True}
+                                           if term["conditions"] and term["conditions"][0].get("scope") == "holder_below" else {})})
+                f.setdefault("attached", []).append({"text": tc.body.strip(), "kind": "termination", "items": [], "via": tc.key,
+                                                     "evidence": tc.whole(), "reference": None})
     # Anti-dilution exemptions defined separately qualify the price adjustment.
     adj = [f for f in raw if f["subtype"] == "price_adjustment"]
     for e in [f for f in raw if f["subtype"] == "exempted_securities"]:
@@ -890,6 +1001,27 @@ def _major_investor_definition(packet):
             "aggregates_affiliates": "Affiliates" in dm.group(0)}
 
 
+def _registrable_basis(packet):
+    """Registrable Securities counted as-converted only on the packet's own words.
+
+    Requires (1) a single definition tying Registrable Securities to Common
+    Stock issued or issuable on conversion of the Preferred Stock and (2) a
+    statement that the initial Conversion Price equals the Original Issue Price
+    (one-for-one). Returns the supporting spans, or None (unmeasurable).
+    """
+    defs = packet.definition("Registrable Securities")
+    if len(defs) != 1:
+        return None
+    dc, dm = defs[0]
+    if not re.search(r"issu(?:ed|able) (?:or issu(?:ed|able) )?upon (?:the )?conversion of (?:the |any )?(?:shares of )?(?:Series [A-Z][A-Z0-9-]{0,6} )?Preferred Stock", dm.group(0)):
+        return None
+    for c in packet.clauses:
+        m = re.search(r"(?:initial )?(?:Series [A-Z][A-Z0-9-]{0,6} )?Conversion Price[^.]{0,80}?(?:shall (?:initially )?be|is|equals?) (?:equal to )?(?:the )?(?:applicable )?(?:Series [A-Z][A-Z0-9-]{0,6} )?Original Issue Price", c.text)
+        if m and c.doc.get("role") == "charter":
+            return [dc.span(dm.start(), dm.end()), c.match_span(m)]
+    return None
+
+
 def _held(packet, investor, security_class):
     rows = packet.holdings.get(investor)
     if not rows:
@@ -897,7 +1029,11 @@ def _held(packet, investor, security_class):
     if security_class == "Preferred":
         sel = [r for r in rows if r["security_class"].endswith("Preferred")]
     elif security_class in ("Registrable Securities",):
-        return "unmeasurable", rows
+        basis = _registrable_basis(packet)
+        if basis is None:
+            return "unmeasurable", rows
+        sel = [r for r in rows if r["security_class"].endswith("Preferred")]
+        return sum(r["shares"] for r in sel), [r["evidence"] for r in sel] + basis
     else:
         sel = [r for r in rows if r["security_class"] == security_class]
     return sum(r["shares"] for r in sel), [r["evidence"] for r in sel]
@@ -936,6 +1072,9 @@ def _applicability(f, investor, packet):
         if held == "unmeasurable":
             return "beneficiary", "conditional_unknown", f"Major Investor threshold is measured in {d['security_class']}; conversion into that measure is not established.", [d["evidence"]]
         note = " Affiliate holdings are aggregated by the definition but no affiliate holdings are stated." if d["aggregates_affiliates"] else ""
+        if d["security_class"] == "Registrable Securities":
+            note += (" Measured as-converted one-for-one under the packet's Registrable Securities definition and initial Conversion Price;"
+                     " assumes no conversion-price adjustment has occurred.")
         if held >= d["min_shares"]:
             return "beneficiary", "applies", f"Stated holding {held:,} {d['security_class']} meets the Major Investor threshold of {d['min_shares']:,}.{note}", [d["evidence"], *ev]
         return "beneficiary", "does_not_apply" if not d["aggregates_affiliates"] else "conditional_unknown", \
@@ -1106,6 +1245,25 @@ def _interactions(findings, raw, packet):
                         dst["modified_by"].append({"finding_id": pf["id"], "relation": kind, "scope": scope})
                     else:
                         add("cross_reference", pf, dst, None, f"{pf['id']} refers to {dst['id']}.", [ev], "supported")
+    # The same defined term with different text in different agreements: each
+    # may govern only its own agreement, so this is flagged, never resolved.
+    for term, rows in sorted(packet.definitions.items()):
+        by_doc = {}
+        for dc, dm in rows:
+            by_doc.setdefault(dc.doc["id"], (dc, dm))
+        texts = {re.sub(r"\s+", " ", dm.group(0)) for dc, dm in by_doc.values()}
+        if len(by_doc) < 2 or len(texts) < 2:
+            continue
+        users = [pf for pf in findings if term in (pf["operative_rule"] or {}).get("text", "")]
+        iid = f"IX-{len(out) + 1:03d}"
+        out.append({"id": iid, "kind": "defined_term_inconsistency", "intentional": None, "term": term,
+                    "from_finding": None, "to_finding": None, "affected_findings": [u["id"] for u in users],
+                    "explanation": f"'{term}' is defined differently in " + ", ".join(sorted(by_doc)) + ". Each definition may govern "
+                                   "only its own agreement; DealSpec does not choose between them.",
+                    "evidence": [dc.span(dm.start(), dm.end()) for dc, dm in by_doc.values()], "status": "ambiguous"})
+        for u in users:
+            u["interactions"].append(iid)
+            u["uncertainty"].append(f"'{term}' has inconsistent definitions across agreements; see {iid}.")
     # Terms "as defined in" another agreement must resolve to a supplied definition.
     for pf, f in zip(findings, raw):
         c = f["clause"]

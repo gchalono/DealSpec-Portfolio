@@ -114,7 +114,7 @@ class ContractShapeTests(BaseCase):
         for i in self.out["interactions"]:
             self.assertIn(i["kind"], L.INTERACTION_KINDS)
 
-    def test_all_ten_categories_found_in_complete_fixture(self):
+    def test_all_categories_found_in_complete_fixture(self):
         self.assertTrue(all(c["state"] == "found" for c in self.out["coverage"]), self.out["coverage"])
 
     def test_deterministic(self):
@@ -477,7 +477,7 @@ class MissingEvidenceTests(unittest.TestCase):
 
     def test_empty_packet(self):
         out = L.analyze_documents([])
-        self.assertEqual(out["counts"]["missing"], 10)
+        self.assertEqual(out["counts"]["missing"], len(L.CATEGORIES))
         self.assertEqual(out["investor_matrix"], [])
 
 
@@ -623,7 +623,7 @@ class PresentationViewTests(BaseCase):
         from dealspec.vertical.legal_rights_view import presentation_view
         v = presentation_view(L.analyze_documents([]))
         self.assertEqual((v["status"], v["rights"]), ("insufficient_evidence", []))
-        self.assertEqual(len([i for i in v["issues"] if i["kind"] == "missing_document"]), 10)
+        self.assertEqual(len([i for i in v["issues"] if i["kind"] == "missing_document"]), len(L.CATEGORIES))
         self.assertEqual(presentation_view(None)["status"], "unavailable")
 
 
@@ -679,6 +679,58 @@ class GoldenContractTests(unittest.TestCase):
         self.assertEqual(self.GOLDEN.read_text(encoding="utf-8"), rendered)
 
 
+class ConsentTerminationAndDefinitionTests(BaseCase):
+    def test_named_side_letter_veto_is_investor_specific_consent(self):
+        f = finding(self.out, "side-northstar:SL-5:side_letter_consent")
+        self.assertEqual((f["category"], f["level"]), ("voting_consent", "investor_specific"))
+        self.assertEqual([(t["approving_body"], t["measure"]) for t in f["thresholds"]], [(NORTHSTAR, "individual consent")])
+        self.assertEqual(cell(self.out, NORTHSTAR, f["id"])["applicability"], "applies")
+        self.assertEqual(cell(self.out, HARBOR, f["id"])["applicability"], "does_not_apply")
+
+    def test_termination_clauses_bind_to_the_provisions_they_end(self):
+        for fid, via in (("ira:3.1:information_rights", "ira:5.1"), ("ira:4.1:participation_right", "ira:5.1"),
+                         ("side-northstar:SL-2:side_letter_right", "side-northstar:SL-6"),
+                         ("side-northstar:SL-5:side_letter_consent", "side-northstar:SL-6")):
+            conds = [c for c in finding(self.out, fid)["conditions"] if c["kind"] == "termination"]
+            self.assertEqual([c["via"] for c in conds], [via], fid)
+        self.assertEqual([c["min_shares"] for c in finding(self.out, "side-northstar:SL-5:side_letter_consent")["conditions"]
+                          if c["kind"] == "termination"], [1000000])
+        self.assertFalse([c for c in finding(self.out, "ira:2.1:demand_registration")["conditions"] if c["kind"] == "termination"])
+
+    def test_amendment_procedure_lists_each_required_party(self):
+        f = finding(self.out, "ira:7.1:amendment_waiver")
+        self.assertEqual([(t["approving_body"], t.get("value")) for t in f["thresholds"]],
+                         [("Company", None), ("Requisite Holders", "majority")])
+
+    def test_effective_dates_are_stated_or_reported_missing(self):
+        rows = {d["document_id"]: (d["effective_date"], d["effective_date_state"]) for d in self.out["documents_considered"]}
+        self.assertEqual(rows["ira"], ("2026-06-30", "stated"))
+        self.assertEqual(rows["rofr"], (None, "not_stated"))
+        out = analyze(ira=lambda t: t + "[8.1] This Agreement is dated as of July 1, 2026.\n")
+        row = [d for d in out["documents_considered"] if d["document_id"] == "ira"][0]
+        self.assertEqual((row["effective_date"], row["effective_date_state"]), (None, "conflicting"))
+
+    def test_same_term_defined_differently_is_flagged_not_resolved(self):
+        out = analyze(ira=lambda t: t + '[1.3] "Requisite Holders" means the holders of at least 60% of the outstanding Preferred Stock.\n')
+        ix = [i for i in out["interactions"] if i["kind"] == "defined_term_inconsistency"]
+        self.assertEqual([i["term"] for i in ix], ["Requisite Holders"])
+        self.assertIn("charter:7.1:consent_right", ix[0]["affected_findings"])
+        # each agreement's own definition governs its own clauses
+        self.assertEqual(finding(out, "charter:7.1:consent_right")["thresholds"][0]["value"], "majority")
+        self.assertEqual([t.get("value") for t in finding(out, "ira:7.1:amendment_waiver")["thresholds"]], [None, "60%"])
+
+    def test_registrable_securities_measure_requires_packet_support(self):
+        meas = lambda t: t.replace("1,000,000 shares of Preferred Stock", "1,000,000 shares of Registrable Securities")
+        out = analyze(ira=meas)
+        self.assertEqual(cell(out, NORTHSTAR, "ira:3.1:information_rights")["applicability"], "conditional_unknown")
+        both = analyze(ira=lambda t: meas(t) + '[1.2] "Registrable Securities" means the Common Stock issued or issuable upon conversion of the Preferred Stock.\n',
+                       charter=lambda t: t + "[5.2] The initial Conversion Price of each series of Preferred Stock shall be equal to the applicable Original Issue Price.\n")
+        c = cell(both, NORTHSTAR, "ira:3.1:information_rights")
+        self.assertEqual(c["applicability"], "applies")
+        self.assertIn("assumes no conversion-price adjustment", c["reason"])
+        self.assertEqual(cell(both, CEDAR, "ira:3.1:information_rights")["applicability"], "conditional_unknown")
+
+
 class ServerRouteTests(unittest.TestCase):
     def test_workspace_analyzes_current_real_packet(self):
         from dealspec.vertical.server import Workspace
@@ -719,7 +771,7 @@ class ServerRouteTests(unittest.TestCase):
             self.assertIs(out["assurance_eligible"], False)
             # The synthetic demo packet contains no rights agreements: everything is missing, nothing invented.
             self.assertEqual(out["counts"]["supported"], 0)
-            self.assertEqual(out["counts"]["missing"], 10)
+            self.assertEqual(out["counts"]["missing"], len(L.CATEGORIES))
             status, _, body = get("/api/rights-analysis", cookie.split(";", 1)[0])
             self.assertEqual(status, 200)
             view = json.loads(body)

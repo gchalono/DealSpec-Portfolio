@@ -16,7 +16,8 @@ SCHEMA = "dealspec.rights_analysis.v1"
 _CATEGORY = {"liquidation_preference": "economic", "anti_dilution": "economic", "pro_rata": "economic",
              "board_governance": "governance", "protective_provisions": "governance",
              "information_inspection": "information", "transfer_rofr_cosale": "transfer_exit",
-             "drag_along": "transfer_exit", "registration": "transfer_exit", "side_letter_mfn": "side_letter"}
+             "drag_along": "transfer_exit", "registration": "transfer_exit", "side_letter_mfn": "side_letter",
+             "voting_consent": "governance", "amendment_waiver_termination": "governance"}
 _RIGHT_TYPE = {"preference": "liquidation_preference", "participation": "liquidation_preference",
                "deemed_conversion": "liquidation_preference", "conversion": "liquidation_preference",
                "price_adjustment": "anti_dilution", "exempted_securities": "anti_dilution",
@@ -26,7 +27,8 @@ _RIGHT_TYPE = {"preference": "liquidation_preference", "participation": "liquida
                "co_sale": "co_sale", "exempt_transfers": "rofr", "drag_along": "drag_along",
                "demand_registration": "registration", "piggyback_registration": "registration",
                "registration_expenses": "registration", "form_s3_registration": "registration",
-               "mfn": "other", "side_letter_right": "other"}
+               "mfn": "other", "side_letter_right": "other", "investor_consent": "voting", "side_letter_consent": "voting",
+               "amendment_waiver": "other", "termination": "other", "waiver": "other"}
 _TITLE = {"preference": "Liquidation preference", "participation": "Participation after preference",
           "deemed_conversion": "Greater-of conversion on liquidation", "conversion": "Optional conversion",
           "price_adjustment": "Anti-dilution price adjustment", "exempted_securities": "Anti-dilution exempted securities",
@@ -37,7 +39,9 @@ _TITLE = {"preference": "Liquidation preference", "participation": "Participatio
           "exempt_transfers": "Exempt transfers", "drag_along": "Drag-along", "demand_registration": "Demand registration",
           "piggyback_registration": "Piggyback registration", "registration_expenses": "Registration expenses",
           "form_s3_registration": "Form S-3 registration", "mfn": "Most favored nation (side letter)",
-          "side_letter_right": "Side-letter right"}
+          "side_letter_right": "Side-letter right", "investor_consent": "Individual investor consent right",
+          "side_letter_consent": "Side-letter consent (veto) right", "amendment_waiver": "Amendment and waiver procedure",
+          "termination": "Termination", "waiver": "Waiver"}
 
 
 def _ev(span):
@@ -204,6 +208,9 @@ def presentation_view(analysis, *, synthetic=None, producer="dealspec.vertical.l
             issues.append({"issue_id": i["id"], "kind": kind, "description": i["explanation"],
                            "related_right_ids": [x for x in (i["from_finding"], i["to_finding"]) if x],
                            "evidence": [_ev(e) for e in i["evidence"]]})
+        elif i["kind"] == "defined_term_inconsistency":
+            issues.append({"issue_id": i["id"], "kind": "uncertainty", "description": i["explanation"],
+                           "related_right_ids": i.get("affected_findings", []), "evidence": [_ev(e) for e in i["evidence"]]})
     for f in findings:
         if f["status"] == "missing":
             issues.append({"issue_id": f["id"], "kind": "missing_document", "description": f"{f['category_label']}: {f['uncertainty'][0]}",
