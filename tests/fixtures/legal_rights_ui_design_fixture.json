@@ -1373,8 +1373,8 @@
    {
     "investor": "Demo Buyer, Inc.",
     "finding_id": "r-protective",
-    "applicability": "applies",
-    "reason": "",
+    "applicability": "conditional",
+    "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
     "evidence": [
      {
       "document_id": "charter--fixture",
@@ -1385,8 +1385,8 @@
    {
     "investor": "Sample Growth Fund LP",
     "finding_id": "r-protective",
-    "applicability": "applies",
-    "reason": "",
+    "applicability": "conditional",
+    "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
     "evidence": [
      {
       "document_id": "charter--fixture",
@@ -1397,8 +1397,8 @@
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-protective",
-    "applicability": "applies",
-    "reason": "",
+    "applicability": "conditional",
+    "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
     "evidence": [
      {
       "document_id": "charter--fixture",
@@ -1517,8 +1517,8 @@
    {
     "investor": "Demo Buyer, Inc.",
     "finding_id": "r-prorata",
-    "applicability": "applies",
-    "reason": "",
+    "applicability": "conditional",
+    "reason": "The investor must respond within 20 days after the company's offer notice.",
     "evidence": [
      {
       "document_id": "ira--fixture",
@@ -1529,8 +1529,8 @@
    {
     "investor": "Sample Growth Fund LP",
     "finding_id": "r-prorata",
-    "applicability": "applies",
-    "reason": "",
+    "applicability": "conditional",
+    "reason": "The investor must respond within 20 days after the company's offer notice.",
     "evidence": [
      {
       "document_id": "ira--fixture",
