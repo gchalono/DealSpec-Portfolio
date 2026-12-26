@@ -214,11 +214,27 @@ Rounds come from a report-level `rounds[{round_id, label, effective_date?, docum
 * Payout, valuation and ownership questions → `out_of_scope`, pointing to the financial analysis. Unrelated questions → `out_of_scope`.
 * `review.state` is `human_reviewed` only when every supporting finding has a matching review record.
 
-### Model interpretation boundary (`legal_llm.py`, `dealspec-legal-interpretation-0.1`)
+## AI legal analysis (`dealspec-ai-legal-analysis-0.1`, `legal_ai.py`)
 
-* Opt-in only, and only to rephrase an already-grounded answer. It is enabled when **all** of these server-side settings are present: `DEALSPEC_LEGAL_LLM_PROVIDER=openai`, `DEALSPEC_LEGAL_LLM_MODEL=<explicit id>`, `DEALSPEC_LEGAL_LLM_AUTHORIZED=1`, `DEALSPEC_LEGAL_LLM_SOURCE_PROCESSING_PERMITTED=1` and `OPENAI_API_KEY`. It is **never** enabled in the public demo. Tests use an injected fake transport; no paid call is made by tests or CI.
-* The model sees the question, the grounded paragraphs and the cited quotes, and returns `{paragraphs[{text, citations["E1"…]}]}`. A paragraph is rejected if a citation is missing or unknown, if a number does not occur in its cited quotes or the grounded answer, or if it names a party not stated in the packet.
-* Accepted output is `mode: live_model`, `review.state: model_generated` and `interpretation.status: proposed`, with the deterministic paragraphs kept in `grounding_paragraphs`. Model text is display-only: it cannot change documents, findings or review state. Provider errors fall back to the deterministic answer.
+This is the primary narrative layer for the Larkspur demo. It was adopted under the user's simplified, prompt-driven AI decision.
+
+* **One model pass.** A single prompt contains every packet document and asks for plain-language sections tagged by UI area: `economics`, `rights`, `consents`, `compare`, `history`, `investors` and `issues`. Purchaser tables with no text projection are shown to the model for reading but cannot be cited.
+* **Cache.** The output is stored in `dealspec/vertical/ai_cache/legal_analysis.json`. `GET /api/ai-legal-analysis` serves it only when its `packet_key` matches the current document versions; otherwise the status is `stale` or `unavailable`. The public demo makes no live call.
+* **Section shape.**
+
+  ```text
+  {id, ui, topic, title, investors[], round_id|null, explanation, uncertainty|null, supported,
+   references[{document_id, section_id, start, end, quote, raw_sha256, label?}], unmatched_references[]}
+  ```
+
+  `label` is the nearest numbered clause heading. It is a navigation aid, not a citation.
+* **Safeguards.** Each reference quote must occur in the cited document, ignoring whitespace and quote style. Ellipses are allowed if each fragment occurs, in order. A quote that diverges after its first 40 characters resolves to the document's own sentence. The returned `quote` is always the document text. Unmatched quotes are dropped and listed, and a section with no matched reference is marked `supported: false`. Output is labelled provisional AI analysis, not legal advice. Financial figures come from the deterministic engines; the prompt forbids new arithmetic.
+* **Ask DealSpec (`POST /api/ask`).**
+  * Answers come from a cached answer for the question and packet, then a live model call if enabled, then the rule-based answer.
+  * The model sees the same documents plus the cached analysis as context, and must quote the documents.
+  * Live calls need `OPENAI_API_KEY` on the server. In the public demo they also need `DEALSPEC_OPENAI_PUBLIC_ASK=1`.
+* **Spend.** `ai_cache/spend_ledger.json` records every call. A call is refused if spend so far plus its worst-case cost would exceed `DEALSPEC_OPENAI_BUDGET_USD`, which is hard-capped at $10. A failed call is charged at its worst case. Models without a built-in price need `DEALSPEC_OPENAI_PRICE_IN/OUT`; the operator sets a deliberately high assumption, so the ledger over-counts rather than under-counts.
+* **Generation.** Run `python -m dealspec.vertical.legal_ai [--model M] [--max-tokens N] [--questions ai_cache/suggested_questions.json] [--skip-analysis]` against the public-demo packet.
 
 ## Known limitations
 

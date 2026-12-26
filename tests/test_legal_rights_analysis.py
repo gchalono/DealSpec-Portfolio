@@ -1123,6 +1123,16 @@ class AILegalAnalysisTests(BaseCase):
             A.generate_analysis(self.report, transport=t, budget=b, model="unpriced-model")
         self.assertEqual(A.Budget(self.tmp / "x.json", 50).cap, 10.0)
 
+    def test_failed_call_is_charged_at_worst_case(self):
+        from dealspec.vertical import legal_ai as A
+
+        def boom(model, messages, max_tokens):
+            raise TimeoutError("read timed out")
+        b = self.budget()
+        with self.assertRaises(TimeoutError):
+            A.generate_analysis(self.report, transport=boom, budget=b, model="gpt-4.1", max_tokens=1000)
+        self.assertGreater(b.spent(), 1000 * 8.0 / 1e6)
+
     def test_cached_analysis_is_bound_to_document_versions(self):
         from dealspec.vertical import legal_ai as A
         t, _ = self.fake({"sections": []})

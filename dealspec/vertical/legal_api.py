@@ -83,12 +83,17 @@ def rounds_from_report(report):
     docs = report.get("documents") or []
     by_id = {d["id"]: d for d in docs}
     fh = report.get("financing_history")
-    if isinstance(fh, dict) and isinstance(fh.get("rounds"), list) and isinstance(fh.get("documents"), list):
+    if isinstance(fh, dict) and isinstance(fh.get("rounds"), list):
         member = {}
-        for d in fh["documents"]:
+        for d in fh.get("documents") or []:
             if isinstance(d, dict) and d.get("document_id") in by_id and d.get("round_id"):
                 member.setdefault(d["round_id"], []).append(by_id[d["document_id"]])
-        rounds = [{"round_id": r["round_id"], "label": r.get("name") or r["round_id"], "effective_date": r.get("closing_date"),
+        for r in fh["rounds"]:
+            for d in (r.get("documents") or []) if isinstance(r, dict) else []:
+                if isinstance(d, dict) and d.get("document_id") in by_id and by_id[d["document_id"]] not in member.get(r.get("round_id"), []):
+                    member.setdefault(r.get("round_id"), []).append(by_id[d["document_id"]])
+        rounds = [{"round_id": r["round_id"], "label": r.get("name") or r["round_id"],
+                   "effective_date": r.get("closing_date") or r.get("agreement_date"),
                    "date_source": "packet_index", "documents": member.get(r["round_id"], [])}
                   for r in fh["rounds"] if isinstance(r, dict) and r.get("round_id")]
         rounds = [r for r in rounds if r["documents"]]
