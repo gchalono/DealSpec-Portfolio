@@ -1,0 +1,82 @@
+{
+  "schema": "dealspec-sample-packet-0.1",
+  "packet_id": "larkspur-series-a",
+  "packet_version": "2026-12-26.1",
+  "label": "Sample Documents — fictional Series A financing packet",
+  "status": "Sample documents. Fictional, abridged, unexecuted and unfiled. Not legal advice and not forms for use.",
+  "company": {"name": "Larkspur Robotics, Inc.", "jurisdiction": "Delaware"},
+  "financing": {
+    "round": "Series A Preferred Stock",
+    "security_class": "Series A Preferred Stock",
+    "price_per_share": "1.25",
+    "agreement_date": "2026-11-18",
+    "charter_effective_date": "2026-11-17",
+    "milestone_deadline": "2027-06-30",
+    "authorized_common": 30000000,
+    "authorized_series_a": 11360000,
+    "common_outstanding": 10000000,
+    "stock_plan_reserved_per_spa": 1800000,
+    "options_outstanding": 650000
+  },
+  "investors": [
+    {"investor_id": "cobalt-ridge", "display_name": "Cobalt Ridge Ventures III, L.P.", "kind": "venture fund", "notes": "Lead Purchaser; designates the Series A Director; management rights letter"},
+    {"investor_id": "fernhill", "display_name": "Fernhill Capital Partners Fund II, L.P.", "kind": "venture fund", "notes": "Major Investor"},
+    {"investor_id": "juniper", "display_name": "Juniper Strategic Holdings, LLC", "kind": "strategic investor", "notes": "Below the Major Investor threshold; side letter grants information and observer rights"},
+    {"investor_id": "sycamore", "display_name": "Sycamore Angels 2025, LLC", "kind": "angel vehicle", "notes": "Not a Major Investor"}
+  ],
+  "key_holders": [
+    {"name": "Mara Ellison", "common_shares": 5500000, "role": "Chief Executive Officer; CEO Director"},
+    {"name": "Tobias Reyes", "common_shares": 4500000, "role": "Key Holder director designee"}
+  ],
+  "purchase_schedule": {
+    "Initial Closing": [
+      {"investor_id": "cobalt-ridge", "shares": 4000000, "stated_cash": "5000000.00"},
+      {"investor_id": "fernhill", "shares": 2400000, "stated_cash": "3000000.00"},
+      {"investor_id": "juniper", "shares": 1600000, "stated_cash": "2000000.00"},
+      {"investor_id": "sycamore", "shares": 160000, "stated_cash": "205000.00"}
+    ],
+    "Milestone Closing": [
+      {"investor_id": "cobalt-ridge", "shares": 2000000, "stated_cash": "2500000.00"},
+      {"investor_id": "fernhill", "shares": 1200000, "stated_cash": "1500000.00"}
+    ]
+  },
+  "thresholds": {
+    "major_investor_min_shares": 2000000,
+    "series_a_director_min_shares": 2000000,
+    "key_holder_director_min_common": 3000000,
+    "requisite_holders_charter": "majority of outstanding Series A Preferred Stock",
+    "juniper_side_letter_min_shares": 800000,
+    "rights_assignment_min_shares": 500000
+  },
+  "documents": [
+    {"document_id": "spa", "file": "01-stock-purchase-agreement.html", "role": "spa", "document_type": "stock_purchase_agreement", "group": "Purchase agreement and exhibits", "short_title": "Stock Purchase Agreement", "completeness": "abridged", "omitted": "Sections 2.8–2.24, 3.5–3.10, remaining Section 6 provisions, signature pages, Exhibit G"},
+    {"document_id": "spa-exhibit-a-purchasers", "file": "02-schedule-of-purchasers.html", "role": "spa", "document_type": "schedule_of_purchasers", "group": "Purchase agreement and exhibits", "short_title": "Schedule of Purchasers (SPA Exhibit A)", "completeness": "complete sample exhibit", "omitted": "none"},
+    {"document_id": "charter", "file": "03-restated-certificate.html", "role": "charter", "document_type": "restated_certificate_of_incorporation", "group": "Charter", "short_title": "Restated Certificate of Incorporation", "completeness": "abridged", "omitted": "Part B Sections 7–9; Articles Fifth–Tenth; conversion-adjustment mechanics"},
+    {"document_id": "ira", "file": "04-investors-rights-agreement.html", "role": "ira", "document_type": "investors_rights_agreement", "group": "Investor agreements", "short_title": "Investors’ Rights Agreement", "completeness": "abridged", "omitted": "Sections 2.3–2.10, 6.4–6.15, some definitions, signature pages"},
+    {"document_id": "voting", "file": "05-voting-agreement.html", "role": "voting", "document_type": "voting_agreement", "group": "Investor agreements", "short_title": "Voting Agreement", "completeness": "abridged", "omitted": "Sections 3.4–3.5, 6.2–6.18, signature pages"},
+    {"document_id": "rofr", "file": "06-rofr-co-sale-agreement.html", "role": "rofr", "document_type": "rofr_co_sale_agreement", "group": "Investor agreements", "short_title": "ROFR and Co-Sale Agreement", "completeness": "abridged", "omitted": "some definitions, Sections 6.2–6.16, signature pages"},
+    {"document_id": "disclosure-schedule", "file": "07-disclosure-schedule.html", "role": "other", "document_type": "disclosure_schedule", "group": "Purchase agreement and exhibits", "short_title": "Disclosure Schedule (SPA Exhibit C)", "completeness": "excerpt", "omitted": "all sections other than 2.2, 2.5, 2.6 and 2.7"},
+    {"document_id": "side-letter-juniper", "file": "08-side-letter-juniper.html", "role": "side", "document_type": "side_letter", "group": "Side letters", "short_title": "Side Letter — Juniper", "completeness": "complete sample letter, unsigned", "omitted": "signature blocks"},
+    {"document_id": "management-rights-cobalt", "file": "09-management-rights-letter-cobalt.html", "role": "side", "document_type": "management_rights_letter", "group": "Side letters", "short_title": "Management Rights Letter — Cobalt Ridge", "completeness": "complete sample letter, unsigned", "omitted": "signature blocks"}
+  ],
+  "designed_discrepancies": [
+    {"id": "D1", "kind": "purchase_arithmetic", "owner": "Claude 1", "summary": "Sycamore Angels 2025, LLC: 160,000 shares at $1.25 is $200,000.00, but Exhibit A states $205,000.00; the Initial Closing total ($10,205,000.00) carries the same error.",
+     "evidence": [{"document_id": "spa-exhibit-a-purchasers", "quote": "$205,000.00"}, {"document_id": "spa", "section_id": "1.1", "quote": "at a purchase price of $1.25 per share"}]},
+    {"id": "D2", "kind": "threshold_mismatch", "owner": "Claude 3", "summary": "The IRA restates Requisite Holders as at least 60% of the Preferred Stock, but the Restated Certificate defines Requisite Holders as a majority of the Series A Preferred Stock.",
+     "evidence": [{"document_id": "ira", "section_id": "1", "quote": "being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock"}, {"document_id": "charter", "section_id": "Part B", "quote": "“Requisite Holders” means the holders of a majority of the outstanding shares of Series A Preferred Stock"}]},
+    {"id": "D3", "kind": "cross_reference_error", "owner": "Claude 3", "summary": "Juniper’s side letter grants information rights by reference to IRA Section 2.1, which is Demand Registration; the information rights are in IRA Section 3.1.",
+     "evidence": [{"document_id": "side-letter-juniper", "section_id": "1", "quote": "under Section 2.1 of the Investors’ Rights Agreement"}, {"document_id": "ira", "section_id": "2.1", "quote": "Demand Registration."}, {"document_id": "ira", "section_id": "3.1", "quote": "Delivery of Financial Statements."}]},
+    {"id": "D4", "kind": "representation_vs_schedule", "owner": "shared", "summary": "Disclosure Schedule 2.2(b) reserves 2,000,000 shares for the Stock Plan; SPA Section 2.2(b) represents 1,800,000 and the charter’s Exempted Securities cap is 1,800,000.",
+     "evidence": [{"document_id": "disclosure-schedule", "section_id": "2.2(b)", "quote": "The Company has reserved 2,000,000 shares of Common Stock"}, {"document_id": "spa", "section_id": "2.2", "quote": "The Company has reserved 1,800,000 shares of Common Stock"}, {"document_id": "charter", "section_id": "B.4.2", "quote": "up to 1,800,000 shares of Common Stock"}]},
+    {"id": "D5", "kind": "investor_identity", "owner": "Claude 1", "summary": "IRA Schedule A names “Fernhill Capital Partners II, L.P.”; every other document names “Fernhill Capital Partners Fund II, L.P.”",
+     "evidence": [{"document_id": "ira", "section_id": "Schedule A", "quote": "Fernhill Capital Partners II, L.P."}, {"document_id": "spa-exhibit-a-purchasers", "quote": "Fernhill Capital Partners Fund II, L.P."}]}
+  ],
+  "provenance": {
+    "authorship": "Original drafting for DealSpec, 2026-12-26. No sentence is copied from a third-party template.",
+    "structural_references": [
+      {"name": "NVCA Model Legal Documents (Stock Purchase Agreement, Investors’ Rights Agreement, Voting Agreement, ROFR and Co-Sale Agreement, Certificate of Incorporation, Management Rights Letter)", "url": "https://nvca.org/model-legal-documents/", "reuse_basis": "Structure, section ordering, defined-term conventions and typical mechanics only. NVCA publishes the models as starting points; no open license for republication was confirmed, so no NVCA text is reproduced."},
+      {"name": "Series Seed financing documents (US)", "url": "https://github.com/seriesseed/equity", "reuse_basis": "Released under CC0 (public domain dedication), which would permit reuse. Consulted for structure only; no text is reproduced."}
+    ],
+    "limitations": "Abridged sample agreements. Omitted provisions are marked in each document. Not executed, filed or reviewed by counsel."
+  }
+}
