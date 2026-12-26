@@ -924,48 +924,6 @@ class AskDealSpecTests(BaseCase):
         self.assertFalse(paras[0]["supported"])
 
 
-class LegalInterpreterTests(BaseCase):
-    def interp(self, response, **kw):
-        from dealspec.vertical.legal_llm import LegalInterpreter
-        calls = []
-
-        def transport(req):
-            calls.append(req)
-            return json.dumps(response) if not isinstance(response, str) else response
-        return LegalInterpreter(transport, model="test-model", **kw), calls
-
-    def grounded(self):
-        from dealspec.vertical.legal_qa import answer_question
-        return answer_question(self.out, self.docs, "What information rights does Harbor have?")
-
-    def test_requires_authorization_and_source_permission(self):
-        i, calls = self.interp({"paragraphs": []}, authorized=True)
-        with self.assertRaises(PermissionError):
-            i.rephrase(self.grounded(), self.docs, self.out)
-        self.assertEqual(calls, [])
-
-    def test_accepts_cited_paraphrase_as_provisional(self):
-        i, _ = self.interp({"paragraphs": [{"text": "Harbor Seed Partners LP receives annual audited statements within 120 days.", "citations": ["E1"]}]},
-                           authorized=True, source_processing_permitted=True)
-        r = i.rephrase(self.grounded(), self.docs, self.out)
-        self.assertEqual((r["mode"], r["review"]["state"], r["interpretation"]["status"]), ("live_model", "model_generated", "proposed"))
-        self.assertTrue(r["answer"]["grounding_paragraphs"])
-
-    def test_rejects_uncited_invented_numbers_and_parties(self):
-        i, _ = self.interp({"paragraphs": [
-            {"text": "Harbor gets statements within 30 days.", "citations": ["E1"]},
-            {"text": "Harbor has information rights.", "citations": []},
-            {"text": "Acme Capital LLC also receives them.", "citations": ["E1"]},
-            {"text": "Harbor has information rights.", "citations": ["E99"]}]}, authorized=True, source_processing_permitted=True)
-        r = i.rephrase(self.grounded(), self.docs, self.out)
-        self.assertEqual(r["mode"], "deterministic_demo")
-        self.assertEqual(len(r["interpretation"]["rejected"]), 4)
-
-    def test_never_enabled_in_public_demo(self):
-        from dealspec.vertical.legal_llm import from_environment
-        self.assertIsNone(from_environment(public_demo=True))
-
-
 class LegalRouteTests(unittest.TestCase):
     def test_local_routes(self):
         from dealspec.vertical.server import Workspace
@@ -1106,6 +1064,110 @@ class DraftingConventionTests(unittest.TestCase):
         self.assertEqual((row["applicability"], row["via"]), ("applies", "side-juniper:2:side_letter_right"))
         # only the referenced right; other Major Investor rights stay threshold-tested
         self.assertNotEqual(cell(out, "Juniper Strategic Holdings, LLC", "ira:3.2:inspection_rights")["applicability"], "applies")
+
+
+class AILegalAnalysisTests(BaseCase):
+    """legal_ai with a fake transport: no network, no spend."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = Path(tempfile.mkdtemp())
+        self.report = {"snapshot_id": "s1", "documents": self.docs}
+
+    def fake(self, payload, usage=None):
+        calls = []
+
+        def transport(model, messages, max_tokens):
+            calls.append((model, messages, max_tokens))
+            return json.dumps(payload), usage or {"prompt_tokens": 1000, "completion_tokens": 500}
+        return transport, calls
+
+    def budget(self, cap=10.0):
+        from dealspec.vertical.legal_ai import Budget
+        return Budget(self.tmp / "ledger.json", cap)
+
+    def test_analysis_keeps_verbatim_references_and_drops_invented_ones(self):
+        from dealspec.vertical import legal_ai as A
+        drag_quote = finding(self.out, "voting:3.1:drag_along")["operative_rule"]["evidence"]["quote"][:80]
+        t, calls = self.fake({"sections": [
+            {"ui": "rights", "topic": "drag_along", "title": "Drag-along", "investors": [], "round_id": None,
+             "explanation": "Holders must vote for an approved sale.",
+             "references": [{"document_id": "voting", "quote": drag_quote.replace(" ", "  ")},
+                            {"document_id": "voting", "quote": "Each holder shall receive a pony."}], "uncertainty": None},
+            {"ui": "consents", "topic": "sale_of_company", "title": "Sale", "explanation": "Needs approvals.",
+             "references": [{"document_id": "nope", "quote": "made up text here"}]},
+            {"ui": "bogus", "topic": "x", "explanation": "dropped"}]})
+        out = A.generate_analysis(self.report, transport=t, budget=self.budget(), model="gpt-4.1")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual([s["ui"] for s in out["sections"]], ["rights", "consents"])
+        ref = out["sections"][0]["references"]
+        self.assertEqual(len(ref), 1)
+        doc = next(d for d in self.docs if d["id"] == "voting")
+        self.assertEqual(doc["text"][ref[0]["start"]:ref[0]["end"]], ref[0]["quote"])
+        self.assertEqual(ref[0]["label"], "3.1")
+        self.assertFalse(out["sections"][1]["supported"])
+        self.assertIn("unsupported", out["sections"][1]["uncertainty"])
+        self.assertEqual(out["dropped_references"], 2)
+        self.assertTrue(out["provisional"])
+
+    def test_budget_refuses_before_calling_and_records_actual_spend(self):
+        from dealspec.vertical import legal_ai as A
+        t, calls = self.fake({"sections": []})
+        with self.assertRaises(A.BudgetExceeded):
+            A.generate_analysis(self.report, transport=t, budget=self.budget(cap=0.01), model="gpt-4.1")
+        self.assertEqual(calls, [])
+        b = self.budget()
+        A.generate_analysis(self.report, transport=t, budget=b, model="gpt-4.1", max_tokens=1000)
+        self.assertAlmostEqual(b.spent(), (1000 * 2.0 + 500 * 8.0) / 1e6)
+        with self.assertRaises(A.BudgetExceeded):
+            A.generate_analysis(self.report, transport=t, budget=b, model="unpriced-model")
+        self.assertEqual(A.Budget(self.tmp / "x.json", 50).cap, 10.0)
+
+    def test_cached_analysis_is_bound_to_document_versions(self):
+        from dealspec.vertical import legal_ai as A
+        t, _ = self.fake({"sections": []})
+        out = A.generate_analysis(self.report, transport=t, budget=self.budget(), model="gpt-4.1")
+        path = self.tmp / "analysis.json"
+        path.write_text(json.dumps(out))
+        self.assertEqual(A.cached_analysis(self.report, path)["status"], "available")
+        changed = {"documents": docs(spa=lambda x: x + "\nAn added line.\n")}
+        self.assertEqual(A.cached_analysis(changed, path)["status"], "stale")
+        self.assertEqual(A.cached_analysis(self.report, self.tmp / "missing.json")["status"], "unavailable")
+
+    def test_ask_answers_are_cited_and_cached(self):
+        from dealspec.vertical import legal_ai as A
+        quote = finding(self.out, "ira:3.1:information_rights")["operative_rule"]["evidence"]["quote"][:90]
+        t, calls = self.fake({"paragraphs": [{"text": "Major Investors receive annual and quarterly statements.",
+                                              "references": [{"document_id": "ira", "quote": quote}]}],
+                              "uncertainty": None, "answerable": True})
+        kw = dict(transport=t, budget=self.budget(), model="gpt-4.1", cache_path=self.tmp / "ask.json")
+        r = A.ask(self.report, "What information rights do Major Investors have?", **kw)
+        self.assertEqual((r["mode"], r["status"], r["cached"], r["review"]["state"]), ("live_model", "answered", False, "model_generated"))
+        self.assertTrue(r["answer"]["paragraphs"][0]["supported"])
+        again = A.ask(self.report, "  what information rights do major investors have? ", **kw)
+        self.assertTrue(again["cached"])
+        self.assertEqual(len(calls), 1)
+        self.assertIsNone(A.ask(self.report, "A new question?", live=False, cache_path=self.tmp / "ask.json"))
+
+    def test_ask_falls_back_to_rule_based_answer(self):
+        from dealspec.vertical.legal_qa import workspace_answer
+
+        def broken(report, q):
+            raise RuntimeError("network down")
+        r = workspace_answer(self.report, {"question": "What are the drag-along terms?", "snapshot_id": "s1"}, broken)
+        self.assertEqual((r["mode"], r["status"]), ("deterministic_demo", "answered"))
+        self.assertIn("AI answer unavailable", r["uncertainty"][0]["text"])
+        r = workspace_answer(self.report, {"question": "What are the drag-along terms?", "snapshot_id": "s1"}, lambda rep, q: None)
+        self.assertIn("not enabled", r["uncertainty"][0]["text"])
+
+    def test_public_demo_live_ask_requires_opt_in(self):
+        from unittest import mock
+        from dealspec.vertical.legal_ai import live_enabled
+        with mock.patch.dict("os.environ", {"OPENAI_API_KEY": "test-placeholder"}, clear=False):
+            self.assertFalse(live_enabled(True))
+            self.assertTrue(live_enabled(False))
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertFalse(live_enabled(False))
 
 
 if __name__ == "__main__":

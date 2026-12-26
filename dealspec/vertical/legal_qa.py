@@ -6,10 +6,8 @@ answer is assembled from their findings. Every paragraph carries evidence
 spans re-verified against the supplied documents. No language model is called
 and the response says so.
 
-An optional ``live_model`` mode (``legal_llm``) may rephrase the same grounded
-material. Its output is validated against the same spans, is labelled as a
-provisional model interpretation, and can never alter documents, findings or
-review state.
+``POST /api/ask`` first tries the AI answer (``legal_ai``: cached, or live
+when enabled and within budget) and falls back to this rule-based answer.
 """
 import re
 
@@ -264,7 +262,7 @@ def verify_citations(paragraphs, documents):
     return rejected
 
 
-def answer_question(analysis, documents, question, investors=None, round_id=None, history=None, interpreter=None):
+def answer_question(analysis, documents, question, investors=None, round_id=None, history=None):
     """Answer ``question`` from ``analysis`` (``dealspec-legal-rights-0.1``) of ``documents``."""
     question = _norm(question)
     base = {"schema": SCHEMA, "question": question, "snapshot_id": analysis.get("snapshot_id"), "mode": "deterministic_demo",
@@ -316,13 +314,15 @@ def answer_question(analysis, documents, question, investors=None, round_id=None
               "uncertainty": unc, "supporting_finding_ids": fids, "review": {"state": review_state}}
     if conclusion:
         result["consent_conclusion"] = conclusion
-    if interpreter is not None and status == "answered":
-        result = interpreter.rephrase(result, documents, analysis)
     return result
 
 
-def workspace_answer(report, body, interpreter=None):
-    """Validated entry point for ``POST /api/ask``."""
+def workspace_answer(report, body, ai=None):
+    """Validated entry point for ``POST /api/ask``.
+
+    ``ai(report, question)`` returns an AI answer envelope or None. On None or failure the
+    deterministic answer is returned, with a note saying why the AI answer is absent.
+    """
     if not isinstance(body, dict) or set(body) - {"question", "snapshot_id", "investors", "round_id"} or "question" not in body:
         raise ValueError("question and snapshot required")
     if not isinstance(body["question"], str) or body.get("snapshot_id") != report.get("snapshot_id"):
@@ -333,10 +333,30 @@ def workspace_answer(report, body, interpreter=None):
     rid = body.get("round_id")
     if rid is not None and not isinstance(rid, str):
         raise ValueError("invalid round")
+    question = _norm(body["question"])
+    if not question or len(question) > MAX_QUESTION:
+        raise ValueError("question length")
+    note = None
+    if ai is not None:
+        scoped = question
+        if investors:
+            scoped += f" (Investors in focus: {', '.join(investors)}.)"
+        if rid:
+            scoped += f" (Round in focus: {rid}.)"
+        try:
+            result = ai(report, scoped)
+            if result is not None:
+                return result
+            note = "Live AI answers are not enabled here and no cached AI answer exists for this question."
+        except Exception as exc:  # budget cap, missing key, network: fall back, never fail the request
+            note = f"AI answer unavailable ({type(exc).__name__}); showing DealSpec's rule-based answer."
     documents = report.get("documents") or []
     analysis = analysis_for(report, rid)
     history = history_payload(report) if documents else None
-    return answer_question(analysis, documents, body["question"], investors, rid, history, interpreter)
+    out = answer_question(analysis, documents, question, investors, rid, history)
+    if note:
+        out["uncertainty"] = [{"text": note}] + out["uncertainty"]
+    return out
 
 
 __all__ = ["answer_question", "workspace_answer", "verify_citations", "SCHEMA"]

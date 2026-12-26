@@ -370,10 +370,17 @@ class Workspace:
         from .legal_api import history_payload
         return history_payload(self.current())
 
-    def ask(self, body, interpreter=None):
-        """Document-grounded answer; deterministic unless an operator configured a model interpreter."""
+    def ai_legal_analysis(self):
+        """Cached provisional AI analysis, served only if generated from exactly the current documents."""
+        from .legal_ai import cached_analysis
+        return cached_analysis(self.current())
+
+    def ask(self, body, public_demo=False):
+        """Ask DealSpec: cached/live AI answer from the documents, else the rule-based answer."""
+        from . import legal_ai
         from .legal_qa import workspace_answer
-        return workspace_answer(self.current(), body, interpreter)
+        live = legal_ai.live_enabled(public_demo)
+        return workspace_answer(self.current(), body, lambda report, q: legal_ai.ask(report, q, live=live))
 
     def render_original_document(self, body):
         """Explicitly render one exact authorized HTML upload into review evidence."""
@@ -998,7 +1005,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/health":
                 self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
             if public_demo:
-                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history"}:
+                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history","/api/ai-legal-analysis"}:
                     self.send_json({"error":"not found"},404);return
                 # Static page, script and stylesheet requests must not allocate scarce
                 # workspaces. Create the session when the application first asks for
@@ -1075,6 +1082,9 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                 except ValueError as exc:
                     self.send_json({"error":str(exc)},400);return
                 self.send_json(result);return
+            if path=="/api/ai-legal-analysis":
+                with workspace.lock:self.send_json(workspace.ai_legal_analysis())
+                return
             if path=="/api/rights-history":
                 with workspace.lock:self.send_json(workspace.rights_history())
                 return
@@ -1140,8 +1150,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                         if set(body)!={"snapshot_id"}:raise ValueError("snapshot_id required")
                         result=workspace.ingest({"documents":sample(),"snapshot_id":body["snapshot_id"]})
                     elif self.path=="/api/ask":
-                        from .legal_llm import from_environment
-                        result=workspace.ask(body,from_environment(public_demo=public_demo))
+                        result=workspace.ask(body,public_demo=public_demo)
                     elif self.path=="/api/question":
                         if set(body)!={"snapshot_id","question"}:raise ValueError("question and snapshot required")
                         s=workspace.current()
