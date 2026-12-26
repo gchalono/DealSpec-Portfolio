@@ -83,6 +83,59 @@ class ProvisionalScheduleProductTests(unittest.TestCase):
                 self.assertIn("10 shares × USD 2.00 = USD 20",html)
             finally:workspace.close()
 
+    def test_needs_more_information_is_a_distinct_blocking_review_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace=Workspace(Path(tmp)/"needs-information.sqlite3")
+            try:
+                report=workspace.ingest({"mode":"real","snapshot_id":workspace.current()["snapshot_id"],
+                    "documents":{"spa":{"role":"spa","format":"html","content":SOURCE}}})
+                # A value the reviewer flagged as needing more information can
+                # neither be selected as-is nor corrected into the calculation.
+                for corrected in (False,True):
+                    mapping=mapping_for(report,corrected=corrected)
+                    cash=mapping["rows"][0]["terms"]["cash"]
+                    cash_id=cash if isinstance(cash,str) else cash["candidate_id"]
+                    mapping["candidate_decisions"][cash_id]="needs_more_information"
+                    with self.assertRaisesRegex(ValueError,"needing more information"):
+                        workspace.save_provisional_schedule_analysis(mapping)
+                # Unknown decision vocabularies are still refused.
+                mapping=mapping_for(report)
+                mapping["candidate_decisions"][next(iter(mapping["candidate_decisions"]))]="approved"
+                with self.assertRaisesRegex(ValueError,"invalid candidate decisions"):
+                    workspace.save_provisional_schedule_analysis(mapping)
+                # A flagged value that is not used is recorded, and the result stays unverified.
+                second=workspace.ingest({"mode":"real","snapshot_id":report["snapshot_id"],
+                    "documents":{"spa":{"role":"spa","format":"html","content":SOURCE.replace("</body>",
+                        "<h2>Milestone Closing</h2><table><tr><th>Purchaser</th><th>Number of Shares of Series A-2 Preferred Stock</th>"
+                        "<th>Aggregate Cash Purchase Price ($)</th></tr><tr><td>Example Buyer, Inc.</td><td>5</td><td>$10</td></tr></table></body>")}}})
+                mapping=mapping_for(second)
+                unused=next(c["candidate_id"] for c in second["review_only_candidates"]
+                            if c["candidate_id"] not in mapping["candidate_decisions"])
+                mapping["candidate_decisions"][unused]="needs_more_information"
+                saved=workspace.save_provisional_schedule_analysis(mapping)
+                self.assertEqual(saved["result"]["needs_more_information_candidate_ids"],[unused])
+                self.assertNotIn(unused,saved["result"]["used_candidate_ids"])
+                self.assertEqual(saved["result"]["assurance_state"],"not_verified")
+            finally:workspace.close()
+
+    def test_schedule_extraction_lists_every_purchaser_row_for_buyer_review(self):
+        rows=("<tr><td>Fernhill Capital Partners Fund II, L.P.</td><td>2,400,000</td><td>$3,000,000.00</td></tr>"
+              "<tr><td>Sycamore Angels 2025, LLC</td><td>160,000</td><td>$205,000.00</td></tr>"
+              "<tr><td>Total</td><td>2,560,010</td><td>$3,205,020.00</td></tr>")
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace=Workspace(Path(tmp)/"buyers.sqlite3")
+            try:
+                report=workspace.ingest({"mode":"real","snapshot_id":workspace.current()["snapshot_id"],
+                    "documents":{"spa":{"role":"spa","format":"html","content":SOURCE.replace("<td>$20</td></tr>","<td>$20</td></tr>"+rows)}}})
+                cells=[(c["key"],c["value"],c["identity"]["holder"]) for c in report["review_only_candidates"] if c["key"] in ("shares","cash")]
+                self.assertEqual(cells,[("shares","10","Example Buyer, Inc."),("cash","20","Example Buyer, Inc."),
+                    ("shares","2400000","Fernhill Capital Partners Fund II, L.P."),("cash","3000000.00","Fernhill Capital Partners Fund II, L.P."),
+                    ("shares","160000","Sycamore Angels 2025, LLC"),("cash","205000.00","Sycamore Angels 2025, LLC")])
+                ids=[c["candidate_id"] for c in report["review_only_candidates"]]
+                self.assertEqual(len(ids),len(set(ids)))
+                self.assertTrue(all(c["assurance_eligible"] is False for c in report["review_only_candidates"]))
+            finally:workspace.close()
+
     def test_correction_recalculates_and_saved_report_reopens_after_restart(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"product.sqlite3"

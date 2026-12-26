@@ -1,0 +1,5 @@
+TEST FIXTURE ONLY. Fictional Prior Investors' Rights Agreement of Example Co., dated as of June 21, 2024.
+[1.1] "Major Investor" means any Investor that holds at least 1,000,000 shares of Preferred Stock.
+[3.1] Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year.
+[3.3] Observer. The Company shall permit Harbor Seed Partners LP to designate one non-voting observer to attend meetings of the Board.
+[4.1] Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement.

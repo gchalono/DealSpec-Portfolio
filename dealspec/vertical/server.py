@@ -351,7 +351,88 @@ class Workspace:
     def current(self):
         with self.lock:
             self._ensure_current_policy()
-            return self.store.current().report
+            head=self.store.current()
+            return self._annotated(head)
+
+    @staticmethod
+    def _raw_text(head):
+        raw={}
+        for document in head.report.get("documents") or []:
+            if document.get("format")!="html":continue
+            try:raw[document["id"]]=document_bytes(head.raw[document["id"]]).decode("utf-8-sig")
+            except (KeyError,ValueError,TypeError,UnicodeDecodeError):continue
+        return raw
+
+    def _annotated(self, head):
+        """Read-time document titles, investors and citations.
+
+        The stored report, its snapshot and every evidence object are unchanged;
+        a failure here leaves the report exactly as stored.
+        """
+        if head.mode!="real":return head.report
+        from .document_library import annotate_report
+        try:return annotate_report(head.report,self._raw_text(head))
+        except Exception:return head.report
+
+    def document_library(self):
+        from .document_library import library
+        with self.lock:
+            head=self.store.current()
+            if head.mode!="real":raise ValueError("document library requires ingested documents")
+            return library(head.report,self._raw_text(head))
+
+    def document_view(self, document_id, raw_sha256=None):
+        """Current version, or one stored earlier version selected by raw_sha256.
+
+        A historical request is answered only from this workspace's append-only
+        store and is never redirected to the current text.
+        """
+        from .document_library import document_view
+        with self.lock:
+            head=self.store.current()
+            if head.mode!="real":raise ValueError("document library requires ingested documents")
+            current=next((d for d in head.report.get("documents") or [] if d.get("id")==document_id),None)
+            if raw_sha256 is None or (current is not None and current.get("raw_sha256")==raw_sha256):
+                return document_view(head.report,self._raw_text(head),document_id)
+            stored=self.store.document_version(head.mode,document_id,raw_sha256)
+            if stored is None:raise ValueError("document version not in this workspace")
+            raw_bytes,document=stored
+            try:raw=raw_bytes.decode("utf-8-sig")
+            except UnicodeDecodeError:raise ValueError("document version not viewable")
+            return document_view(head.report,{},document_id,historical=(document,raw))
+
+    def legal_rights(self, round_id=None):
+        """Read-only structured rights analysis of the documents in effect as of a round (default latest; review-only)."""
+        from .legal_api import analysis_for
+        return analysis_for(self.current(), round_id)
+
+    def legal_consent(self, investor=None, round_id=None):
+        from .legal_api import consent_payload
+        return consent_payload(self.legal_rights(round_id), investor)
+
+    def legal_compare(self, investors, round_id=None):
+        from .legal_compare import compare_investors
+        return compare_investors(self.legal_rights(round_id), investors)
+
+    def rights_history(self):
+        from .legal_api import history_payload
+        return history_payload(self.current())
+
+    def ai_legal_analysis(self):
+        """Cached provisional AI analysis, served only if generated from exactly the current documents."""
+        from .legal_ai import cached_analysis
+        return cached_analysis(self.current())
+
+    def ask_suggestions(self):
+        from .legal_ai import suggested_questions
+        return suggested_questions(self.current())
+
+    def ask(self, body, public_demo=False):
+        """Ask DealSpec: cached/live AI answer from the documents, else the rule-based answer."""
+        from . import legal_ai
+        from .legal_qa import workspace_answer
+        live = legal_ai.live_enabled(public_demo)
+        return workspace_answer(self.current(), body, lambda report, q: legal_ai.ask(report, q, live=live))
 
     def render_original_document(self, body):
         """Explicitly render one exact authorized HTML upload into review evidence."""
@@ -859,6 +940,9 @@ def synthetic_tranche_reader(store,token,calculation_id):
 
 class PublicDemoWorkspaceRouter:
     """Bounded in-memory workspaces keyed by an opaque browser cookie."""
+    # The simulated revision touches the Schedule of Purchasers, the source of
+    # the purchase candidates, so a saved schedule becomes historical.
+    REVISED_DOCUMENT="spa-exhibit-a-purchasers"
     def __init__(self, *, max_sessions=12, idle_seconds=1800):
         self.max_sessions=max_sessions
         self.idle_seconds=idle_seconds
@@ -867,11 +951,12 @@ class PublicDemoWorkspaceRouter:
         self._sessions={}
         self._request_windows={}
         self._revision_counts={}
-        self._source=(Path(__file__).resolve().parents[2]/"examples"/"synthetic_financing"/"synthetic_spa.html").read_text(encoding="utf-8")
+        from .document_library import load_packet
+        _,self._documents=load_packet()
 
     def _new_workspace(self):
         workspace=Workspace(":memory:")
-        workspace.ingest({"mode":"real","documents":{"spa--demo":{"role":"spa","format":"html","content":self._source}}})
+        workspace.ingest({"mode":"real","documents":{k:dict(v) for k,v in self._documents.items()}})
         return workspace
 
     def bind(self, request, *, create=False):
@@ -930,7 +1015,7 @@ class PublicDemoWorkspaceRouter:
         for document in head.report.get("documents",[]):
             source=head.raw[document["id"]]
             content=document_bytes(source).decode("utf-8-sig")
-            if document["id"]=="spa--demo":content+="\n<!-- public demo source revision -->\n"
+            if document["id"]==self.REVISED_DOCUMENT:content+="\n<!-- public demo source revision -->\n"
             docs[document["id"]]={"role":document["role"],"format":document["format"],"content":content}
         report=workspace.ingest({"mode":"real","documents":docs,"snapshot_id":snapshot_id})
         self._revision_counts[token]=revisions+1
@@ -976,7 +1061,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/health":
                 self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
             if public_demo:
-                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report"}:
+                if path not in {"/","/app.js","/style.css","/documents.js","/documents.css","/api/documents","/api/document","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history","/api/ai-legal-analysis","/api/ask-suggestions","/purchase_review.js","/purchase_review.css","/shell.js","/shell.css","/rights.js","/rights.css"}:
                     self.send_json({"error":"not found"},404);return
                 # Static page, script and stylesheet requests must not allocate scarce
                 # workspaces. Create the session when the application first asks for
@@ -1033,12 +1118,63 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/api/snapshot":
                 with workspace.lock:self.send_json(workspace.current())
                 return
+            if path=="/api/documents":
+                try:self.send_json(workspace.document_library())
+                except ValueError as error:self.send_json({"error":str(error)},404)
+                return
+            if path=="/api/document":
+                try:
+                    query=parse_qs(urlparse(self.path).query,strict_parsing=True)
+                    if not {"id"}<=set(query)<={"id","raw_sha256"} or any(len(v)!=1 for v in query.values()):raise ValueError("document id required")
+                    version=query.get("raw_sha256",[None])[0]
+                    if version is not None and not re.fullmatch(r"[0-9a-f]{64}",version):raise ValueError("invalid version")
+                    self.send_json(workspace.document_view(query["id"][0],version))
+                except ValueError:self.send_json({"error":"Document unavailable in the current packet"},404)
+                return
+            if path in ("/api/legal-rights","/api/consent-analysis","/api/legal-compare"):
+                try:
+                    query=parse_qs(urlparse(self.path).query,strict_parsing=False)
+                    if set(query)-{"investor","round_id"} or len(query.get("round_id",[]))>1:raise ValueError("unsupported query")
+                    names=query.get("investor",[])
+                    rid=query.get("round_id",[None])[0]
+                    if len(names)>4 or any(len(n)>200 for n in names) or (rid is not None and len(rid)>100):raise ValueError("invalid query")
+                    with workspace.lock:
+                        if path=="/api/legal-rights":
+                            if names:raise ValueError("unsupported query")
+                            result=workspace.legal_rights(rid)
+                        elif path=="/api/consent-analysis":
+                            if len(names)>1:raise ValueError("one investor at most")
+                            result=workspace.legal_consent(names[0] if names else None,rid)
+                        else:
+                            if len(names)<2:raise ValueError("select two to four investors")
+                            result=workspace.legal_compare(names,rid)
+                except ValueError as exc:
+                    self.send_json({"error":str(exc)},400);return
+                self.send_json(result);return
+            if path=="/api/ai-legal-analysis":
+                with workspace.lock:self.send_json(workspace.ai_legal_analysis())
+                return
+            if path=="/api/ask-suggestions":
+                with workspace.lock:self.send_json(workspace.ask_suggestions())
+                return
+            if path=="/api/rights-history":
+                with workspace.lock:self.send_json(workspace.rights_history())
+                return
+            if path=="/api/rights-analysis":
+                from .legal_rights_view import presentation_view
+                with workspace.lock:analysis=workspace.legal_rights()
+                self.send_json(presentation_view(analysis,synthetic=True if public_demo else None))
+                return
             if path=="/api/report":
                 from .transaction_report import render_html
                 with workspace.lock:raw=render_html(workspace.current()).encode("utf-8")
                 self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.send_header("Content-Disposition","inline; filename=dealspec-transaction-review.html");self.send_header("Cache-Control","no-store");self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'");self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(raw)
                 return
-            files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css")}
+            files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css"),
+                   "/documents.js":("documents.js","text/javascript"),"/documents.css":("documents.css","text/css"),
+                   "/purchase_review.js":("purchase_review.js","text/javascript"),"/purchase_review.css":("purchase_review.css","text/css"),
+                   "/shell.js":("shell.js","text/javascript"),"/shell.css":("shell.css","text/css"),
+                   "/rights.js":("rights.js","text/javascript"),"/rights.css":("rights.css","text/css")}
             if path not in files:self.send_json({"error":"not found"},404);return
             file,mime=files[path];raw=(root/file).read_bytes()
             if public_demo and path=="/":raw=raw.replace(b"<meta name=\"color-scheme\" content=\"light\">",b"<meta name=\"color-scheme\" content=\"light\"><meta name=\"dealspec-public-demo\" content=\"true\">")
@@ -1048,7 +1184,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if public_demo:
                 if self.path in {"/api/ingest","/api/render-original","/api/demo"}:
                     self.send_json({"error":"This public sandbox uses its preloaded fictional packet; document upload and reset are disabled."},403);return
-                if self.path not in {"/api/review","/api/correct-fact","/api/provisional-schedule-analysis","/api/source-evidence-options","/api/demo-revise-source"}:
+                if self.path not in {"/api/review","/api/correct-fact","/api/provisional-schedule-analysis","/api/source-evidence-options","/api/demo-revise-source","/api/ask"}:
                     self.send_json({"error":"not found"},404);return
                 try:workspace.bind(self,create=False)
                 except PermissionError:
@@ -1089,6 +1225,8 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                     elif self.path=="/api/demo":
                         if set(body)!={"snapshot_id"}:raise ValueError("snapshot_id required")
                         result=workspace.ingest({"documents":sample(),"snapshot_id":body["snapshot_id"]})
+                    elif self.path=="/api/ask":
+                        result=workspace.ask(body,public_demo=public_demo)
                     elif self.path=="/api/question":
                         if set(body)!={"snapshot_id","question"}:raise ValueError("question and snapshot required")
                         s=workspace.current()
@@ -1102,6 +1240,8 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                         if s["storage_mode"]=="real":result=s["waterfall"]
                         else:result=scenario({x["id"]:x for x in s["facts"]},body["net_proceeds"])
                     else:self.send_json({"error":"not found"},404);return
+                    if self.path in {"/api/demo-revise-source","/api/ingest","/api/render-original","/api/review","/api/correct-fact"} and isinstance(result,dict) and result.get("snapshot_id")==workspace.store.current().report.get("snapshot_id"):
+                        result=workspace.current()
                 self.send_json(result)
             except (ValueError,TypeError,KeyError,ArithmeticError) as exc:
                 if self.path=="/api/financing-analysis":

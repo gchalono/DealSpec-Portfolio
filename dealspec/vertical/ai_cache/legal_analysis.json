@@ -1,0 +1,2026 @@
+{
+ "schema": "dealspec-ai-legal-analysis-0.1",
+ "status": "available",
+ "provisional": true,
+ "mode": "model_generated",
+ "disclaimer": "AI-generated analysis of the fictional Larkspur documents. Provisional; not legal advice and not verified by a lawyer.",
+ "model": "gpt-5.5",
+ "generated_at": "2026-12-26T19:24:21+00:00",
+ "packet_key": "0b0f4b7791af9c0804e66fb3151c4833b995be6686645f50bc94852a4d76efc4",
+ "document_versions": [
+  {
+   "document_id": "charter",
+   "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8"
+  },
+  {
+   "document_id": "disclosure-schedule",
+   "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+  },
+  {
+   "document_id": "ira",
+   "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+  },
+  {
+   "document_id": "management-rights-cobalt",
+   "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf"
+  },
+  {
+   "document_id": "rofr",
+   "raw_sha256": "04e06a369f20289ec7741f4e0811c9d3ef5c882a0415cb0dcbecdaccfb2fca99"
+  },
+  {
+   "document_id": "seed-charter",
+   "raw_sha256": "a42a577afb7f531203082aa902589abdac6bf55679089b4be29ffffac7b315f0"
+  },
+  {
+   "document_id": "seed-exhibit-a-purchasers",
+   "raw_sha256": "21ca68fe4339154630ba815e0c173540227cffcd5e21fe4ebe7e1b96bdd83f68"
+  },
+  {
+   "document_id": "seed-ira",
+   "raw_sha256": "c643e1677766c2760a76351497e5bae88b270b6d94964a0a92e338847dda6f3c"
+  },
+  {
+   "document_id": "seed-side-letter-pell",
+   "raw_sha256": "756b6e2ad15dfff74d5ff2d211edcf36df72317d8b8a9e5af0858ec2128f1a71"
+  },
+  {
+   "document_id": "seed-spa",
+   "raw_sha256": "28af12d8a30311381f2b257bf0b3c7971939cfbe1c38862b631b69aa0cbde9b8"
+  },
+  {
+   "document_id": "side-letter-juniper",
+   "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0"
+  },
+  {
+   "document_id": "spa",
+   "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2"
+  },
+  {
+   "document_id": "spa-exhibit-a-purchasers",
+   "raw_sha256": "5dead7acc73efe41c8b6c405cd6592ec1e5bea6b8b77119f556113ff5ab36faf"
+  },
+  {
+   "document_id": "voting",
+   "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8"
+  }
+ ],
+ "dropped_references": 0,
+ "sections": [
+  {
+   "id": "ai-economics-1",
+   "ui": "economics",
+   "topic": "financing_terms",
+   "title": "Series Seed financing terms",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P.",
+    "Pell Street Seed Fund I, L.P.",
+    "Sycamore Angels 2025, LLC"
+   ],
+   "round_id": "series-seed-2025",
+   "explanation": "The Series Seed round sold Series Seed Preferred Stock at a stated purchase price of $0.40 per share at a single closing held remotely on March 12th, 2025. The incorporated Schedule of Purchasers states that Cobalt Ridge Ventures III, L.P. purchased 1,500,000 shares for $600,000.00, Pell Street Seed Fund I, L.P. purchased 1,000,000 shares for $400,000.00, and Sycamore Angels 2025, LLC purchased 500,000 shares for $200,000.00. The aggregate stated Seed issuance was 3,000,000 shares for $1,200,000.00. The Seed Stock Purchase Agreement also conditioned closing on the Series Seed charter and Seed Investors’ Rights Agreement.",
+   "references": [
+    {
+     "document_id": "seed-spa",
+     "section_id": "canonical-html-visible-7",
+     "start": 997,
+     "end": 1390,
+     "quote": "Subject to the terms and conditions of this Agreement, each Purchaser agrees to purchase at the Closing, and the Company agrees to sell and issue to each Purchaser at the Closing, that number of shares of Series Seed Preferred Stock, $0.00001 par value per share (the “Series Seed Preferred Stock”), set forth opposite such Purchaser’s name on Exhibit A, at a purchase price of $0.40 per share",
+     "raw_sha256": "28af12d8a30311381f2b257bf0b3c7971939cfbe1c38862b631b69aa0cbde9b8",
+     "label": "1.1"
+    },
+    {
+     "document_id": "seed-spa",
+     "section_id": "canonical-html-visible-9",
+     "start": 1565,
+     "end": 1717,
+     "quote": "The purchase and sale of the Shares shall take place remotely via the exchange of documents and signatures on the date of this Agreement (the “Closing”)",
+     "raw_sha256": "28af12d8a30311381f2b257bf0b3c7971939cfbe1c38862b631b69aa0cbde9b8",
+     "label": "1.2"
+    },
+    {
+     "document_id": "seed-spa",
+     "section_id": "canonical-html-visible-40",
+     "start": 5230,
+     "end": 5331,
+     "quote": "PURCHASERS: Cobalt Ridge Ventures III, L.P.; Pell Street Seed Fund I, L.P.; Sycamore Angels 2025, LLC",
+     "raw_sha256": "28af12d8a30311381f2b257bf0b3c7971939cfbe1c38862b631b69aa0cbde9b8",
+     "label": "4.3"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-economics-2",
+   "ui": "economics",
+   "topic": "financing_terms",
+   "title": "Series A financing terms",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P.",
+    "Fernhill Capital Partners Fund II, L.P.",
+    "Juniper Strategic Holdings, LLC",
+    "Sycamore Angels 2025, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "The Series A round sold Series A Preferred Stock at a stated purchase price of $1.25 per share. The incorporated Schedule of Purchasers states an Initial Closing on November 18th, 2026 for 8,160,000 shares and $10,205,000.00, allocated as Cobalt Ridge 4,000,000 shares for $5,000,000.00, Fernhill 2,400,000 shares for $3,000,000.00, Juniper 1,600,000 shares for $2,000,000.00, and Sycamore 160,000 shares for $205,000.00. The same schedule states a possible Milestone Closing for Cobalt Ridge to purchase 2,000,000 additional shares for $2,500,000.00 and Fernhill to purchase 1,200,000 additional shares for $1,500,000.00, subject to the milestone. The Purchase Agreement says the milestone obligations terminate if the milestone is not achieved by June 30th, 2027, unless the specified waiver is obtained.",
+   "references": [
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-8",
+     "start": 1219,
+     "end": 1658,
+     "quote": "Subject to the terms and conditions of this Agreement, each Purchaser agrees to purchase at the Initial Closing, and the Company agrees to sell and issue to each Purchaser at the Initial Closing, that number of shares of Series A Preferred Stock, $0.00001 par value per share (the “Series A Preferred Stock”), set forth opposite such Purchaser’s name under the heading “Initial Closing” on Exhibit A, at a purchase price of $1.25 per share",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "1.1"
+    },
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-13",
+     "start": 2607,
+     "end": 3082,
+     "quote": "Subject to the terms and conditions of this Agreement, each Purchaser listed under the heading “Milestone Closing” on Exhibit A agrees to purchase, and the Company agrees to sell and issue to each such Purchaser, that number of additional shares of Series A Preferred Stock set forth opposite such Purchaser’s name under that heading, at a purchase price of $1.25 per share, at a closing to be held within twenty (20) days after the Milestone Notice (the “Milestone Closing”)",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "1.3"
+    },
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-15",
+     "start": 3687,
+     "end": 3997,
+     "quote": "If the Milestone is not achieved on or before June 30th, 2027, the obligations of the Company and the Milestone Purchasers under this Section 1.3 shall terminate, unless waived in writing by the Company and Milestone Purchasers obligated to purchase a majority of the Shares to be sold at the Milestone Closing",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "1.3"
+    }
+   ],
+   "uncertainty": "The Sycamore Series A cash amount stated in the table is not arithmetically consistent with 160,000 shares at the stated $1.25 per share purchase price.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-economics-3",
+   "ui": "economics",
+   "topic": "investor_economics",
+   "title": "Series Seed investor economics",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P.",
+    "Pell Street Seed Fund I, L.P.",
+    "Sycamore Angels 2025, LLC"
+   ],
+   "round_id": "series-seed-2025",
+   "explanation": "The superseded Seed charter gave Series Seed Preferred a non-participating 1x liquidation preference, meaning holders received the greater of 1x original issue price plus declared but unpaid dividends or the as-converted amount before Common Stock. The stated Series Seed Original Issue Price was $0.40 per share, and the initial conversion price was also $0.40. Dividends were not cumulative as stated; rather, Seed holders had to receive at least the as-converted equivalent dividend before dividends could be paid on other stock. The Seed charter also provided broad-based weighted average anti-dilution adjustment, but the mechanics are omitted from the sample.",
+   "references": [
+    {
+     "document_id": "seed-charter",
+     "section_id": "canonical-html-visible-11",
+     "start": 1990,
+     "end": 2074,
+     "quote": "The “Original Issue Price” shall mean $0.40 per share of Series Seed Preferred Stock",
+     "raw_sha256": "a42a577afb7f531203082aa902589abdac6bf55679089b4be29ffffac7b315f0",
+     "label": "1"
+    },
+    {
+     "document_id": "seed-charter",
+     "section_id": "canonical-html-visible-13",
+     "start": 2168,
+     "end": 2853,
+     "quote": "In the event of any voluntary or involuntary liquidation, dissolution or winding up of the Corporation or Deemed Liquidation Event, the holders of shares of Series Seed Preferred Stock then outstanding shall be entitled to be paid out of the assets of the Corporation available for distribution to its stockholders, before any payment shall be made to the holders of Common Stock, an amount per share equal to the greater of (i) one times (1x) the Original Issue Price, plus any dividends declared but unpaid thereon, or (ii) such amount per share as would have been payable had all shares of Series Seed Preferred Stock been converted into Common Stock immediately prior to such event",
+     "raw_sha256": "a42a577afb7f531203082aa902589abdac6bf55679089b4be29ffffac7b315f0",
+     "label": "2"
+    },
+    {
+     "document_id": "seed-charter",
+     "section_id": "canonical-html-visible-20",
+     "start": 4669,
+     "end": 4800,
+     "quote": "The “Conversion Price” shall initially be equal to $0.40, subject to broad-based weighted average adjustment for dilutive issuances",
+     "raw_sha256": "a42a577afb7f531203082aa902589abdac6bf55679089b4be29ffffac7b315f0",
+     "label": "4"
+    }
+   ],
+   "uncertainty": "The Seed anti-dilution adjustment mechanics and Deemed Liquidation Event definition are omitted from the sample.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-economics-4",
+   "ui": "economics",
+   "topic": "investor_economics",
+   "title": "Current Series A and Series Seed investor economics",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The current charter places Series A Preferred and Series Seed Preferred pari passu for liquidation preference. Each series receives the greater of 1x its applicable original issue price plus declared but unpaid dividends or the as-converted amount, and the Preferred Stock does not participate in residual distributions except through conversion. The stated Series A Original Issue Price is $1.25 per share, the stated Series Seed Original Issue Price is $0.40 per share, and the initial conversion prices match those amounts. Mandatory conversion occurs on a qualifying IPO at $3.75 per share and $50,000,000 gross proceeds or by Requisite Holder vote or written consent.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-21",
+     "start": 3873,
+     "end": 4199,
+     "quote": "The “Series A Original Issue Price” shall mean $1.25 per share of Series A Preferred Stock and the “Series Seed Original Issue Price” shall mean $0.40 per share of Series Seed Preferred Stock, each subject to appropriate adjustment in the event of any stock dividend, stock split, combination or other similar recapitalization",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "1"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-24",
+     "start": 4350,
+     "end": 5405,
+     "quote": "In the event of any voluntary or involuntary liquidation, dissolution or winding up of the Corporation or Deemed Liquidation Event, the holders of shares of Series A Preferred Stock and Series Seed Preferred Stock then outstanding shall be entitled to be paid out of the assets of the Corporation available for distribution to its stockholders, on a pari passu basis among the series of Preferred Stock and before any payment shall be made to the holders of Common Stock by reason of their ownership thereof, an amount per share equal to the greater of (i) one times (1x) the applicable Original Issue Price, plus any dividends declared but unpaid thereon, or (ii) such amount per share as would have been payable had all shares of such series been converted into Common Stock pursuant to Section 4 immediately prior to such liquidation, dissolution, winding up or Deemed Liquidation Event (the amount payable pursuant to this sentence is hereinafter referred to as the “Series A Liquidation Amount” or the “Series Seed Liquidation Amount,” as applicable)",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2.1"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-49",
+     "start": 11766,
+     "end": 12272,
+     "quote": "Upon either (a) the closing of the sale of shares of Common Stock to the public at a price of at least $3.75 per share in a firm-commitment underwritten public offering resulting in at least $50,000,000 of gross proceeds to the Corporation, or (b) the date and time, or the occurrence of an event, specified by vote or written consent of the Requisite Holders, then all outstanding shares of Preferred Stock shall automatically be converted into shares of Common Stock at the then effective conversion rate",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "5"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-5",
+   "ui": "rights",
+   "topic": "liquidation_preference",
+   "title": "Non-participating pari passu liquidation preference",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The current charter gives both Series A Preferred and Series Seed Preferred the same priority over Common Stock on liquidation, dissolution, winding up, or a Deemed Liquidation Event. The preference is pari passu among Preferred series and equals the greater of 1x the applicable original issue price plus declared but unpaid dividends or the as-converted amount. After payment of required Preferred liquidation amounts, remaining assets go only to Common Stock, unless Preferred holders convert. Deemed Liquidation Events include certain mergers, consolidations, and dispositions of all or substantially all assets unless Requisite Holders elect otherwise.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-26",
+     "start": 5445,
+     "end": 5956,
+     "quote": "In the event of any voluntary or involuntary liquidation, dissolution or winding up of the Corporation or Deemed Liquidation Event, after the payment in full of all Series A Liquidation Amounts and Series Seed Liquidation Amounts required to be paid to the holders of shares of Preferred Stock, the remaining assets of the Corporation available for distribution to its stockholders shall be distributed among the holders of shares of Common Stock, pro rata based on the number of shares held by each such holder",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2.2"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-26",
+     "start": 5958,
+     "end": 6095,
+     "quote": "The Preferred Stock does not participate in the distribution of remaining assets except through conversion under Section 4 of this Part B",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2.2"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-28",
+     "start": 6128,
+     "end": 6900,
+     "quote": "Each of the following events shall be considered a “Deemed Liquidation Event” unless the Requisite Holders elect otherwise by written notice sent to the Corporation at least ten (10) days prior to the effective date of any such event: (a) a merger or consolidation in which the Corporation is a constituent party, except any such merger or consolidation in which the shares of capital stock of the Corporation outstanding immediately prior thereto continue to represent a majority, by voting power, of the capital stock of the surviving or resulting corporation; or (b) the sale, lease, transfer, exclusive license or other disposition, in a single transaction or series of related transactions, by the Corporation of all or substantially all the assets of the Corporation",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2.3"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-6",
+   "ui": "rights",
+   "topic": "anti_dilution",
+   "title": "Broad-based weighted average anti-dilution protection",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The current charter provides broad-based weighted average anti-dilution adjustments for both Series A and Series Seed conversion prices for dilutive issuances after the Series A Original Issue Date. The adjustment applies if Additional Shares of Common Stock, other than Exempted Securities, are issued for no consideration or for less than the then-effective Series A or Series Seed Conversion Price. Exempted Securities include up to 1,800,000 shares or options issued under approved equity arrangements, with approval by the Board including the Series A Director. The computation mechanics are omitted from the sample.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-46",
+     "start": 10757,
+     "end": 11316,
+     "quote": "In the event the Corporation shall at any time after the Series A Original Issue Date issue Additional Shares of Common Stock, other than Exempted Securities, without consideration or for a consideration per share less than the Series A Conversion Price or the Series Seed Conversion Price in effect immediately prior to such issuance, then each such Conversion Price shall be reduced, concurrently with such issue, to a price determined on a broad-based weighted average basis in accordance with the formula CP2 = CP1 multiplied by (A + B) divided by (A + C)",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "4.2"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-47",
+     "start": 11419,
+     "end": 11739,
+     "quote": "Exempted Securities” includes, among other things, up to 1,800,000 shares of Common Stock, or options with respect thereto, issued to employees or directors of, or consultants or advisors to, the Corporation pursuant to a plan, agreement or arrangement approved by the Board of Directors, including the Series A Director",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "4.2"
+    }
+   ],
+   "uncertainty": "The definitions of Additional Shares of Common Stock and the full anti-dilution computation mechanics are omitted from the sample.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-7",
+   "ui": "rights",
+   "topic": "information_inspection",
+   "title": "Major Investor information and inspection rights",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The Amended and Restated Investors’ Rights Agreement gives each Major Investor annual audited financial statements, quarterly unaudited financial statements, and an annual budget and business plan. A Major Investor is any Investor that, alone or with Affiliates, holds at least 2,000,000 shares of Registrable Securities, as adjusted. Major Investors also receive inspection rights during normal business hours, subject to trade secret and confidential information limits unless covered by an enforceable confidentiality agreement. These rights terminate immediately before an IPO, when the Company becomes subject to Exchange Act periodic reporting, or on closing of a Deemed Liquidation Event.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-11",
+     "start": 2701,
+     "end": 2945,
+     "quote": "Major Investor” means any Investor that, individually or together with such Investor’s Affiliates, holds at least 2,000,000 shares of Registrable Securities, as adjusted for any stock split, stock dividend, combination or other recapitalization",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-35",
+     "start": 7675,
+     "end": 8298,
+     "quote": "The Company shall permit each Major Investor, at such Major Investor’s expense, to visit and inspect the Company’s properties; examine its books of account and records; and discuss the Company’s affairs, finances and accounts with its officers, during normal business hours of the Company as may be reasonably requested by the Major Investor; provided, however, that the Company shall not be obligated pursuant to this Section 3.2 to provide access to any information that it reasonably and in good faith considers to be a trade secret or confidential information, unless covered by an enforceable confidentiality agreement",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "3.2"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-37",
+     "start": 8339,
+     "end": 8760,
+     "quote": "The covenants set forth in Sections 3.1 and 3.2 shall terminate and be of no further force or effect upon the earliest to occur of (i) immediately before the consummation of the IPO, (ii) when the Company first becomes subject to the periodic reporting requirements of Section 12(g) or 15(d) of the Exchange Act, or (iii) upon the closing of a Deemed Liquidation Event, as that term is defined in the Restated Certificate",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "3.3"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-8",
+   "ui": "rights",
+   "topic": "information_inspection",
+   "title": "Cobalt management rights letter",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Cobalt Ridge receives separate contractual management rights in addition to generally applicable non-public financial information, inspection, and investor rights. The letter gives Cobalt consultation rights with management on significant business issues and regular meetings at the Company’s facilities. It also gives Cobalt inspection and information access at reasonable times, subject to exclusion of highly confidential proprietary information and facilities. The rights terminate on a registered firm-commitment public offering or certain business-purpose mergers or consolidations, and are intended to satisfy venture capital operating company requirements.",
+   "references": [
+    {
+     "document_id": "management-rights-cobalt",
+     "section_id": "canonical-html-visible-11",
+     "start": 964,
+     "end": 1341,
+     "quote": "The Investor shall be entitled to consult with and advise management of the Company on significant business issues, including management’s proposed annual operating plans, and management will meet with the Investor regularly during each year at the Company’s facilities at mutually agreeable times for such consultation and advice and to review progress in achieving said plans",
+     "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf",
+     "label": "1"
+    },
+    {
+     "document_id": "management-rights-cobalt",
+     "section_id": "canonical-html-visible-13",
+     "start": 1358,
+     "end": 1695,
+     "quote": "The Investor may examine the books and records of the Company and inspect its facilities and may request information at reasonable times and intervals concerning the general status of the Company’s financial condition and operations, provided that access to highly confidential proprietary information and facilities need not be provided",
+     "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf",
+     "label": "2"
+    },
+    {
+     "document_id": "management-rights-cobalt",
+     "section_id": "canonical-html-visible-17",
+     "start": 2535,
+     "end": 3044,
+     "quote": "The rights described herein shall terminate and be of no further force or effect upon (a) the consummation of the sale of the Company’s securities pursuant to a registration statement filed by the Company under the Securities Act of 1933, as amended, in connection with the firm commitment underwritten offering of its securities to the general public, or (b) the consummation of a merger or consolidation of the Company that is effected for independent business reasons unrelated to extinguishing such rights",
+     "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf",
+     "label": "4"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-9",
+   "ui": "rights",
+   "topic": "board_governance",
+   "title": "Cobalt board observer fallback",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Cobalt Ridge’s management rights letter gives it a board observer right if it is not represented on the Board. In that case, the Company must provide the observer director notices, minutes, consents, and other materials. The observer may be excluded from materials, meetings, or portions of meetings where counsel advises exclusion is reasonably necessary to preserve privilege, protect highly confidential proprietary information, or for similar reasons. This observer right is separate from Cobalt’s Voting Agreement right to designate the Series A Director while it meets the ownership threshold.",
+   "references": [
+    {
+     "document_id": "management-rights-cobalt",
+     "section_id": "canonical-html-visible-15",
+     "start": 1716,
+     "end": 2270,
+     "quote": "If the Investor is not represented on the Company’s Board of Directors, the Company shall give a representative of the Investor copies of all notices, minutes, consents and other material that the Company provides to its directors, except that the representative may be excluded from access to any material or meeting or portion thereof if the Company believes upon advice of counsel that such exclusion is reasonably necessary to preserve the attorney-client privilege, to protect highly confidential proprietary information or for other similar reasons",
+     "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf",
+     "label": "3"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-11",
+     "start": 2489,
+     "end": 2780,
+     "quote": "For so long as Cobalt Ridge Ventures III, L.P. and its Affiliates continue to own beneficially at least 2,000,000 shares of Series A Preferred Stock, one person designated from time to time by Cobalt Ridge Ventures III, L.P. (the “Series A Director”), who shall initially be Priya Natarajan;",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "1.2"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-10",
+   "ui": "rights",
+   "topic": "information_inspection",
+   "title": "Juniper side-letter information right",
+   "investors": [
+    "Juniper Strategic Holdings, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Juniper receives financial information rights even though it does not meet the Major Investor threshold. The right lasts only while Juniper holds at least 800,000 shares of Series A Preferred Stock and is subject to the competitiveness and confidentiality limitations in its side letter. The letter says the Company must deliver information required for Major Investors under Section 2.1 of the Investors’ Rights Agreement, but the Major Investor information delivery covenant appears in Section 3.1 of that agreement. Juniper’s rights also terminate on IPO, Deemed Liquidation Event, falling below the share threshold, or Juniper or an Affiliate becoming a Competitor.",
+   "references": [
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-10",
+     "start": 1048,
+     "end": 1553,
+     "quote": "Notwithstanding that the Investor does not hold the number of shares required to qualify as a Major Investor, for so long as the Investor holds at least 800,000 shares of Series A Preferred Stock, the Company shall deliver to the Investor the financial statements and other information that the Company is required to deliver to Major Investors under Section 2.1 of the Investors’ Rights Agreement, at the same time such information is delivered to the Major Investors, subject to Section 3 of this Letter",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "1"
+    },
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-20",
+     "start": 3874,
+     "end": 4293,
+     "quote": "The rights granted under this Letter shall terminate and be of no further force or effect upon the earliest to occur of (a) the consummation of the IPO, (b) the closing of a Deemed Liquidation Event, as defined in the Restated Certificate, (c) the date on which the Investor holds fewer than 800,000 shares of Series A Preferred Stock, or (d) the date on which the Investor or any of its Affiliates becomes a Competitor",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "6"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-30",
+     "start": 6459,
+     "end": 6508,
+     "quote": "The Company shall provide to each Major Investor:",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "3.1"
+    }
+   ],
+   "uncertainty": "The side letter cross-references Section 2.1 of the Investors’ Rights Agreement, but the Major Investor financial statement covenant is in Section 3.1.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-11",
+   "ui": "rights",
+   "topic": "board_governance",
+   "title": "Juniper board observer right",
+   "investors": [
+    "Juniper Strategic Holdings, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Juniper receives a nonvoting observer seat while it holds at least 800,000 shares of Series A Preferred Stock. The observer must be reasonably acceptable to the Board and must agree to hold information in confidence and trust. The Company may withhold information or exclude the observer if access could affect privilege, disclose trade secrets, create a conflict of interest, or if Juniper or an Affiliate is or becomes a Competitor. The right terminates under the same IPO, Deemed Liquidation Event, share-threshold, and Competitor triggers as Juniper’s other side-letter rights.",
+   "references": [
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-12",
+     "start": 1574,
+     "end": 2176,
+     "quote": "For so long as the Investor holds at least 800,000 shares of Series A Preferred Stock, the Company shall invite one representative of the Investor reasonably acceptable to the Board of Directors to attend all meetings of the Board of Directors in a nonvoting observer capacity and shall give such representative copies of all notices, minutes, consents and other materials that the Company provides to its directors at the same time and in the same manner as provided to such directors; provided, however, that such representative shall agree to hold in confidence and trust all information so provided",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "2"
+    },
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-14",
+     "start": 2313,
+     "end": 2879,
+     "quote": "Notwithstanding Sections 1 and 2 of this Letter, the Company may withhold any information and exclude the Investor’s representative from any meeting or portion thereof if access to such information or attendance at such meeting could, in the reasonable good-faith judgment of the Board of Directors, adversely affect the attorney-client privilege between the Company and its counsel, result in disclosure of trade secrets or a conflict of interest, or if the Investor or any of its Affiliates is or becomes a Competitor, as defined in the Investors’ Rights Agreement",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "3"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-12",
+   "ui": "rights",
+   "topic": "side_letter_mfn",
+   "title": "Juniper most-favored-nation side-letter right",
+   "investors": [
+    "Juniper Strategic Holdings, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Juniper has an MFN right for future side letters or similar agreements with other Series A purchasers under the Purchase Agreement. The MFN covers more favorable information, observer, or pro rata participation rights and requires notice and an offer to receive the benefit of those rights. The MFN excludes rights granted to Major Investors and rights granted under management rights letters delivered for venture capital regulatory requirements. This means Cobalt’s management rights letter is expressly carved out from Juniper’s MFN.",
+   "references": [
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-16",
+     "start": 2905,
+     "end": 3540,
+     "quote": "If the Company enters into any side letter or similar agreement with any other purchaser of Series A Preferred Stock under the Purchase Agreement that grants such purchaser information, observer or pro rata participation rights more favorable than those granted to the Investor under this Letter, the Company shall promptly notify the Investor and offer the Investor the opportunity to receive the benefit of such more favorable rights, other than rights granted to a purchaser that is a Major Investor or rights granted under a management rights letter delivered to satisfy regulatory requirements applicable to a venture capital fund",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "4"
+    },
+    {
+     "document_id": "management-rights-cobalt",
+     "section_id": "canonical-html-visible-17",
+     "start": 3046,
+     "end": 3172,
+     "quote": "The parties intend this letter to satisfy the management rights requirements applicable to a venture capital operating company",
+     "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf",
+     "label": "4"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-13",
+   "ui": "rights",
+   "topic": "pro_rata",
+   "title": "Major Investor right of first offer on new issuances",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "Each Major Investor receives a right of first offer to buy its pro rata portion of New Securities before the Company sells them. The Company must deliver an Offer Notice, and a Major Investor has 20 days to elect to purchase at the offered price and terms. The right can be apportioned among the Major Investor and its Affiliates. It does not apply to Exempted Securities or Series A shares issued at the Milestone Closing, and it terminates immediately before an IPO or upon a Deemed Liquidation Event.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-42",
+     "start": 9496,
+     "end": 9717,
+     "quote": "Subject to the terms and conditions of this Section 4.1 and applicable securities laws, if the Company proposes to offer or sell any New Securities, the Company shall first offer such New Securities to each Major Investor",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "4.1"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-44",
+     "start": 10185,
+     "end": 10813,
+     "quote": "By notification to the Company within twenty (20) days after the Offer Notice is given, each Major Investor may elect to purchase or otherwise acquire, at the price and on the terms specified in the Offer Notice, up to that portion of such New Securities which equals the proportion that the Common Stock then held by such Major Investor, including all shares of Common Stock then issuable upon conversion of the Preferred Stock then held by such Major Investor, bears to the total Common Stock of the Company then outstanding, assuming full conversion and exercise of all convertible and exercisable securities then outstanding",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "4.1"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-45",
+     "start": 10819,
+     "end": 11081,
+     "quote": "The right of first offer in this Section 4.1 shall not be applicable to Exempted Securities, as that term is defined in the Restated Certificate, or to shares of Series A Preferred Stock issued at the Milestone Closing under Section 1.3 of the Purchase Agreement",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "4.1"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-14",
+   "ui": "rights",
+   "topic": "pro_rata",
+   "title": "Pell Street Seed side-letter Next Financing participation right",
+   "investors": [
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": "series-seed-2025",
+   "explanation": "Pell Street received an investor-specific right to participate in the Next Financing on the same terms as other purchasers to maintain its pre-financing fully diluted ownership percentage. The Company had to give Pell at least ten business days’ notice before the initial closing of the Next Financing, and Pell could exercise within that period. The right could be waived only by Pell in writing and terminated on the earlier of a compliant Next Financing closing or Pell’s written waiver. The Series A IRA expressly waived the Prior Agreement ROFO for the Series A issuance but did not amend, terminate, or waive side letters, and the Series A Purchase Agreement says it does not amend or terminate Pell’s side letter.",
+   "references": [
+    {
+     "document_id": "seed-side-letter-pell",
+     "section_id": "canonical-html-visible-9",
+     "start": 910,
+     "end": 1289,
+     "quote": "The Company shall offer the Investor the right to purchase, in the Next Financing and on the same terms as the other purchasers in the Next Financing, up to that number of shares of the securities sold in the Next Financing that is necessary for the Investor to maintain its percentage ownership of the fully diluted capital of the Company immediately prior to the Next Financing",
+     "raw_sha256": "756b6e2ad15dfff74d5ff2d211edcf36df72317d8b8a9e5af0858ec2128f1a71",
+     "label": "1"
+    },
+    {
+     "document_id": "seed-side-letter-pell",
+     "section_id": "canonical-html-visible-13",
+     "start": 1953,
+     "end": 2185,
+     "quote": "Section 1 of this Letter shall terminate upon the earlier of (a) the closing of the Next Financing, provided the Company has complied with Section 1, and (b) the Investor’s written waiver of its rights under Section 1 of this Letter",
+     "raw_sha256": "756b6e2ad15dfff74d5ff2d211edcf36df72317d8b8a9e5af0858ec2128f1a71",
+     "label": "2"
+    },
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-90",
+     "start": 15819,
+     "end": 15957,
+     "quote": "Nothing in this Agreement amends or terminates the side letter dated March 12th, 2025 between the Company and Pell Street Seed Fund I, L.P",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "The documents do not state whether Pell Street was offered Series A participation or waived its Section 1 side-letter right, so whether that right terminated by compliance is not determinable.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-15",
+   "ui": "rights",
+   "topic": "information_inspection",
+   "title": "Pell Street quarterly update call right",
+   "investors": [
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": "series-seed-2025",
+   "explanation": "Pell Street’s Seed side letter gave it a quarterly call with the Company’s CEO to discuss operations and financial condition. Unlike the Next Financing participation right, this call right expressly terminated upon the closing of the Next Financing. The Series A financing appears to be the Next Financing because it is the Company’s next Preferred Stock sale and produced stated gross proceeds above the Seed IRA threshold. The Series A documents preserve the side letter generally, but the side letter’s own termination clause appears to terminate Section 2 on the Next Financing closing.",
+   "references": [
+    {
+     "document_id": "seed-side-letter-pell",
+     "section_id": "canonical-html-visible-11",
+     "start": 1612,
+     "end": 1854,
+     "quote": "Within thirty (30) days after the end of each fiscal quarter, the Chief Executive Officer of the Company shall make herself available for a call with a representative of the Investor to discuss the Company’s operations and financial condition",
+     "raw_sha256": "756b6e2ad15dfff74d5ff2d211edcf36df72317d8b8a9e5af0858ec2128f1a71",
+     "label": "2"
+    },
+    {
+     "document_id": "seed-side-letter-pell",
+     "section_id": "canonical-html-visible-13",
+     "start": 1872,
+     "end": 1951,
+     "quote": "Section 2 of this Letter shall terminate upon the closing of the Next Financing",
+     "raw_sha256": "756b6e2ad15dfff74d5ff2d211edcf36df72317d8b8a9e5af0858ec2128f1a71",
+     "label": "2"
+    },
+    {
+     "document_id": "seed-ira",
+     "section_id": "canonical-html-visible-7",
+     "start": 958,
+     "end": 1210,
+     "quote": "Next Financing” means the Company’s next sale of shares of its Preferred Stock after the date of this Agreement in a single transaction or series of related transactions resulting in gross proceeds to the Company of at least $5,000,000 in the aggregate",
+     "raw_sha256": "c643e1677766c2760a76351497e5bae88b270b6d94964a0a92e338847dda6f3c",
+     "label": "1"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-16",
+   "ui": "rights",
+   "topic": "board_governance",
+   "title": "Board composition and designation rights",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "The charter gives Series A Preferred holders, voting separately as a class, the right to elect one Series A Director; Seed holders no longer have a separate class director right. The Voting Agreement implements a five-member board: one Cobalt-designated Series A Director while Cobalt and Affiliates hold at least 2,000,000 Series A shares, the CEO, one Key Holder designee while Key Holders hold at least 3,000,000 Common shares, and two independent directors mutually acceptable to specified Key Holders and the Series A Director. The initial Series A Director is Priya Natarajan. Board size must remain five under the Voting Agreement absent the required consents.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-33",
+     "start": 7363,
+     "end": 7553,
+     "quote": "The holders of record of the shares of Series A Preferred Stock, exclusively and as a separate class, shall be entitled to elect one (1) director of the Corporation (the “Series A Director”)",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.2"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-33",
+     "start": 7710,
+     "end": 7831,
+     "quote": "The holders of the Series Seed Preferred Stock are not entitled to elect any director exclusively and as a separate class",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.2"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-8",
+     "start": 1572,
+     "end": 2022,
+     "quote": "Each Stockholder agrees to vote, or cause to be voted, all Shares owned by such Stockholder, or over which such Stockholder has voting control, from time to time and at all times, in whatever manner as shall be necessary to ensure that the size of the Board shall be set and remain at five (5) directors and may not be increased or decreased without the written consent of the Company and the Requisite Holders, as defined in the Restated Certificate",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "1.1"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-17",
+   "ui": "rights",
+   "topic": "protective_provisions",
+   "title": "Preferred protective provisions",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The current charter requires Requisite Holder approval for specified major actions while any Preferred Stock is outstanding. Covered actions include liquidation, dissolution, winding up, Deemed Liquidation Events, adverse charter or bylaw amendments, senior or non-junior securities, changes to authorized Preferred shares, dividends or redemptions except specified repurchases, and changes to board size. Any covered act without the required vote or consent is stated to be null and void ab initio. The charter defines Requisite Holders as a majority of outstanding Preferred voting together on an as-converted basis, but the IRA gives a conflicting 60% definition.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-35",
+     "start": 8177,
+     "end": 8789,
+     "quote": "At any time when any shares of Preferred Stock are outstanding, the Corporation shall not, either directly or indirectly by amendment, merger, consolidation, recapitalization, reclassification, or otherwise, do any of the following without, in addition to any other vote required by law or this Second Amended and Restated Certificate of Incorporation, the written consent or affirmative vote of the Requisite Holders, given in writing or by vote at a meeting, consenting or voting separately as a class, and any such act or transaction entered into without such consent or vote shall be null and void ab initio:",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.3"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-19",
+     "start": 3141,
+     "end": 3321,
+     "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-15",
+     "start": 3666,
+     "end": 3830,
+     "quote": "Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    }
+   ],
+   "uncertainty": "The operative Requisite Holder threshold is inconsistent between the charter and the Investors’ Rights Agreement.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-18",
+   "ui": "rights",
+   "topic": "transfer_rofr_cosale",
+   "title": "ROFR and co-sale on Key Holder transfers",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The ROFR and Co-Sale Agreement restricts transfers of Transfer Stock by Key Holders Mara Ellison and Tobias Reyes. The Company has the first right to purchase proposed Transfer Stock, and Major Investors have a secondary refusal right for shares the Company does not purchase. If shares remain to be sold, Major Investors can participate pro rata through a co-sale right. Exempt transfers include certain entity distributions, Company repurchases under approved vesting arrangements, bona fide estate planning transfers, public offerings, and Deemed Liquidation Events, and the agreement terminates before the first underwritten IPO or on a Deemed Liquidation Event.",
+   "references": [
+    {
+     "document_id": "rofr",
+     "section_id": "canonical-html-visible-17",
+     "start": 2711,
+     "end": 3084,
+     "quote": "Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Company a Right of First Refusal to purchase all or any portion of Transfer Stock that such Key Holder may propose to transfer in a Proposed Key Holder Transfer, at the same price and on the same terms and conditions as those offered to the Prospective Transferee",
+     "raw_sha256": "04e06a369f20289ec7741f4e0811c9d3ef5c882a0415cb0dcbecdaccfb2fca99",
+     "label": "2.1"
+    },
+    {
+     "document_id": "rofr",
+     "section_id": "canonical-html-visible-19",
+     "start": 3587,
+     "end": 3859,
+     "quote": "Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Major Investors a Secondary Refusal Right to purchase all or any portion of the Transfer Stock not purchased by the Company pursuant to the Right of First Refusal",
+     "raw_sha256": "04e06a369f20289ec7741f4e0811c9d3ef5c882a0415cb0dcbecdaccfb2fca99",
+     "label": "2.1"
+    },
+    {
+     "document_id": "rofr",
+     "section_id": "canonical-html-visible-22",
+     "start": 4574,
+     "end": 4925,
+     "quote": "If any Transfer Stock subject to a Proposed Key Holder Transfer is not purchased pursuant to Section 2.1 above and thereafter is to be sold to a Prospective Transferee, each respective Major Investor may elect to exercise its Right of Co-Sale and participate on a pro rata basis in the Proposed Key Holder Transfer as set forth in Section 2.2(b) below",
+     "raw_sha256": "04e06a369f20289ec7741f4e0811c9d3ef5c882a0415cb0dcbecdaccfb2fca99",
+     "label": "2.2"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-19",
+   "ui": "rights",
+   "topic": "drag_along",
+   "title": "Drag-along right for approved sale",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The Voting Agreement requires Stockholders to support a Sale of the Company if it is approved in writing by the Requisite Holders, the Board, and Key Holders holding a majority of Common Stock held by service-provider Key Holders, and the approval specifies that the drag-along applies. A Sale of the Company includes a majority voting power stock sale or a Deemed Liquidation Event. Dragged holders must vote for the sale, sell in a stock sale, waive appraisal or dissenters’ rights, and provide transaction support, subject to stated conditions. Conditions include limits on individual representations, restrictive covenants, indemnity exposure, and allocation of aggregate consideration under the charter liquidation provisions.",
+   "references": [
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-23",
+     "start": 5248,
+     "end": 5659,
+     "quote": "A “Sale of the Company” shall mean either: (a) a transaction or series of related transactions in which a Person, or a group of affiliated Persons, acquires from stockholders of the Company shares representing more than fifty percent (50%) of the outstanding voting power of the Company (a “Stock Sale”); or (b) a transaction that qualifies as a “Deemed Liquidation Event” as defined in the Restated Certificate",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "3.1"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-25",
+     "start": 5686,
+     "end": 6199,
+     "quote": "In the event that (i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, approve a Sale of the Company in writing, specifying that this Section 3 shall apply to such transaction, then, subject to satisfaction of each of the conditions set forth in Section 3.3, each Stockholder and the Company hereby agree:",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "3.2"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-35",
+     "start": 8732,
+     "end": 9158,
+     "quote": "upon the consummation of the Proposed Sale, each holder of each class or series of the capital stock of the Company will receive the same form of consideration for their shares of such class or series as is received by other holders in respect of their shares of such same class or series of stock, and the aggregate consideration is allocated in accordance with Part B, Section 2 of Article Fourth of the Restated Certificate",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "3.3"
+    }
+   ],
+   "uncertainty": "The Voting Agreement uses the defined term “Proposed Sale” in the conditions, but Sections 3.4 and 3.5 containing the Proposed Sale definition are omitted from the sample.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-20",
+   "ui": "rights",
+   "topic": "registration",
+   "title": "Registration rights and IPO lock-up",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The IRA grants demand registration rights after the earlier of five years from the agreement date or 180 days after the IPO registration statement effective date, if holders of a majority of Registrable Securities request registration of securities with at least $15,000,000 anticipated aggregate offering price net of selling expenses. It also grants piggyback registration rights whenever the Company proposes a cash public offering. Holders are subject to a market stand-off for the IPO for up to 180 days. Registrable Securities generally are Common Stock issued or issuable on conversion of Preferred Stock and related distributions or replacements.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-22",
+     "start": 4275,
+     "end": 5119,
+     "quote": "If at any time after the earlier of (i) five (5) years after the date of this Agreement or (ii) one hundred eighty (180) days after the effective date of the registration statement for the IPO, the Company receives a request from Holders of a majority of the Registrable Securities then outstanding that the Company file a Form S-1 registration statement with respect to Registrable Securities having an anticipated aggregate offering price, net of selling expenses, of at least $15,000,000, then the Company shall, within ten (10) days after the date such request is given, give a Demand Notice to all Holders other than the Initiating Holders and, as soon as practicable, and in any event within sixty (60) days after the date such request is given, file a registration statement covering all Registrable Securities requested to be registered",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "2.1"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-24",
+     "start": 5147,
+     "end": 5406,
+     "quote": "If the Company proposes to register any of its stock or other securities under the Securities Act in connection with the public offering of such securities solely for cash, the Company shall, at such time, promptly give each Holder notice of such registration",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "2.2"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-27",
+     "start": 5840,
+     "end": 6383,
+     "quote": "Each Holder hereby agrees that it will not, during the period commencing on the date of the final prospectus relating to the IPO and ending on the date specified by the Company and the managing underwriter, which period shall not exceed one hundred eighty (180) days, offer, pledge, sell or otherwise transfer or dispose of, directly or indirectly, any shares of Common Stock or any securities convertible into or exercisable or exchangeable for Common Stock held immediately before the effective date of the registration statement for the IPO",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "2.11"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-21",
+   "ui": "rights",
+   "topic": "voting_consent",
+   "title": "Voting commitments and irrevocable proxy",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The Voting Agreement binds Investors and Key Holders to vote their shares to maintain the agreed board structure and to increase authorized Common Stock as needed for conversion of outstanding Preferred Stock. It also creates voting obligations for approved Sales of the Company. Each party grants proxies and powers of attorney to the Company President and a designee of the Selling Investors for matters covered by the Voting Agreement. The agreement terminates on the first underwritten IPO, consummation of a Sale of the Company with proceeds distributed or escrowed under the charter, or termination under the amendment section.",
+   "references": [
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-20",
+     "start": 4754,
+     "end": 5208,
+     "quote": "Each Stockholder agrees to vote or cause to be voted all Shares owned by such Stockholder, or over which such Stockholder has voting control, from time to time and at all times, in whatever manner as shall be necessary to increase the number of authorized shares of Common Stock from time to time to ensure that there will be sufficient shares of Common Stock available for conversion of all of the shares of Preferred Stock outstanding at any given time",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "2"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-39",
+     "start": 9349,
+     "end": 9809,
+     "quote": "Each party to this Agreement hereby constitutes and appoints as the proxies of the party and hereby grants a power of attorney to the President of the Company, and a designee of the Selling Investors, and each of them, with full power of substitution, with respect to the matters set forth herein, including election of members to the Board in accordance with Section 1 and votes regarding any Sale of the Company in accordance with Section 3 of this Agreement",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "4.1"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-41",
+     "start": 9820,
+     "end": 10298,
+     "quote": "This Agreement shall be effective as of the date hereof and shall continue in effect until and shall terminate upon the earliest to occur of (a) the consummation of the Company’s first underwritten public offering of its Common Stock; (b) the consummation of a Sale of the Company and distribution of proceeds to or escrow for the benefit of the Stockholders in accordance with the Restated Certificate; and (c) termination of this Agreement in accordance with Section 6.1 below",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "5"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-rights-22",
+   "ui": "rights",
+   "topic": "amendment_waiver_termination",
+   "title": "Amendments, waivers, assignment, and survival of side letters",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The Series A Purchase Agreement can generally be amended, terminated, or waived with Company consent and holders of a majority of then-outstanding Shares, except milestone waiver has a separate rule. The IRA can generally be amended, modified, terminated, or waived by the Company and Requisite Holders, with additional Major Investor consent for disproportionate adverse changes to Section 3 or Section 4 rights. The IRA supersedes the prior Seed IRA but expressly does not amend, terminate, or waive side letters. Rights under the IRA may be assigned only with related obligations to an Affiliate or a transferee holding at least 500,000 Registrable Securities, and not to a Competitor.",
+   "references": [
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-88",
+     "start": 15123,
+     "end": 15340,
+     "quote": "Except as set forth in Section 1.3(c), any term of this Agreement may be amended, terminated or waived only with the written consent of the Company and the holders of at least a majority of the then-outstanding Shares",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "6.3"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-64",
+     "start": 13617,
+     "end": 14314,
+     "quote": "Any term of this Agreement may be amended, modified or terminated and the observance of any term of this Agreement may be waived, either generally or in a particular instance, and either retroactively or prospectively, only with the written consent of the Company and the Requisite Holders; provided that any provision hereof may be waived by the waiving party on such party’s own behalf, without the consent of any other party; and provided further that any amendment, modification, termination or waiver that adversely affects the rights of the Major Investors under Section 3 or Section 4 in a manner disproportionate to other Investors shall require the written consent of such Major Investors",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.3"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-66",
+     "start": 14738,
+     "end": 14889,
+     "quote": "This Agreement does not amend, terminate or waive any side letter between the Company and any Investor, each of which remains governed by its own terms",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "Because of the Requisite Holder threshold inconsistency, the approval level for IRA amendments and waivers requires review.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-consents-23",
+   "ui": "consents",
+   "topic": "new_financing",
+   "title": "Approvals affecting new equity financing",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "A new financing may trigger Major Investor ROFO rights unless it consists of Exempted Securities or Milestone Closing shares. The ROFO can be waived for a particular offering by Requisite Holders. If the new securities are not junior to Preferred Stock for liquidation, dividends, and redemption, the charter requires Requisite Holder approval. Based on Initial Closing holdings stated in the disclosure schedule, Cobalt Ridge holds less than a charter majority of outstanding Preferred, but without Cobalt the other Preferred holders appear to hold only slightly more than a majority; under the IRA’s conflicting 60% threshold, Cobalt could block Requisite Holder approval because the others hold less than 60%.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-46",
+     "start": 11087,
+     "end": 11251,
+     "quote": "The right of first offer in this Section 4.1 may be waived with respect to any particular offering of New Securities by the written consent of the Requisite Holders",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "4.1"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-38",
+     "start": 9179,
+     "end": 9524,
+     "quote": "create, or authorize the creation of, or issue or obligate itself to issue shares of, any additional class or series of capital stock unless the same ranks junior to the Preferred Stock with respect to the distribution of assets on the liquidation, dissolution or winding up of the Corporation, the payment of dividends and rights of redemption;",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.3"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-19",
+     "start": 2288,
+     "end": 2480,
+     "quote": "Total outstanding immediately following the Initial Closing: 10,000,000 shares of Common Stock, 3,000,000 shares of Series Seed Preferred Stock and 8,160,000 shares of Series A Preferred Stock",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    }
+   ],
+   "uncertainty": "The documents conflict on whether Requisite Holders means a majority of Preferred or at least 60% of Preferred.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-consents-24",
+   "ui": "consents",
+   "topic": "sale_of_company",
+   "title": "Approvals for sale of the Company",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "A Deemed Liquidation Event requires Requisite Holder consent under the charter protective provisions unless the action otherwise fits the charter’s exception for Requisite Holders electing not to treat an event as a Deemed Liquidation Event. The drag-along requires written approval by Requisite Holders, the Board, and Key Holders holding a majority of the Common Stock held by service-provider Key Holders. Based on the Initial Closing capitalization, no single investor clearly holds a charter majority of Preferred, but Cobalt’s 5,500,000 Preferred shares may be a blocking position if the 60% IRA definition controls the referenced Requisite Holder approvals. Stock sales that are not Deemed Liquidation Events may still require drag approvals if the drag is to bind stockholders.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-36",
+     "start": 8794,
+     "end": 8942,
+     "quote": "liquidate, dissolve or wind-up the business and affairs of the Corporation, effect any Deemed Liquidation Event, or consent to any of the foregoing;",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.3"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-25",
+     "start": 5686,
+     "end": 6199,
+     "quote": "In the event that (i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, approve a Sale of the Company in writing, specifying that this Section 3 shall apply to such transaction, then, subject to satisfaction of each of the conditions set forth in Section 3.3, each Stockholder and the Company hereby agree:",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "3.2"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-12",
+     "start": 1764,
+     "end": 1840,
+     "quote": "Cobalt Ridge Ventures III, L.P. holds 1,500,000 Series Seed Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    }
+   ],
+   "uncertainty": "The exact blocking analysis depends on resolving the Requisite Holder threshold inconsistency and on whether milestone shares have been issued.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-consents-25",
+   "ui": "consents",
+   "topic": "charter_amendment",
+   "title": "Approvals for charter or bylaw amendments",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The charter requires Requisite Holder approval for amendments, alterations, or repeals of the charter or bylaws that adversely affect Preferred Stock powers, preferences, or rights. The Voting Agreement also requires stockholders to support charter amendments needed to implement an approved drag-along sale. Amendments to the Series A Purchase Agreement and Voting Agreement have separate contractual consent rules. Individual investors do not have a named veto over all charter amendments, but Cobalt has a specific consent right over amendments to its Series A Director designation provision in the Voting Agreement.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-37",
+     "start": 8947,
+     "end": 9174,
+     "quote": "amend, alter or repeal any provision of this Second Amended and Restated Certificate of Incorporation or the Bylaws of the Corporation in a manner that adversely affects the powers, preferences or rights of the Preferred Stock;",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.3"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-26",
+     "start": 6204,
+     "end": 6789,
+     "quote": "if such transaction requires stockholder approval, with respect to all Shares that such Stockholder owns or over which such Stockholder otherwise exercises voting power, to vote, in person, by proxy or by action by written consent, as applicable, all Shares in favor of, and adopt, such Sale of the Company, together with any related amendment or restatement to the Restated Certificate required to implement such Sale of the Company, and to vote in opposition to any and all other proposals that could delay or impair the ability of the Company to consummate such Sale of the Company;",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "3.2"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-44",
+     "start": 10346,
+     "end": 10749,
+     "quote": "No term of this Agreement may be amended, terminated or waived without the written consent of (a) the Company, (b) the Key Holders holding a majority of the Shares then held by the Key Holders who are then providing services to the Company, and (c) the Requisite Holders; provided that Section 1.2(a) may not be amended, terminated or waived without the written consent of Cobalt Ridge Ventures III, L.P",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "6.1"
+    }
+   ],
+   "uncertainty": "The Requisite Holder threshold for adverse charter amendments is inconsistent across documents.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-consents-26",
+   "ui": "consents",
+   "topic": "senior_securities",
+   "title": "Approval for senior or pari passu securities",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The charter protective provisions prohibit creating or issuing any additional class or series of stock unless it ranks junior to Preferred Stock for liquidation distributions, dividends, and redemption, unless Requisite Holders approve. This effectively gives the Preferred class a consent right over senior and pari passu preferred issuances, and over obligations to issue such securities. No individual investor is named as having a separate veto over senior securities. On the stated Initial Closing capitalization, Cobalt alone is not a majority of Preferred but may be able to block if a 60% Requisite Holder threshold is applied.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-38",
+     "start": 9179,
+     "end": 9524,
+     "quote": "create, or authorize the creation of, or issue or obligate itself to issue shares of, any additional class or series of capital stock unless the same ranks junior to the Preferred Stock with respect to the distribution of assets on the liquidation, dissolution or winding up of the Corporation, the payment of dividends and rights of redemption;",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.3"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-19",
+     "start": 3141,
+     "end": 3321,
+     "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-15",
+     "start": 3666,
+     "end": 3830,
+     "quote": "Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    }
+   ],
+   "uncertainty": "The charter and IRA state different Requisite Holder thresholds.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-consents-27",
+   "ui": "consents",
+   "topic": "board_change",
+   "title": "Approvals for board size and director changes",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "The charter requires Requisite Holder approval to increase or decrease the authorized number of directors. The Voting Agreement separately requires the Company and Requisite Holders to consent to any increase or decrease in the five-member board size. Cobalt has an individual veto over amendments, termination, or waiver of its Series A Director designation right, and it alone designates that director while it and Affiliates hold at least 2,000,000 Series A shares. Removal of designated directors without cause requires approval of the person or stockholder group entitled to designate that director.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-41",
+     "start": 9926,
+     "end": 10017,
+     "quote": "increase or decrease the authorized number of directors constituting the Board of Directors",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-11",
+     "start": 2489,
+     "end": 2780,
+     "quote": "For so long as Cobalt Ridge Ventures III, L.P. and its Affiliates continue to own beneficially at least 2,000,000 shares of Series A Preferred Stock, one person designated from time to time by Cobalt Ridge Ventures III, L.P. (the “Series A Director”), who shall initially be Priya Natarajan;",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "1.2"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-18",
+     "start": 4270,
+     "end": 4707,
+     "quote": "Each Stockholder also agrees to vote, or cause to be voted, all Shares owned by such Stockholder in whatever manner as shall be necessary to ensure that no director elected pursuant to Section 1.2 may be removed from office other than for cause unless such removal is directed or approved by the affirmative vote of the Person, or of the holders of a majority of the shares of stock, entitled under Section 1.2 to designate that director",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "1.4"
+    }
+   ],
+   "uncertainty": "The Requisite Holder threshold for board-size changes is inconsistent across documents.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-consents-28",
+   "ui": "consents",
+   "topic": "liquidation",
+   "title": "Approval for liquidation, dissolution, or winding up",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The charter requires Requisite Holder approval before the Company liquidates, dissolves, winds up, effects a Deemed Liquidation Event, or consents to any of those actions. If approved and consummated, Preferred holders receive the liquidation preference described in the charter before Common Stock receives distributions. The drag-along provisions may also apply to a Deemed Liquidation Event sale if the required sale approvals are obtained. No individual investor has an express liquidation veto, but blocking ability depends on the unresolved Requisite Holder threshold.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-36",
+     "start": 8794,
+     "end": 8942,
+     "quote": "liquidate, dissolve or wind-up the business and affairs of the Corporation, effect any Deemed Liquidation Event, or consent to any of the foregoing;",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.3"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-24",
+     "start": 4350,
+     "end": 5405,
+     "quote": "In the event of any voluntary or involuntary liquidation, dissolution or winding up of the Corporation or Deemed Liquidation Event, the holders of shares of Series A Preferred Stock and Series Seed Preferred Stock then outstanding shall be entitled to be paid out of the assets of the Corporation available for distribution to its stockholders, on a pari passu basis among the series of Preferred Stock and before any payment shall be made to the holders of Common Stock by reason of their ownership thereof, an amount per share equal to the greater of (i) one times (1x) the applicable Original Issue Price, plus any dividends declared but unpaid thereon, or (ii) such amount per share as would have been payable had all shares of such series been converted into Common Stock pursuant to Section 4 immediately prior to such liquidation, dissolution, winding up or Deemed Liquidation Event (the amount payable pursuant to this sentence is hereinafter referred to as the “Series A Liquidation Amount” or the “Series Seed Liquidation Amount,” as applicable)",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2.1"
+    }
+   ],
+   "uncertainty": "The voting threshold for the necessary Requisite Holder approval is inconsistent between the charter and IRA.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-compare-29",
+   "ui": "compare",
+   "topic": "investor_comparison",
+   "title": "Major Investor status differs by document and holding type",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P.",
+    "Fernhill Capital Partners Fund II, L.P.",
+    "Juniper Strategic Holdings, LLC",
+    "Sycamore Angels 2025, LLC",
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": null,
+   "explanation": "Under the IRA, Major Investor status is based on holding at least 2,000,000 Registrable Securities, so Cobalt and Fernhill clearly qualify on stated Initial Closing holdings, while Juniper, Sycamore, and Pell do not appear to meet that threshold individually. Under the ROFR agreement, Major Investor status requires at least 2,000,000 shares of Capital Stock that are Series A shares or issuable on Series A conversion, so Pell’s Seed-only holding does not count and Cobalt and Fernhill qualify. Juniper’s 1,600,000 Series A shares fall below both Major Investor thresholds, but its side letter gives it selected information and observer rights while it holds at least 800,000 Series A shares. Sycamore’s Seed plus Series A holdings may exceed 500,000 but do not reach the 2,000,000 Major Investor threshold stated in the current agreements.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-11",
+     "start": 2701,
+     "end": 2945,
+     "quote": "Major Investor” means any Investor that, individually or together with such Investor’s Affiliates, holds at least 2,000,000 shares of Registrable Securities, as adjusted for any stock split, stock dividend, combination or other recapitalization",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "rofr",
+     "section_id": "canonical-html-visible-9",
+     "start": 1616,
+     "end": 1854,
+     "quote": "Major Investor” means any Investor that, individually or together with such Investor’s Affiliates, holds at least 2,000,000 shares of Capital Stock that are shares of, or are issued or issuable upon conversion of, Series A Preferred Stock",
+     "raw_sha256": "04e06a369f20289ec7741f4e0811c9d3ef5c882a0415cb0dcbecdaccfb2fca99",
+     "label": "1.2"
+    },
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-10",
+     "start": 1048,
+     "end": 1553,
+     "quote": "Notwithstanding that the Investor does not hold the number of shares required to qualify as a Major Investor, for so long as the Investor holds at least 800,000 shares of Series A Preferred Stock, the Company shall deliver to the Investor the financial statements and other information that the Company is required to deliver to Major Investors under Section 2.1 of the Investors’ Rights Agreement, at the same time such information is delivered to the Major Investors, subject to Section 3 of this Letter",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "1"
+    }
+   ],
+   "uncertainty": "The documents do not state whether any investor holds shares through Affiliates that would alter Major Investor status.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-compare-30",
+   "ui": "compare",
+   "topic": "investor_comparison",
+   "title": "Cobalt has unique governance and management rights",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Cobalt has the strongest investor-specific governance package. It designates the Series A Director while it and Affiliates hold at least 2,000,000 Series A shares, initially Priya Natarajan. It also has a veto over amendments, termination, or waiver of the Voting Agreement provision that grants that designation right. Separately, its management rights letter gives consultation, inspection, and observer fallback rights intended for venture capital operating company compliance.",
+   "references": [
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-11",
+     "start": 2489,
+     "end": 2780,
+     "quote": "For so long as Cobalt Ridge Ventures III, L.P. and its Affiliates continue to own beneficially at least 2,000,000 shares of Series A Preferred Stock, one person designated from time to time by Cobalt Ridge Ventures III, L.P. (the “Series A Director”), who shall initially be Priya Natarajan;",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "1.2"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-44",
+     "start": 10346,
+     "end": 10749,
+     "quote": "No term of this Agreement may be amended, terminated or waived without the written consent of (a) the Company, (b) the Key Holders holding a majority of the Shares then held by the Key Holders who are then providing services to the Company, and (c) the Requisite Holders; provided that Section 1.2(a) may not be amended, terminated or waived without the written consent of Cobalt Ridge Ventures III, L.P",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "6.1"
+    },
+    {
+     "document_id": "management-rights-cobalt",
+     "section_id": "canonical-html-visible-9",
+     "start": 381,
+     "end": 946,
+     "quote": "This letter will confirm our agreement that, pursuant to and effective as of your purchase of 4,000,000 shares of Series A Preferred Stock of Larkspur Robotics, Inc. (the “Company”) at the Initial Closing under the Series A Preferred Stock Purchase Agreement dated as of November 18th, 2026, Cobalt Ridge Ventures III, L.P. (the “Investor”) shall be entitled to the following contractual management rights, in addition to rights to non-public financial information, inspection rights and other rights specifically provided to all investors in the current financing:",
+     "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-compare-31",
+   "ui": "compare",
+   "topic": "investor_comparison",
+   "title": "Juniper has tailored strategic-investor protections but no commercial commitment",
+   "investors": [
+    "Juniper Strategic Holdings, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Juniper is not a Major Investor on stated holdings, but it receives a side-letter package of information rights, a board observer, and an MFN while it holds at least 800,000 Series A shares. Those rights are narrower than Major Investor rights because they can be cut off if Juniper or an Affiliate becomes a Competitor and are subject to competitive-sensitivity exclusions. The side letter also makes clear that the investment documents do not require the Company to enter into commercial arrangements with Juniper or its Affiliates. Juniper therefore has enhanced monitoring rights but no board vote, no Series A director designation, and no commercial exclusivity.",
+   "references": [
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-14",
+     "start": 2218,
+     "end": 2311,
+     "quote": "The Investor acknowledges that its Affiliates design and sell industrial automation equipment",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "3"
+    },
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-18",
+     "start": 3571,
+     "end": 3856,
+     "quote": "Nothing in this Letter or in the Purchase Agreement obligates the Company to enter into any commercial, supply, distribution or exclusivity arrangement with the Investor or any of its Affiliates, and the Investor’s rights under this Letter are not conditioned upon any such arrangement",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "5"
+    },
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-22",
+     "start": 4389,
+     "end": 4487,
+     "quote": "This Letter may be amended or waived only with the written consent of the Company and the Investor",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "7"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-compare-32",
+   "ui": "compare",
+   "topic": "investor_comparison",
+   "title": "Pell Street has preserved but partly terminated Seed side-letter rights",
+   "investors": [
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": null,
+   "explanation": "Pell was a Major Investor under the Seed IRA because it purchased 1,000,000 Seed shares, but it is not clearly a Major Investor under the current IRA’s 2,000,000 Registrable Securities threshold. The Series A IRA superseded the Seed IRA and waived the Prior Agreement ROFO for the Series A financing, but it expressly preserved side letters. Pell’s quarterly update call right terminated on the Next Financing closing, while its special Next Financing participation right terminates only if the Company complied with that right at the Next Financing or Pell waived it. The documents do not show whether either condition was satisfied for Section 1.",
+   "references": [
+    {
+     "document_id": "seed-ira",
+     "section_id": "canonical-html-visible-5",
+     "start": 587,
+     "end": 836,
+     "quote": "Major Investor” means any Investor that, individually or together with such Investor’s affiliates, holds at least 1,000,000 shares of Series Seed Preferred Stock, as adjusted for any stock split, stock dividend, combination or other recapitalization",
+     "raw_sha256": "c643e1677766c2760a76351497e5bae88b270b6d94964a0a92e338847dda6f3c",
+     "label": "1"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-4",
+     "start": 1134,
+     "end": 1428,
+     "quote": "Pursuant to Section 5.1 of the Prior Agreement, such Existing Investors also waive, on behalf of all Investors under the Prior Agreement, the right of first offer under Section 4.1 of the Prior Agreement with respect to the shares of Series A Preferred Stock issued under the Purchase Agreement",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-66",
+     "start": 14738,
+     "end": 14889,
+     "quote": "This Agreement does not amend, terminate or waive any side letter between the Company and any Investor, each of which remains governed by its own terms",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "Whether Pell’s Section 1 participation right terminated depends on facts not stated in the documents.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-compare-33",
+   "ui": "compare",
+   "topic": "investor_comparison",
+   "title": "All Preferred share investors share economics, but not control rights",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P.",
+    "Fernhill Capital Partners Fund II, L.P.",
+    "Juniper Strategic Holdings, LLC",
+    "Sycamore Angels 2025, LLC",
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "All Series A and Series Seed investors share the current charter’s non-participating liquidation preference, optional conversion, broad-based weighted average anti-dilution protection, and voting on an as-converted basis. However, control and information rights vary significantly by thresholds and side letters. Cobalt and Fernhill appear to be Major Investors under the current IRA, Cobalt alone has a Series A Director designation and management rights letter, Juniper has a personal side letter, and Pell’s remaining rights depend on its Seed side letter. Sycamore appears to have general Investor and Preferred rights but no current investor-specific side-letter rights in the provided documents.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-31",
+     "start": 6926,
+     "end": 7334,
+     "quote": "On any matter presented to the stockholders of the Corporation for their action or consideration, each holder of outstanding shares of Preferred Stock shall be entitled to cast the number of votes equal to the number of whole shares of Common Stock into which the shares of Preferred Stock held by such holder are convertible as of the record date for determining stockholders entitled to vote on such matter",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.1"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-4",
+     "start": 1593,
+     "end": 2051,
+     "quote": "In order to induce the Company to enter into the Purchase Agreement and to induce the Investors to invest funds in the Company pursuant to the Purchase Agreement, the Investors and the Company hereby agree that this Agreement shall govern the rights of the Investors to cause the Company to register shares of Common Stock issuable to the Investors, to receive certain information from the Company and to participate in future equity offerings by the Company",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-90",
+     "start": 15591,
+     "end": 15817,
+     "quote": "The parties acknowledge that the Company has entered into a side letter with Juniper Strategic Holdings, LLC and a management rights letter with Cobalt Ridge Ventures III, L.P., each dated as of the date of the Initial Closing",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "Affiliate holdings and any unprovided side letters could affect the rights comparison.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-history-34",
+   "ui": "history",
+   "topic": "round_changes",
+   "title": "Seed to Series A charter changes",
+   "investors": [],
+   "round_id": null,
+   "explanation": "The Series A charter restated the Seed charter and added Series A Preferred Stock, increasing authorized Preferred from only 3,000,000 Seed shares to 14,360,000 Preferred shares split between 3,000,000 Seed and 11,360,000 Series A. The Seed-only liquidation preference became a pari passu preference for Series Seed and Series A Preferred, with separate original issue prices. Seed holders lost the separate class right to elect a Series Seed Director, and Series A holders gained the separate class right to elect one Series A Director. Protective provisions changed from Series Seed-only Requisite Holder approval to approval by holders of Preferred Stock voting together, but the threshold is later inconsistently described in the IRA.",
+   "references": [
+    {
+     "document_id": "seed-charter",
+     "section_id": "canonical-html-visible-16",
+     "start": 2967,
+     "end": 3163,
+     "quote": "The holders of record of the shares of Series Seed Preferred Stock, exclusively and as a separate class, shall be entitled to elect one (1) director of the Corporation (the “Series Seed Director”)",
+     "raw_sha256": "a42a577afb7f531203082aa902589abdac6bf55679089b4be29ffffac7b315f0",
+     "label": "3.1"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-33",
+     "start": 7363,
+     "end": 7553,
+     "quote": "The holders of record of the shares of Series A Preferred Stock, exclusively and as a separate class, shall be entitled to elect one (1) director of the Corporation (the “Series A Director”)",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.2"
+    },
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-33",
+     "start": 7710,
+     "end": 7831,
+     "quote": "The holders of the Series Seed Preferred Stock are not entitled to elect any director exclusively and as a separate class",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "3.2"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-history-35",
+   "ui": "history",
+   "topic": "round_changes",
+   "title": "Seed to Series A investor-rights changes",
+   "investors": [],
+   "round_id": null,
+   "explanation": "The Series A IRA amended and restated the Seed IRA in its entirety and replaced its rights with the current registration, information, inspection, and future issuance rights. The Major Investor threshold increased from at least 1,000,000 Series Seed Preferred shares to at least 2,000,000 Registrable Securities. Annual financial statements changed from unaudited annual statements due within 150 days to audited annual financial statements due within 120 days, and the current IRA added inspection rights and an annual budget. The Seed ROFO was waived for the Series A issuance, while the current ROFO applies to future New Securities subject to stated exceptions.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-4",
+     "start": 802,
+     "end": 1132,
+     "quote": "The Existing Investors executing this Agreement hold at least a majority of the Registrable Securities, as defined in the Prior Agreement, and desire to amend and restate the Prior Agreement in its entirety and to accept the rights created pursuant to this Agreement in lieu of the rights granted to them under the Prior Agreement",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-66",
+     "start": 14504,
+     "end": 14736,
+     "quote": "Upon the effectiveness of this Agreement, the Prior Agreement shall be amended and restated in its entirety and superseded by this Agreement, and shall be of no further force or effect, pursuant to Section 5.1 of the Prior Agreement",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    },
+    {
+     "document_id": "seed-ira",
+     "section_id": "canonical-html-visible-13",
+     "start": 1833,
+     "end": 2205,
+     "quote": "The Company shall provide to each Major Investor (a) within one hundred fifty (150) days after the end of each fiscal year of the Company, an unaudited balance sheet and statements of income and cash flows for such year, and (b) within forty-five (45) days after the end of each of the first three (3) quarters of each fiscal year, unaudited quarterly financial statements",
+     "raw_sha256": "c643e1677766c2760a76351497e5bae88b270b6d94964a0a92e338847dda6f3c",
+     "label": "3.1"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-history-36",
+   "ui": "history",
+   "topic": "amendments_side_letters",
+   "title": "Side letters after Series A",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P.",
+    "Juniper Strategic Holdings, LLC",
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": null,
+   "explanation": "At the Series A Initial Closing, the Company acknowledged new side arrangements with Juniper and Cobalt. Juniper received personal information, observer, MFN, and related rights subject to share ownership and Competitor limitations; Cobalt received management rights and a conditional observer fallback. The Series A IRA and Purchase Agreement both preserve side letters rather than superseding them. Pell’s Seed side letter therefore remains governed by its own terms, but Section 2 terminated on the Next Financing and Section 1 remains unresolved absent evidence of compliance or waiver.",
+   "references": [
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-90",
+     "start": 15591,
+     "end": 15817,
+     "quote": "The parties acknowledge that the Company has entered into a side letter with Juniper Strategic Holdings, LLC and a management rights letter with Cobalt Ridge Ventures III, L.P., each dated as of the date of the Initial Closing",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "6.4"
+    },
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-90",
+     "start": 15819,
+     "end": 15957,
+     "quote": "Nothing in this Agreement amends or terminates the side letter dated March 12th, 2025 between the Company and Pell Street Seed Fund I, L.P",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "6.4"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-66",
+     "start": 14738,
+     "end": 14889,
+     "quote": "This Agreement does not amend, terminate or waive any side letter between the Company and any Investor, each of which remains governed by its own terms",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "The documents do not state whether Pell waived its participation right or whether the Company complied with it in the Series A financing.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-investors-37",
+   "ui": "investors",
+   "topic": "investor_rights",
+   "title": "Cobalt Ridge Ventures III, L.P.",
+   "investors": [
+    "Cobalt Ridge Ventures III, L.P."
+   ],
+   "round_id": null,
+   "explanation": "Cobalt purchased 1,500,000 Series Seed Preferred shares in the Seed round and 4,000,000 Series A Preferred shares at the Series A Initial Closing, with a stated obligation to purchase 2,000,000 additional Series A Preferred shares at the Milestone Closing if the milestone conditions are met. It appears to be a Major Investor under both the current IRA and ROFR agreement based on its stated holdings. Cobalt holds the right to designate the Series A Director while it and Affiliates hold at least 2,000,000 Series A shares, has an individual consent right over amendments to that designation provision, and has a management rights letter with consultation, inspection, and observer fallback rights. It also participates in general Preferred economics, protective provisions, registration rights, ROFO rights, ROFR/co-sale rights, and drag-along obligations.",
+   "references": [
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-15",
+     "start": 1988,
+     "end": 2061,
+     "quote": "Cobalt Ridge Ventures III, L.P. holds 4,000,000 Series A Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "canonical-html-visible-11",
+     "start": 2489,
+     "end": 2780,
+     "quote": "For so long as Cobalt Ridge Ventures III, L.P. and its Affiliates continue to own beneficially at least 2,000,000 shares of Series A Preferred Stock, one person designated from time to time by Cobalt Ridge Ventures III, L.P. (the “Series A Director”), who shall initially be Priya Natarajan;",
+     "raw_sha256": "fb2a37f996e17c7424bd8f12926df77097d863a03f2adb3d01e8f2cca57294c8",
+     "label": "1.2"
+    },
+    {
+     "document_id": "management-rights-cobalt",
+     "section_id": "canonical-html-visible-9",
+     "start": 381,
+     "end": 946,
+     "quote": "This letter will confirm our agreement that, pursuant to and effective as of your purchase of 4,000,000 shares of Series A Preferred Stock of Larkspur Robotics, Inc. (the “Company”) at the Initial Closing under the Series A Preferred Stock Purchase Agreement dated as of November 18th, 2026, Cobalt Ridge Ventures III, L.P. (the “Investor”) shall be entitled to the following contractual management rights, in addition to rights to non-public financial information, inspection rights and other rights specifically provided to all investors in the current financing:",
+     "raw_sha256": "29ef723954231e17f4ba4838ccf6c9f9a1052a13c76479b243a4894180d82dbf"
+    }
+   ],
+   "uncertainty": "The Schedule A table states Cobalt’s Seed and Milestone purchase amounts, but the Milestone Closing has not been shown to have occurred.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-investors-38",
+   "ui": "investors",
+   "topic": "investor_rights",
+   "title": "Fernhill Capital Partners Fund II, L.P.",
+   "investors": [
+    "Fernhill Capital Partners Fund II, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Fernhill purchased 2,400,000 Series A Preferred shares at the Series A Initial Closing, and the incorporated Schedule of Purchasers states it is a Milestone Purchaser for 1,200,000 additional Series A Preferred shares if the milestone conditions are met. Based on the 2,400,000 Series A shares stated in the disclosure schedule, Fernhill appears to be a Major Investor under the IRA and ROFR agreement. It has the general Major Investor financial information, inspection, ROFO, secondary refusal, and co-sale rights, and also has registration rights, Preferred economics, protective provision voting rights, and drag-along obligations. No Fernhill-specific side letter, board seat, observer right, or individual veto is included in the provided documents.",
+   "references": [
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-16",
+     "start": 2063,
+     "end": 2144,
+     "quote": "Fernhill Capital Partners Fund II, L.P. holds 2,400,000 Series A Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-30",
+     "start": 6459,
+     "end": 6508,
+     "quote": "The Company shall provide to each Major Investor:",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "3.1"
+    },
+    {
+     "document_id": "rofr",
+     "section_id": "canonical-html-visible-20",
+     "start": 4115,
+     "end": 4527,
+     "quote": "If the Company does not exercise its Right of First Refusal with respect to all Transfer Stock subject to a Proposed Key Holder Transfer, each Major Investor shall have the right, exercisable upon delivery of a Secondary Notice within ten (10) days after the last date on which the Company could have delivered a Company Notice, to purchase its pro rata portion of the Transfer Stock not purchased by the Company",
+     "raw_sha256": "04e06a369f20289ec7741f4e0811c9d3ef5c882a0415cb0dcbecdaccfb2fca99",
+     "label": "2.1"
+    }
+   ],
+   "uncertainty": "The IRA Schedule A names “Fernhill Capital Partners II, L.P.” while other documents name “Fernhill Capital Partners Fund II, L.P.”",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-investors-39",
+   "ui": "investors",
+   "topic": "investor_rights",
+   "title": "Juniper Strategic Holdings, LLC",
+   "investors": [
+    "Juniper Strategic Holdings, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Juniper purchased 1,600,000 Series A Preferred shares at the Series A Initial Closing. It does not appear to be a Major Investor under the 2,000,000-share current thresholds, but its side letter gives it Major Investor-like information rights and a nonvoting board observer while it holds at least 800,000 Series A shares. Juniper also has an MFN for more favorable information, observer, or pro rata participation side-letter rights granted to other Series A purchasers, subject to exclusions for Major Investor rights and VC regulatory management rights letters. Its side-letter rights terminate on IPO, Deemed Liquidation Event, falling below 800,000 Series A shares, or Juniper or an Affiliate becoming a Competitor, and its rights are personal except assignment to a non-Competitor Affiliate.",
+   "references": [
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-17",
+     "start": 2146,
+     "end": 2219,
+     "quote": "Juniper Strategic Holdings, LLC holds 1,600,000 Series A Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    },
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-20",
+     "start": 3874,
+     "end": 4293,
+     "quote": "The rights granted under this Letter shall terminate and be of no further force or effect upon the earliest to occur of (a) the consummation of the IPO, (b) the closing of a Deemed Liquidation Event, as defined in the Restated Certificate, (c) the date on which the Investor holds fewer than 800,000 shares of Series A Preferred Stock, or (d) the date on which the Investor or any of its Affiliates becomes a Competitor",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "6"
+    },
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-22",
+     "start": 4489,
+     "end": 4631,
+     "quote": "The rights in this Letter are personal to the Investor and may not be assigned except to an Affiliate of the Investor that is not a Competitor",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "7"
+    }
+   ],
+   "uncertainty": "The side letter’s information-right cross-reference appears incorrect because it refers to Section 2.1 rather than Section 3.1 of the IRA.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-investors-40",
+   "ui": "investors",
+   "topic": "investor_rights",
+   "title": "Sycamore Angels 2025, LLC",
+   "investors": [
+    "Sycamore Angels 2025, LLC"
+   ],
+   "round_id": null,
+   "explanation": "Sycamore purchased 500,000 Series Seed Preferred shares in the Seed round and 160,000 Series A Preferred shares at the Series A Initial Closing as stated in the disclosure schedule and incorporated purchaser schedules. It does not appear to be a Major Investor under either the current IRA or ROFR agreement based on the stated holdings. Sycamore has general Investor and Preferred holder rights, including registration rights, as-converted voting, liquidation preference, anti-dilution protection, and participation in Preferred class protective provisions. No Sycamore-specific side letter, board seat, observer right, ROFO right, or individual veto is included in the provided documents.",
+   "references": [
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-14",
+     "start": 1918,
+     "end": 1986,
+     "quote": "Sycamore Angels 2025, LLC holds 500,000 Series Seed Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-18",
+     "start": 2221,
+     "end": 2286,
+     "quote": "Sycamore Angels 2025, LLC holds 160,000 Series A Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-70",
+     "start": 15069,
+     "end": 15212,
+     "quote": "INVESTORS: Cobalt Ridge Ventures III, L.P.; Fernhill Capital Partners Fund II, L.P.; Juniper Strategic Holdings, LLC; Sycamore Angels 2025, LLC",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "The Series A Schedule of Purchasers states a cash price for Sycamore that is inconsistent with 160,000 shares at $1.25 per share.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-investors-41",
+   "ui": "investors",
+   "topic": "investor_rights",
+   "title": "Pell Street Seed Fund I, L.P.",
+   "investors": [
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": null,
+   "explanation": "Pell purchased 1,000,000 Series Seed Preferred shares in the Seed round and is listed as an Existing Investor and an Investor in the current ROFR and Voting Agreements, but it did not purchase Series A shares in the provided Series A Schedule. It was a Major Investor under the Seed IRA but does not appear to be a Major Investor under the current IRA’s 2,000,000 Registrable Securities threshold or the ROFR’s Series A-based threshold. Pell’s Seed IRA rights were superseded by the Series A IRA, and the Prior Agreement ROFO was waived for the Series A issuance, but its Seed side letter was not amended or terminated by the Series A Purchase Agreement. Pell’s quarterly CEO call right terminated on the Next Financing closing, while the termination status of its Next Financing participation right depends on whether the Company complied with Section 1 or Pell waived it in writing.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-76",
+     "start": 15486,
+     "end": 15595,
+     "quote": "Existing Investors: Cobalt Ridge Ventures III, L.P.; Pell Street Seed Fund I, L.P.; Sycamore Angels 2025, LLC",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "seed-side-letter-pell",
+     "section_id": "canonical-html-visible-9",
+     "start": 1518,
+     "end": 1583,
+     "quote": "This right may be waived only by a writing signed by the Investor",
+     "raw_sha256": "756b6e2ad15dfff74d5ff2d211edcf36df72317d8b8a9e5af0858ec2128f1a71",
+     "label": "1"
+    },
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-90",
+     "start": 15819,
+     "end": 15957,
+     "quote": "Nothing in this Agreement amends or terminates the side letter dated March 12th, 2025 between the Company and Pell Street Seed Fund I, L.P",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "The documents do not show whether Pell was offered Series A participation or signed a waiver.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-issues-42",
+   "ui": "issues",
+   "topic": "document_inconsistency",
+   "title": "Requisite Holder threshold conflicts",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The charter defines Requisite Holders as a majority of outstanding Preferred Stock voting together on an as-converted basis. The IRA says the term has the meaning given in the Restated Certificate, but then states that it means holders of at least 60% of outstanding Preferred Stock. This matters because the term controls protective provisions, ROFO waivers, drag approvals, voting agreement amendments, and other consents, and the blocking analysis can differ materially between a majority and 60% threshold. A reviewer should determine which threshold is intended and whether conforming amendments are needed.",
+   "references": [
+    {
+     "document_id": "charter",
+     "section_id": "canonical-html-visible-19",
+     "start": 3141,
+     "end": 3321,
+     "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis",
+     "raw_sha256": "33a9f97f09639b94163fac9f37c0877e23be87a78c643c7ea09a361896ca39a8",
+     "label": "2"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-15",
+     "start": 3666,
+     "end": 3830,
+     "quote": "Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    }
+   ],
+   "uncertainty": "The documents cannot be reconciled on their face.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-issues-43",
+   "ui": "issues",
+   "topic": "document_inconsistency",
+   "title": "Juniper side letter cross-references the wrong IRA section",
+   "investors": [
+    "Juniper Strategic Holdings, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Juniper’s side letter says Juniper will receive the financial statements and other information required to be delivered to Major Investors under Section 2.1 of the IRA. In the IRA, Section 2.1 is the demand registration provision, while Major Investor financial statement delivery appears in Section 3.1. This matters because the literal cross-reference points to a registration right rather than the intended information covenant. A reviewer should confirm whether this is a drafting error and whether the side letter should be corrected.",
+   "references": [
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "canonical-html-visible-10",
+     "start": 1048,
+     "end": 1553,
+     "quote": "Notwithstanding that the Investor does not hold the number of shares required to qualify as a Major Investor, for so long as the Investor holds at least 800,000 shares of Series A Preferred Stock, the Company shall deliver to the Investor the financial statements and other information that the Company is required to deliver to Major Investors under Section 2.1 of the Investors’ Rights Agreement, at the same time such information is delivered to the Major Investors, subject to Section 3 of this Letter",
+     "raw_sha256": "d1d4fd29b07bf12031a950ad8c7ad3ec803ae5dde3c3081f0ccdf5d0c7769ab0",
+     "label": "1"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-22",
+     "start": 4275,
+     "end": 5119,
+     "quote": "If at any time after the earlier of (i) five (5) years after the date of this Agreement or (ii) one hundred eighty (180) days after the effective date of the registration statement for the IPO, the Company receives a request from Holders of a majority of the Registrable Securities then outstanding that the Company file a Form S-1 registration statement with respect to Registrable Securities having an anticipated aggregate offering price, net of selling expenses, of at least $15,000,000, then the Company shall, within ten (10) days after the date such request is given, give a Demand Notice to all Holders other than the Initiating Holders and, as soon as practicable, and in any event within sixty (60) days after the date such request is given, file a registration statement covering all Registrable Securities requested to be registered",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "2.1"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-30",
+     "start": 6459,
+     "end": 6508,
+     "quote": "The Company shall provide to each Major Investor:",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "3.1"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-issues-44",
+   "ui": "issues",
+   "topic": "document_inconsistency",
+   "title": "Fernhill entity name is inconsistent in IRA Schedule A",
+   "investors": [
+    "Fernhill Capital Partners Fund II, L.P.",
+    "Fernhill Capital Partners II, L.P."
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "Most Series A documents identify the investor as Fernhill Capital Partners Fund II, L.P., but the IRA Schedule A omits “Fund” and lists Fernhill Capital Partners II, L.P. This matters because the exact party name affects who is bound by and entitled to IRA rights. A reviewer should confirm whether the Schedule A name is a typo or a different legal entity. The signature block in the IRA supports the “Fund II” name, while the schedule text does not.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-70",
+     "start": 15069,
+     "end": 15212,
+     "quote": "INVESTORS: Cobalt Ridge Ventures III, L.P.; Fernhill Capital Partners Fund II, L.P.; Juniper Strategic Holdings, LLC; Sycamore Angels 2025, LLC",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-73",
+     "start": 15393,
+     "end": 15426,
+     "quote": "Fernhill Capital Partners II, L.P",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-16",
+     "start": 2063,
+     "end": 2144,
+     "quote": "Fernhill Capital Partners Fund II, L.P. holds 2,400,000 Series A Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    }
+   ],
+   "uncertainty": "The documents do not state whether both Fernhill names refer to the same legal entity.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-issues-45",
+   "ui": "issues",
+   "topic": "document_inconsistency",
+   "title": "Stock plan reserve differs between SPA and disclosure schedule",
+   "investors": [],
+   "round_id": "series-a-2026",
+   "explanation": "The Series A SPA states that the Stock Plan reserve is 1,800,000 shares, with 650,000 options outstanding and 1,150,000 shares remaining available. The Series A Disclosure Schedule states that the Company has reserved 2,000,000 shares, with the same 650,000 options outstanding and 1,350,000 shares remaining available. This matters for capitalization, option pool sizing, anti-dilution exemptions, and investor ownership calculations. A reviewer should determine the actual authorized plan reserve and whether the charter’s 1,800,000 Exempted Securities basket was intended to match the plan reserve.",
+   "references": [
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-34",
+     "start": 7997,
+     "end": 8215,
+     "quote": "Of such reserved shares of Common Stock, options to purchase 650,000 shares have been granted and are currently outstanding, and 1,150,000 shares of Common Stock remain available for issuance pursuant to the Stock Plan",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "2.2"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-7",
+     "start": 1093,
+     "end": 1190,
+     "quote": "The Company has reserved 2,000,000 shares of Common Stock for issuance pursuant to the Stock Plan",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-7",
+     "start": 1192,
+     "end": 1404,
+     "quote": "Options to purchase 650,000 shares of Common Stock have been granted under the Stock Plan and are currently outstanding, and 1,350,000 shares of Common Stock remain available for future grant under the Stock Plan",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    }
+   ],
+   "uncertainty": null,
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-issues-46",
+   "ui": "issues",
+   "topic": "document_inconsistency",
+   "title": "Series A Schedule states a Sycamore purchase price inconsistent with share price",
+   "investors": [
+    "Sycamore Angels 2025, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "The Series A Purchase Agreement states a $1.25 per share purchase price and the disclosure schedule states Sycamore holds 160,000 Series A Preferred shares immediately after the Initial Closing. The table-rendered Schedule of Purchasers, which cannot be quoted here, states a $205,000.00 aggregate cash purchase price for Sycamore’s 160,000 Series A shares. That aggregate cash amount is not consistent with 160,000 shares at $1.25 per share. A reviewer should check whether the share count, cash amount, or stated purchase price is wrong.",
+   "references": [
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-8",
+     "start": 1219,
+     "end": 1658,
+     "quote": "Subject to the terms and conditions of this Agreement, each Purchaser agrees to purchase at the Initial Closing, and the Company agrees to sell and issue to each Purchaser at the Initial Closing, that number of shares of Series A Preferred Stock, $0.00001 par value per share (the “Series A Preferred Stock”), set forth opposite such Purchaser’s name under the heading “Initial Closing” on Exhibit A, at a purchase price of $1.25 per share",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "1.1"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "canonical-html-visible-18",
+     "start": 2221,
+     "end": 2286,
+     "quote": "Sycamore Angels 2025, LLC holds 160,000 Series A Preferred shares",
+     "raw_sha256": "e9e22e8e412d2d7e179bb9265b9b2de6ada9bdb6fdd4bf3cb4e5f9da6ff1346b"
+    }
+   ],
+   "uncertainty": "The conflicting aggregate cash amount appears only in a table-rendered document, so it is not quoted.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-issues-47",
+   "ui": "issues",
+   "topic": "unresolved_right",
+   "title": "Pell Street Next Financing participation right unresolved",
+   "investors": [
+    "Pell Street Seed Fund I, L.P."
+   ],
+   "round_id": null,
+   "explanation": "Pell’s Seed side letter gave it a personal right to participate in the Next Financing to maintain its fully diluted percentage ownership. The right terminates on the Next Financing closing only if the Company complied with Section 1, or earlier if Pell waived the right in writing. The Series A documents preserve the Pell side letter and do not state that Pell waived the right or that the Company complied. This matters because an unwaived, unfulfilled participation right could give Pell a claim relating to the Series A issuance even though the Prior Agreement ROFO was waived.",
+   "references": [
+    {
+     "document_id": "seed-side-letter-pell",
+     "section_id": "canonical-html-visible-13",
+     "start": 1953,
+     "end": 2185,
+     "quote": "Section 1 of this Letter shall terminate upon the earlier of (a) the closing of the Next Financing, provided the Company has complied with Section 1, and (b) the Investor’s written waiver of its rights under Section 1 of this Letter",
+     "raw_sha256": "756b6e2ad15dfff74d5ff2d211edcf36df72317d8b8a9e5af0858ec2128f1a71",
+     "label": "2"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-66",
+     "start": 14738,
+     "end": 14889,
+     "quote": "This Agreement does not amend, terminate or waive any side letter between the Company and any Investor, each of which remains governed by its own terms",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    },
+    {
+     "document_id": "spa",
+     "section_id": "canonical-html-visible-90",
+     "start": 15819,
+     "end": 15957,
+     "quote": "Nothing in this Agreement amends or terminates the side letter dated March 12th, 2025 between the Company and Pell Street Seed Fund I, L.P",
+     "raw_sha256": "e8ad8ad9bd0a5bff84b3d282cf20c1b998c1deb2be449432484c4d90bf56a9f2",
+     "label": "6.4"
+    }
+   ],
+   "uncertainty": "The documents do not include evidence of Pell’s waiver or participation offer.",
+   "supported": true,
+   "unmatched_references": []
+  },
+  {
+   "id": "ai-issues-48",
+   "ui": "issues",
+   "topic": "document_inconsistency",
+   "title": "Seed Existing Investors executing Series A IRA may not include Pell",
+   "investors": [
+    "Pell Street Seed Fund I, L.P.",
+    "Cobalt Ridge Ventures III, L.P.",
+    "Sycamore Angels 2025, LLC"
+   ],
+   "round_id": "series-a-2026",
+   "explanation": "The IRA recitals say Existing Investors executing the agreement hold at least a majority of the prior Registrable Securities and are amending and restating the Prior Agreement. The IRA signature block lists Existing Investors as Cobalt and Sycamore only, while Schedule A also lists Pell as an Existing Investor. This can still meet a majority if Cobalt and Sycamore together hold enough Seed shares, but it raises whether Pell executed the Series A IRA or is bound solely by the amendment threshold. A reviewer should confirm signature pages and whether Pell is a party to the current IRA, Voting Agreement, and ROFR agreement as intended.",
+   "references": [
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-4",
+     "start": 802,
+     "end": 1132,
+     "quote": "The Existing Investors executing this Agreement hold at least a majority of the Registrable Securities, as defined in the Prior Agreement, and desire to amend and restate the Prior Agreement in its entirety and to accept the rights created pursuant to this Agreement in lieu of the rights granted to them under the Prior Agreement",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-70",
+     "start": 15069,
+     "end": 15212,
+     "quote": "INVESTORS: Cobalt Ridge Ventures III, L.P.; Fernhill Capital Partners Fund II, L.P.; Juniper Strategic Holdings, LLC; Sycamore Angels 2025, LLC",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282",
+     "label": "6.4"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "canonical-html-visible-76",
+     "start": 15486,
+     "end": 15595,
+     "quote": "Existing Investors: Cobalt Ridge Ventures III, L.P.; Pell Street Seed Fund I, L.P.; Sycamore Angels 2025, LLC",
+     "raw_sha256": "cce861e975a3e2fc17416361783b9068d5150cb9ba9dbdcd385d61cbb6963282"
+    }
+   ],
+   "uncertainty": "The sample signature blocks are unsigned and do not show whether Pell executed the Series A IRA.",
+   "supported": true,
+   "unmatched_references": []
+  }
+ ]
+}

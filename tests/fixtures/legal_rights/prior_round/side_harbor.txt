@@ -1,0 +1,3 @@
+TEST FIXTURE ONLY. Fictional side letter, dated as of June 21, 2024.
+[SL-1] This side letter is entered into between Example Co and Harbor Seed Partners LP in connection with the Series A financing.
+[SL-2] The Company shall not, without the prior written consent of Harbor Seed Partners LP, change the principal business of the Company.

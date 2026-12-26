@@ -1,0 +1,7 @@
+TEST FIXTURE ONLY. Fictional side letter, dated as of June 30, 2026.
+[SL-1] This side letter is entered into between Example Co and Northstar Ventures Fund I LP in connection with the Series B financing.
+[SL-2] Notwithstanding Section 3.1 of the Investors' Rights Agreement, the Company shall deliver to Northstar Ventures Fund I LP monthly management accounts within 30 days after the end of each month.
+[SL-3] Most Favored Nation. If the Company grants any other Series B investor rights in a side letter that are more favorable than those granted to Northstar Ventures Fund I LP, the Company shall notify Northstar Ventures Fund I LP and offer the same rights, excluding rights granted in connection with a strategic commercial agreement.
+[SL-4] Section 4.1 of the Investors' Rights Agreement is hereby amended, solely as to Northstar Ventures Fund I LP, to grant a right to purchase up to 150% of its pro rata share of New Securities.
+[SL-5] The Company shall not, without the prior written consent of Northstar Ventures Fund I LP, issue any securities senior to the Series B Preferred Stock.
+[SL-6] This letter shall terminate when Northstar Ventures Fund I LP holds fewer than 1,000,000 shares of Series B Preferred Stock.

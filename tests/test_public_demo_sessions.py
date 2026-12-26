@@ -49,7 +49,7 @@ class PublicDemoSessionTests(unittest.TestCase):
     def test_first_snapshot_allocates_and_active_requests_refresh_cookie(self):
         status, cookie, body = self.request("/api/snapshot")
         self.assertEqual(status, 200)
-        self.assertIn(b"Example Co", body)
+        self.assertIn(b"Larkspur Robotics", body)
         self.assertIn("HttpOnly", cookie)
         self.assertIn("Max-Age=300", cookie)
         token = cookie.split(";", 1)[0]

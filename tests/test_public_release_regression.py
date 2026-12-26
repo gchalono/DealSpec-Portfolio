@@ -71,7 +71,7 @@ class PublicReleaseRegressionTests(unittest.TestCase):
         self.assertEqual(len(self.router._sessions), 1)
         status, _, body = self.request("GET", "/api/snapshot")
         self.assertEqual(status, 200)
-        self.assertIn(b"Example Co", body)
+        self.assertIn(b"Larkspur Robotics", body)
         status, _, body = self.request("GET", "/api/snapshot")
         self.assertEqual(status, 503)
 

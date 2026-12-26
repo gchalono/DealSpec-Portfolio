@@ -1,0 +1,256 @@
+{
+ "spent_usd": 2.581688,
+ "calls": [
+  {
+   "at": "2026-12-26T19:17:39+00:00",
+   "cost_usd": 0.105874,
+   "purpose": "legal_analysis",
+   "model": "gpt-4.1",
+   "input_tokens": 21441,
+   "cached_input_tokens": 0,
+   "output_tokens": 7874
+  },
+  {
+   "at": "2026-12-26T19:19:26+00:00",
+   "cost_usd": 0.136356,
+   "purpose": "legal_analysis",
+   "model": "gpt-4.1",
+   "input_tokens": 21502,
+   "cached_input_tokens": 0,
+   "output_tokens": 11669
+  },
+  {
+   "at": "2026-12-26T19:20:58+00:00",
+   "cost_usd": 0.136714,
+   "purpose": "legal_analysis",
+   "model": "gpt-4.1",
+   "input_tokens": 21769,
+   "cached_input_tokens": 0,
+   "output_tokens": 11647
+  },
+  {
+   "at": "2026-12-26T19:24:21+00:00",
+   "cost_usd": 1.56576,
+   "purpose": "legal_analysis",
+   "model": "gpt-5.5",
+   "input_tokens": 21768,
+   "cached_input_tokens": 0,
+   "output_tokens": 20654,
+   "usd_per_million_in_out": [
+    15.0,
+    60.0
+   ],
+   "price_basis": "operator_assumption"
+  },
+  {
+   "at": "2026-12-26T19:25:50+00:00",
+   "cost_usd": 0.069732,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27666,
+   "cached_input_tokens": 0,
+   "output_tokens": 1800,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:25:55+00:00",
+   "cost_usd": 0.021024,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27668,
+   "cached_input_tokens": 27520,
+   "output_tokens": 871,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:02+00:00",
+   "cost_usd": 0.069732,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27666,
+   "cached_input_tokens": 0,
+   "output_tokens": 1800,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:06+00:00",
+   "cost_usd": 0.059652,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27670,
+   "cached_input_tokens": 0,
+   "output_tokens": 539,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:09+00:00",
+   "cost_usd": 0.01828,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27668,
+   "cached_input_tokens": 27520,
+   "output_tokens": 528,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:13+00:00",
+   "cost_usd": 0.022082,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27673,
+   "cached_input_tokens": 27520,
+   "output_tokens": 1002,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:21+00:00",
+   "cost_usd": 0.069736,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27668,
+   "cached_input_tokens": 0,
+   "output_tokens": 1800,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:24+00:00",
+   "cost_usd": 0.018228,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27670,
+   "cached_input_tokens": 27520,
+   "output_tokens": 521,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:26+00:00",
+   "cost_usd": 0.057868,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27670,
+   "cached_input_tokens": 0,
+   "output_tokens": 316,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:26:31+00:00",
+   "cost_usd": 0.022234,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27669,
+   "cached_input_tokens": 27520,
+   "output_tokens": 1022,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:27:27+00:00",
+   "cost_usd": 0.026308,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27666,
+   "cached_input_tokens": 27520,
+   "output_tokens": 1532,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:27:43+00:00",
+   "cost_usd": 0.087332,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27666,
+   "cached_input_tokens": 0,
+   "output_tokens": 4000,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:27:51+00:00",
+   "cost_usd": 0.030472,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27668,
+   "cached_input_tokens": 27520,
+   "output_tokens": 2052,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:28:10+00:00",
+   "cost_usd": 0.034812,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27666,
+   "cached_input_tokens": 27520,
+   "output_tokens": 2595,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  },
+  {
+   "at": "2026-12-26T19:28:26+00:00",
+   "cost_usd": 0.029492,
+   "purpose": "ask",
+   "model": "gpt-4.1",
+   "input_tokens": 27666,
+   "cached_input_tokens": 27520,
+   "output_tokens": 1930,
+   "usd_per_million_in_out": [
+    2.0,
+    8.0
+   ],
+   "price_basis": "built_in_table"
+  }
+ ]
+}
