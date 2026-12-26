@@ -65,7 +65,14 @@ def inject(page, docs=None, legal=MISSING, history=MISSING, consent=MISSING, ask
         if value is None:
             page.route(pattern, lambda route: route.fulfill(status=404, body="{}"))
         else:
-            page.route(pattern, lambda route, value=value: route.fulfill(status=200, json=value))
+            page.route(pattern, serve(value))
+
+
+def serve(value):
+    # One-argument handler: Playwright passes the request too when a handler accepts two.
+    def handle(route):
+        route.fulfill(status=200, json=value)
+    return handle
 
 
 def shot(page, name, locator=None):
@@ -94,7 +101,6 @@ def break_evidence(a):
 class InvestorRightsBrowserTests(unittest.TestCase):
     def open(self, playwright, base, viewport=DESKTOP, **routes):
         browser = playwright.chromium.launch()
-        self.addCleanup(browser.close)
         page = browser.new_context(viewport=viewport).new_page()
         page.errors = []
         page.on("pageerror", lambda error: page.errors.append(str(error)))
