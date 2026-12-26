@@ -8,7 +8,7 @@ const tag=(label,kind)=>'<span class="tag '+kind+'">'+esc(label)+'</span>';
 const heading=(k,title,sub,extra='')=>'<div class="page-heading"><div><div class="eyebrow">'+esc(k)+'</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(sub)+'</p></div>'+extra+'</div>';
 const btn=(label,attrs='',cl='button secondary')=>'<button class="'+cl+'" '+attrs+'>'+esc(label)+'</button>';
 function toast(s){const old=$('.toast');if(old)old.remove();const x=el('div','toast');x.setAttribute('role','status');x.textContent=s;document.body.append(x);setTimeout(()=>x.remove(),3500)}
-const pages=[['overview','Overview'],['packet-analysis','Financing packet analysis'],['documents','Document evidence'],['facts','Extracted facts'],['findings','Discrepancies'],['approval','IC verification'],['waterfall','Liquidation waterfall'],['timeline','Investor rights & portfolio']];
+const pages=[['overview','Overview'],['packet-analysis','Review Purchase Terms'],['documents','Document evidence'],['facts','Extracted facts'],['findings','Discrepancies'],['approval','IC verification'],['waterfall','Liquidation waterfall'],['timeline','Investor rights & portfolio']];
 let report,state={page:'overview',doc:null,section:null,exit:50,ack:new Set(),financingResult:null,financingReportAvailable:false,operativePreview:null,capitalizationReview:null,provisionalSchedule:null,formCache:{}},generation=0;
 const publicDemo=document.querySelector('meta[name="dealspec-public-demo"]')?.content==='true';
 let scheduleEvidenceRefs={};
