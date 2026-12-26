@@ -353,6 +353,11 @@ class Workspace:
             self._ensure_current_policy()
             return self.store.current().report
 
+    def legal_rights(self):
+        """Read-only structured rights analysis of the current packet (review-only)."""
+        from .legal_rights import analyze_report
+        return analyze_report(self.current())
+
     def render_original_document(self, body):
         """Explicitly render one exact authorized HTML upload into review evidence."""
         if not isinstance(body, dict) or set(body) != {"snapshot_id", "document_id"}:
@@ -976,7 +981,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/health":
                 self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
             if public_demo:
-                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report"}:
+                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis"}:
                     self.send_json({"error":"not found"},404);return
                 # Static page, script and stylesheet requests must not allocate scarce
                 # workspaces. Create the session when the application first asks for
@@ -1032,6 +1037,14 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                 return
             if path=="/api/snapshot":
                 with workspace.lock:self.send_json(workspace.current())
+                return
+            if path=="/api/legal-rights":
+                with workspace.lock:self.send_json(workspace.legal_rights())
+                return
+            if path=="/api/rights-analysis":
+                from .legal_rights_view import presentation_view
+                with workspace.lock:analysis=workspace.legal_rights()
+                self.send_json(presentation_view(analysis,synthetic=True if public_demo else None))
                 return
             if path=="/api/report":
                 from .transaction_report import render_html

@@ -1,0 +1,8 @@
+TEST FIXTURE ONLY. Fictional Investors' Rights Agreement of Example Co.
+[1.1] "Major Investor" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock.
+[2.1] Demand Registration. If at any time after 180 days after the effective date of the IPO the Company receives a request from Holders of at least 40% of the Registrable Securities then outstanding, the Company shall use commercially reasonable efforts to effect a registration of the Registrable Securities requested.
+[2.2] Piggyback Registration. If the Company proposes to register any of its securities, the Company shall give each Holder notice and include the Registrable Securities requested by such Holder, subject to underwriter cutback.
+[3.1] Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.
+[3.2] Inspection. The Company shall permit each Major Investor to visit and inspect the Company's properties and books, provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret.
+[4.1] Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.
+[4.4] Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.

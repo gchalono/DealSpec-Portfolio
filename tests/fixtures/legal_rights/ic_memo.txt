@@ -1,0 +1,2 @@
+TEST FIXTURE ONLY. Fictional internal investment committee memo (non-operative).
+[IC-1] Series B liquidation preference: the holders of Series B Preferred Stock receive, prior and in preference to any distribution to the holders of Series A Preferred Stock or Common Stock, 1 times the Series B Original Issue Price.

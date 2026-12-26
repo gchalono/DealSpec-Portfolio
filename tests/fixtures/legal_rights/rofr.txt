@@ -1,0 +1,4 @@
+TEST FIXTURE ONLY. Fictional Right of First Refusal and Co-Sale Agreement of Example Co.
+[2.1] Right of First Refusal. If a Key Holder proposes to transfer any shares, the Company shall have a right of first refusal to purchase the shares on the same terms, and to the extent the Company does not exercise its right, each Major Investor shall have a secondary right of refusal for its pro rata portion.
+[2.2] Co-Sale. To the extent the Company and the Major Investors do not exercise their rights under Section 2.1, each Major Investor shall have the right to participate in the proposed transfer on a pro rata basis.
+[2.3] Exempt Transfers. Sections 2.1 and 2.2 shall not apply to transfers to a Key Holder's immediate family for estate planning purposes or to transfers approved by the Board.
