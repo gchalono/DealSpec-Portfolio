@@ -14,6 +14,14 @@ from urllib.request import urlopen
 from playwright.sync_api import expect, sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
+SCREENSHOT_DIR=os.environ.get("DEALSPEC_SCREENSHOT_DIR")
+
+
+def capture(page, name):
+    if SCREENSHOT_DIR:
+        destination=Path(SCREENSHOT_DIR)
+        destination.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(destination/name),full_page=True)
 
 
 def free_port():
@@ -53,18 +61,36 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 expect(page.locator('meta[name="dealspec-public-demo"]')).to_have_attribute("content","true")
                 expect(page.locator("#mode-label")).to_have_text("Fictional source")
                 self.assertEqual(page.locator("#packet").count(),0)
+                capture(page,"01-landing.png")
                 denied=page.evaluate("fetch('/api/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({documents:{}})}).then(r=>r.status)")
                 self.assertEqual(denied,403)
-                page.locator('#nav [data-page="packet-analysis"]').click()
+                page.locator("#open-search").click()
+                page.locator("#command-input").fill("Document evidence")
+                page.locator("#command-input").press("Enter")
+                expect(page.locator("#crumb")).to_have_text("Document evidence")
+                page.locator('#nav [data-page="overview"]').click()
+                page.get_by_role("button",name="Explore Example Deal").click()
                 expect(page.locator("h2").filter(has_text="Fictional schedule candidates")).to_be_visible()
                 expect(page.locator(".schedule-decision")).to_have_count(5)
+                capture(page,"02-review-workspace.png")
+                first_decision=page.locator(".schedule-decision").first
+                first_decision.select_option("accepted")
+                expect(page.locator("#original-source-evidence")).to_contain_text("Original source evidence")
+                expect(page.locator("#original-source-evidence")).to_have_attribute("data-candidate-id",first_decision.get_attribute("data-id"))
+                capture(page,"03-evidence-inspector.png")
                 page.locator('[data-source-candidate]').first.click()
                 expect(page.locator("#original-source-evidence")).to_contain_text("Original source evidence")
                 for decision in page.locator(".schedule-decision").all():decision.select_option("accepted")
+                page.locator("#run-provisional-schedule").click()
+                expect(page.locator("#provisional-schedule-status")).to_contain_text("Calculation not saved")
                 from scripts.demo_synthetic_financing import scope_binding,select_candidate
                 for row,shares,cash in (("initial","10","20"),("milestone","5","10")):
-                    if row=="milestone":page.locator("details").nth(1).locator("summary").click()
-                    select_candidate(page,row,"price","2.01");select_candidate(page,row,"shares",shares);select_candidate(page,row,"cash",cash)
+                    if row=="milestone":page.locator(".schedule-map details").nth(1).locator("summary").click()
+                    select_candidate(page,row,"price","2.01")
+                    if row=="initial":
+                        selected=page.locator('.schedule-term[data-row="initial"][data-key="price"]').input_value()
+                        expect(page.locator("#original-source-evidence")).to_have_attribute("data-candidate-id",selected)
+                    select_candidate(page,row,"shares",shares);select_candidate(page,row,"cash",cash)
                     for key,value in (("issuer","Example Co"),("investor","Demo Buyer, Inc."),("security_class","Series A-2 Preferred Stock"),("financing_round","Series A-2"),("closing_tranche","Initial Closing" if row=="initial" else "Milestone Closing")):
                         scope_binding(page,row,key,value)
                     page.locator(f'.schedule-assumptions[data-key="{row}"]').fill("Fictional scheduled arithmetic only; no completed transaction inferred.")
@@ -73,10 +99,13 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 self.assertTrue(calculated.value.ok,calculated.value.text())
                 expect(page.locator("#provisional-schedule-result")).to_contain_text("20.1")
                 expect(page.locator("#provisional-schedule-result")).to_contain_text("not verified")
+                expect(page.locator("#provisional-schedule-result")).to_contain_text("10 shares × 2.01 per share")
+                capture(page,"04-calculation-result.png")
                 with page.expect_popup() as popup:page.locator("#provisional-schedule-report").click()
                 report=popup.value
                 expect(report.locator("body")).to_contain_text("CURRENT PROVISIONAL RESULT")
                 expect(report.locator("body")).to_contain_text("Example Co")
+                capture(report,"05-provisional-report.png")
                 report.close()
                 # A separate cookie jar cannot see this browser's saved schedule.
                 other=second.new_page();other.goto(base+"/")
@@ -87,6 +116,7 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 expect(other.locator('#nav [data-page="documents"]')).to_be_visible()
                 other.locator('#nav [data-page="packet-analysis"]').click()
                 expect(other.locator("h2").filter(has_text="Fictional schedule candidates")).to_be_visible()
+                capture(other,"06-mobile-review-workspace.png")
                 width=other.evaluate("document.documentElement.scrollWidth")
                 overflow=other.evaluate("Array.from(document.querySelectorAll('body *')).map(e=>({tag:e.tagName,id:e.id,cls:e.className,text:(e.innerText||'').slice(0,100),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width),scroll:e.scrollWidth,client:e.clientWidth,css:getComputedStyle(e).overflowX})).filter(x=>x.scroll>x.client+10).slice(0,30)")
                 metrics=other.evaluate("({innerWidth,client:document.documentElement.clientWidth,html:document.documentElement.getBoundingClientRect().width,body:document.body.getBoundingClientRect().width,bodyScroll:document.body.scrollWidth,meta:document.querySelector('meta[name=viewport]')?.content})")
