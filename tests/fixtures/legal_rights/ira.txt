@@ -8,3 +8,4 @@ TEST FIXTURE ONLY. Fictional Investors' Rights Agreement of Example Co., dated a
 [4.4] Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.
 [5.1] Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.
 [7.1] Amendments and Waivers. This Agreement may be amended or waived only by a written instrument signed by the Company and the Requisite Holders.
+[6.4] This Agreement amends, restates and supersedes in its entirety the Prior Investors' Rights Agreement dated as of June 21, 2024.

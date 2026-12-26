@@ -218,6 +218,8 @@ class _Packet:
                 row["execution_qualifier"] = self.draft_docs[row["document_id"]]
         self.effective_dates = {}
         for c in self.clauses:
+            if re.search(r"\b(?:Prior|supersed\w*|amends?,? restates?|replaces)\b", c.text):
+                continue  # dates of other (earlier) instruments are not this document's date
             for m in EFFECTIVE_DATE.finditer(c.text):
                 mo, rest = m["d"].split(" ", 1)
                 day_, year = rest.replace(",", "").split()
@@ -1508,6 +1510,7 @@ def analyze_documents(documents, reviews=None, snapshot_id=None):
         "snapshot_id": snapshot_id,
         "packet_fingerprint": _sha(sorted((d.get("id"), d.get("raw_sha256")) for d in documents or [])),
         "documents_considered": packet.considered, "investors": investors, "categories": list(CATEGORIES),
+        "outstanding": {cls: rows for cls, rows in sorted(packet.outstanding.items())},
         "findings": findings, "investor_matrix": matrix, "interactions": interactions,
         "coverage": coverage, "counts": counts,
         "limitations": [

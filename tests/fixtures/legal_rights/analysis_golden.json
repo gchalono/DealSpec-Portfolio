@@ -207,7 +207,7 @@
       "document_id": "ira",
       "end": 98,
       "quote": "dated as of June 30, 2026",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 73
      }
@@ -216,7 +216,7 @@
     "execution_qualifier": null,
     "operative_role": true,
     "projection_state": "available",
-    "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+    "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
     "read": true,
     "role": "ira"
    },
@@ -1784,7 +1784,7 @@
        "document_id": "ira",
        "end": 445,
        "quote": "Holders of at least 40% of the Registrable Securities then outstanding",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 375
       },
@@ -1798,7 +1798,7 @@
        "document_id": "ira",
        "end": 350,
        "quote": "Company",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 343
       },
@@ -1814,7 +1814,7 @@
        "document_id": "ira",
        "end": 338,
        "quote": "If at any time after 180 days after the effective date of the IPO",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 273
       },
@@ -1825,7 +1825,7 @@
     "conflicts_with": [],
     "exceptions": [],
     "fields": {},
-    "fingerprint": "720e710c7e28f45900ddbb1eaa08f6cd1236477afbf862ed67c9b4a3bbea0b27",
+    "fingerprint": "9af8cf670b832b8291180a757850085d15b9bb412ce7638c8b50fc2d558a84da",
     "governing_document": {
      "document_id": "ira",
      "label": "2.1",
@@ -1843,7 +1843,7 @@
       "document_id": "ira",
       "end": 566,
       "quote": "Demand Registration. If at any time after 180 days after the effective date of the IPO the Company receives a request from Holders of at least 40% of the Registrable Securities then outstanding, the Company shall use commercially reasonable efforts to effect a registration of the Registrable Securities requested.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 252
      },
@@ -1858,7 +1858,7 @@
       "document_id": "ira",
       "end": 566,
       "quote": "Demand Registration. If at any time after 180 days after the effective date of the IPO the Company receives a request from Holders of at least 40% of the Registrable Securities then outstanding, the Company shall use commercially reasonable efforts to effect a registration of the Registrable Securities requested.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 252
      }
@@ -1877,7 +1877,7 @@
        "document_id": "ira",
        "end": 445,
        "quote": "Holders of at least 40% of the Registrable Securities then outstanding",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 375
       },
@@ -1898,7 +1898,7 @@
        "document_id": "ira",
        "end": 690,
        "quote": "each Holder",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 679
       },
@@ -1912,7 +1912,7 @@
        "document_id": "ira",
        "end": 611,
        "quote": "Company",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 604
       },
@@ -1930,7 +1930,7 @@
        "document_id": "ira",
        "end": 793,
        "quote": "subject to underwriter cutback",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 763
       },
@@ -1941,7 +1941,7 @@
        "document_id": "ira",
        "end": 793,
        "quote": "subject to underwriter cutback",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 763
       },
@@ -1949,7 +1949,7 @@
      }
     ],
     "fields": {},
-    "fingerprint": "b9109d24eda29c816b95bdb839f1ea54705aeaccbc0b2d978f50e24e54a308da",
+    "fingerprint": "4bad5041564fc5d5b968624f080e7f41720eb355c09f3d256cb347974b80106e",
     "governing_document": {
      "document_id": "ira",
      "label": "2.2",
@@ -1967,7 +1967,7 @@
       "document_id": "ira",
       "end": 794,
       "quote": "Piggyback Registration. If the Company proposes to register any of its securities, the Company shall give each Holder notice and include the Registrable Securities requested by such Holder, subject to underwriter cutback.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 573
      },
@@ -1982,7 +1982,7 @@
       "document_id": "ira",
       "end": 794,
       "quote": "Piggyback Registration. If the Company proposes to register any of its securities, the Company shall give each Holder notice and include the Registrable Securities requested by such Holder, subject to underwriter cutback.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 573
      }
@@ -2003,7 +2003,7 @@
        "document_id": "ira",
        "end": 869,
        "quote": "each Major Investor",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 850
       },
@@ -2017,7 +2017,7 @@
        "document_id": "ira",
        "end": 832,
        "quote": "Company",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 825
       },
@@ -2033,7 +2033,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2051,7 +2051,7 @@
        "document_id": "ira",
        "end": 1053,
        "quote": "Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 801
       },
@@ -2062,7 +2062,7 @@
          "document_id": "ira",
          "end": 955,
          "quote": "annual audited financial statements within 120 days after the end of each fiscal year",
-         "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+         "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
          "section_id": "canonical-text-1",
          "start": 870
         },
@@ -2075,7 +2075,7 @@
          "document_id": "ira",
          "end": 1052,
          "quote": "quarterly unaudited financial statements within 45 days after the end of each fiscal quarter",
-         "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+         "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
          "section_id": "canonical-text-1",
          "start": 960
         },
@@ -2085,7 +2085,7 @@
       ]
      }
     },
-    "fingerprint": "30af6b1920f3830ad8d4373634028eebbcf48d2fd84da6e00911143ec1bac3cc",
+    "fingerprint": "3a28b643bcdc70cedaf18776c1994637f80dd1d919db00737d600a2cf054d4f1",
     "governing_document": {
      "document_id": "ira",
      "label": "3.1",
@@ -2112,7 +2112,7 @@
       "document_id": "ira",
       "end": 1053,
       "quote": "Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 801
      },
@@ -2124,7 +2124,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2138,7 +2138,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2156,7 +2156,7 @@
       "document_id": "ira",
       "end": 1053,
       "quote": "Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 801
      },
@@ -2164,7 +2164,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      },
@@ -2172,7 +2172,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      }
@@ -2193,7 +2193,7 @@
        "document_id": "ira",
        "end": 1116,
        "quote": "each Major Investor",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1097
       },
@@ -2207,7 +2207,7 @@
        "document_id": "ira",
        "end": 1083,
        "quote": "Company",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1076
       },
@@ -2223,7 +2223,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2240,7 +2240,7 @@
        "document_id": "ira",
        "end": 1320,
        "quote": "provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1174
       },
@@ -2253,14 +2253,14 @@
        "document_id": "ira",
        "end": 1172,
        "quote": "visit and inspect the Company's properties and books",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1120
       },
       "value": "visit and inspect the Company's properties and books"
      }
     },
-    "fingerprint": "ed006484521182862da3b224761177acf7e98f849d4dc5a46c2d0a79c7a9b100",
+    "fingerprint": "81352abf50d02c4e94a96fecb459fe76cc5d23a91d5f5fc7363a30c0d64e6482",
     "governing_document": {
      "document_id": "ira",
      "label": "3.2",
@@ -2280,7 +2280,7 @@
       "document_id": "ira",
       "end": 1321,
       "quote": "Inspection. The Company shall permit each Major Investor to visit and inspect the Company's properties and books, provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1060
      },
@@ -2292,7 +2292,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2306,7 +2306,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2324,7 +2324,7 @@
       "document_id": "ira",
       "end": 1321,
       "quote": "Inspection. The Company shall permit each Major Investor to visit and inspect the Company's properties and books, provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1060
      },
@@ -2332,7 +2332,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      },
@@ -2340,7 +2340,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      }
@@ -2361,7 +2361,7 @@
        "document_id": "ira",
        "end": 1371,
        "quote": "Each Major Investor",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1352
       },
@@ -2378,7 +2378,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2395,7 +2395,7 @@
        "document_id": "ira",
        "end": 1549,
        "quote": "subject to the exclusions in Section 4",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1511
       },
@@ -2406,7 +2406,7 @@
        "document_id": "ira",
        "end": 1724,
        "quote": "Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1559
       },
@@ -2420,7 +2420,7 @@
        "document_id": "ira",
        "end": 1552,
        "quote": "Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1328
       },
@@ -2431,14 +2431,14 @@
        "document_id": "ira",
        "end": 1509,
        "quote": "New Securities that the Company may propose to sell after the date of this Agreement",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1425
       },
       "value": "New Securities that the Company may propose to sell after the date of this Agreement"
      }
     },
-    "fingerprint": "cbf06bdfffafd3bd428fc3854cc6b51c6f960ee20e1ecdaa9e0a08584000c31d",
+    "fingerprint": "07e7823750c4be74b913126b7f49ba97db9cfdf48cb0d7bb18f6481b148a20b3",
     "governing_document": {
      "document_id": "ira",
      "label": "4.1",
@@ -2466,7 +2466,7 @@
       "document_id": "ira",
       "end": 1552,
       "quote": "Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1328
      },
@@ -2478,7 +2478,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2492,7 +2492,7 @@
        "document_id": "ira",
        "end": 1724,
        "quote": "Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1559
       },
@@ -2506,7 +2506,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2524,7 +2524,7 @@
       "document_id": "ira",
       "end": 1552,
       "quote": "Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1328
      },
@@ -2532,7 +2532,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      },
@@ -2540,7 +2540,7 @@
       "document_id": "ira",
       "end": 1724,
       "quote": "Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1559
      },
@@ -2548,7 +2548,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      }
@@ -2573,7 +2573,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2590,7 +2590,7 @@
        "document_id": "ira",
        "end": 1723,
        "quote": "shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1607
       },
@@ -2598,7 +2598,7 @@
      }
     ],
     "fields": {},
-    "fingerprint": "78d2d595f596edbf0067be36120f332e8ae73cc5ada4e5069d6c835fd6b74f87",
+    "fingerprint": "9efda9332322293f63aee7bd39a765952e5cf6eb25159081204102ed1d7ad474",
     "governing_document": {
      "document_id": "ira",
      "label": "4.4",
@@ -2620,7 +2620,7 @@
       "document_id": "ira",
       "end": 1724,
       "quote": "Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1559
      },
@@ -2632,7 +2632,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2646,7 +2646,7 @@
        "document_id": "ira",
        "end": 1822,
        "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1731
       },
@@ -2664,7 +2664,7 @@
       "document_id": "ira",
       "end": 1724,
       "quote": "Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1559
      },
@@ -2672,7 +2672,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      },
@@ -2680,7 +2680,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      }
@@ -2708,14 +2708,14 @@
        "document_id": "ira",
        "end": 1821,
        "quote": " upon the closing of the IPO",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1793
       },
       "value": "upon the closing of the IPO"
      }
     },
-    "fingerprint": "eab620a063dd04da39d64fc5f671bd69376b19e91fa711fafccca8b4afdd2caa",
+    "fingerprint": "dfc7bf7b375522294d5b1964ace8c716089d4e3c81d04d493bd04d84731bc75d",
     "governing_document": {
      "document_id": "ira",
      "label": "5.1",
@@ -2738,7 +2738,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      },
@@ -2753,7 +2753,7 @@
       "document_id": "ira",
       "end": 1822,
       "quote": "Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1731
      }
@@ -2776,7 +2776,7 @@
     "conflicts_with": [],
     "exceptions": [],
     "fields": {},
-    "fingerprint": "69ce5c59c9601a6ba925ee085ee8e8f7783a967c6ac22a117c803831aa45b3fd",
+    "fingerprint": "5dce50740bc8a30099ccac136916328bfc3f3542fe603d6b87f985893b30d489",
     "governing_document": {
      "document_id": "ira",
      "label": "7.1",
@@ -2794,7 +2794,7 @@
       "document_id": "ira",
       "end": 1970,
       "quote": "Amendments and Waivers. This Agreement may be amended or waived only by a written instrument signed by the Company and the Requisite Holders.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1829
      },
@@ -2809,7 +2809,7 @@
       "document_id": "ira",
       "end": 1970,
       "quote": "Amendments and Waivers. This Agreement may be amended or waived only by a written instrument signed by the Company and the Requisite Holders.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1829
      }
@@ -2828,7 +2828,7 @@
        "document_id": "ira",
        "end": 1943,
        "quote": "the Company",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1932
       },
@@ -2853,7 +2853,7 @@
        "document_id": "ira",
        "end": 1969,
        "quote": "Requisite Holders",
-       "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+       "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
        "section_id": "canonical-text-1",
        "start": 1952
       },
@@ -4836,7 +4836,7 @@
       "document_id": "ira",
       "end": 1551,
       "quote": "Section 4.4",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1540
      }
@@ -4855,7 +4855,7 @@
       "document_id": "ira",
       "end": 1777,
       "quote": "Sections 3 and 4",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1761
      }
@@ -4874,7 +4874,7 @@
       "document_id": "ira",
       "end": 1777,
       "quote": "Sections 3 and 4",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1761
      }
@@ -4893,7 +4893,7 @@
       "document_id": "ira",
       "end": 1777,
       "quote": "Sections 3 and 4",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1761
      }
@@ -4912,7 +4912,7 @@
       "document_id": "ira",
       "end": 1777,
       "quote": "Sections 3 and 4",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1761
      }
@@ -4996,7 +4996,7 @@
       "document_id": "ira",
       "end": 1053,
       "quote": "Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 801
      }
@@ -5023,7 +5023,7 @@
       "document_id": "ira",
       "end": 1552,
       "quote": "Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1328
      }
@@ -5042,7 +5042,7 @@
       "document_id": "ira",
       "end": 1692,
       "quote": "Exempted Securities as defined in the Certificate of Incorporation",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 1626
      }
@@ -5719,7 +5719,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5745,7 +5745,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5779,7 +5779,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5805,7 +5805,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5831,7 +5831,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5865,7 +5865,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5891,7 +5891,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5917,7 +5917,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -5951,7 +5951,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -6109,7 +6109,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -6135,7 +6135,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -6169,7 +6169,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -6195,7 +6195,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -6221,7 +6221,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -6255,7 +6255,7 @@
       "document_id": "ira",
       "end": 244,
       "quote": "\"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock",
-      "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+      "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
       "section_id": "canonical-text-1",
       "start": 106
      },
@@ -6674,7 +6674,35 @@
    "Approval thresholds are listed per approving body; DealSpec does not compute whether a vote was obtained or who can block it.",
    "Reviewer names are not authenticated; human review changes review state only and is not independent assurance."
   ],
-  "packet_fingerprint": "50b6660708ec4450a5944925323d1993ade6db46b7f87b2e734412ed268c99ac",
+  "outstanding": {
+   "Series A Preferred": [
+    {
+     "evidence": {
+      "document_id": "spa",
+      "end": 521,
+      "quote": "1,500,000 shares of Series A Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 450
+     },
+     "shares": 1500000
+    }
+   ],
+   "Series B Preferred": [
+    {
+     "evidence": {
+      "document_id": "spa",
+      "end": 442,
+      "quote": "2,650,000 shares of Series B Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 371
+     },
+     "shares": 2650000
+    }
+   ]
+  },
+  "packet_fingerprint": "c5a69895ac3e1ed4b7cbe3b9b2232573c6087671ee6893b4a6dc60df85206fa0",
   "schema": "dealspec-legal-rights-0.1",
   "snapshot_id": "test-fixture-snapshot",
   "status": "analysis_review_only"
@@ -6700,19 +6728,19 @@
   {
    "format": "text",
    "id": "ira",
-   "projection_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+   "projection_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
    "projection_state": "available",
-   "raw_sha256": "179339511b23846751a6f62481f1079a2cf24ca8ab9e3d2d20a5ee1a5d2041af",
+   "raw_sha256": "893fe075a83e91a02f3a0a3d9645671431adf92256a64f84091f236212ddb6e9",
    "role": "ira",
    "sections": [
     {
-     "end": 1971,
+     "end": 2105,
      "id": "canonical-text-1",
      "start": 0,
-     "text": "TEST FIXTURE ONLY. Fictional Investors' Rights Agreement of Example Co., dated as of June 30, 2026.\n[1.1] \"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock.\n[2.1] Demand Registration. If at any time after 180 days after the effective date of the IPO the Company receives a request from Holders of at least 40% of the Registrable Securities then outstanding, the Company shall use commercially reasonable efforts to effect a registration of the Registrable Securities requested.\n[2.2] Piggyback Registration. If the Company proposes to register any of its securities, the Company shall give each Holder notice and include the Registrable Securities requested by such Holder, subject to underwriter cutback.\n[3.1] Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.\n[3.2] Inspection. The Company shall permit each Major Investor to visit and inspect the Company's properties and books, provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret.\n[4.1] Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.\n[4.4] Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.\n[5.1] Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.\n[7.1] Amendments and Waivers. This Agreement may be amended or waived only by a written instrument signed by the Company and the Requisite Holders.\n"
+     "text": "TEST FIXTURE ONLY. Fictional Investors' Rights Agreement of Example Co., dated as of June 30, 2026.\n[1.1] \"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock.\n[2.1] Demand Registration. If at any time after 180 days after the effective date of the IPO the Company receives a request from Holders of at least 40% of the Registrable Securities then outstanding, the Company shall use commercially reasonable efforts to effect a registration of the Registrable Securities requested.\n[2.2] Piggyback Registration. If the Company proposes to register any of its securities, the Company shall give each Holder notice and include the Registrable Securities requested by such Holder, subject to underwriter cutback.\n[3.1] Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.\n[3.2] Inspection. The Company shall permit each Major Investor to visit and inspect the Company's properties and books, provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret.\n[4.1] Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.\n[4.4] Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.\n[5.1] Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.\n[7.1] Amendments and Waivers. This Agreement may be amended or waived only by a written instrument signed by the Company and the Requisite Holders.\n[6.4] This Agreement amends, restates and supersedes in its entirety the Prior Investors' Rights Agreement dated as of June 21, 2024.\n"
     }
    ],
-   "text": "TEST FIXTURE ONLY. Fictional Investors' Rights Agreement of Example Co., dated as of June 30, 2026.\n[1.1] \"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock.\n[2.1] Demand Registration. If at any time after 180 days after the effective date of the IPO the Company receives a request from Holders of at least 40% of the Registrable Securities then outstanding, the Company shall use commercially reasonable efforts to effect a registration of the Registrable Securities requested.\n[2.2] Piggyback Registration. If the Company proposes to register any of its securities, the Company shall give each Holder notice and include the Registrable Securities requested by such Holder, subject to underwriter cutback.\n[3.1] Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.\n[3.2] Inspection. The Company shall permit each Major Investor to visit and inspect the Company's properties and books, provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret.\n[4.1] Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.\n[4.4] Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.\n[5.1] Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.\n[7.1] Amendments and Waivers. This Agreement may be amended or waived only by a written instrument signed by the Company and the Requisite Holders.\n"
+   "text": "TEST FIXTURE ONLY. Fictional Investors' Rights Agreement of Example Co., dated as of June 30, 2026.\n[1.1] \"Major Investor\" means any Investor that, individually or together with its Affiliates, holds at least 1,000,000 shares of Preferred Stock.\n[2.1] Demand Registration. If at any time after 180 days after the effective date of the IPO the Company receives a request from Holders of at least 40% of the Registrable Securities then outstanding, the Company shall use commercially reasonable efforts to effect a registration of the Registrable Securities requested.\n[2.2] Piggyback Registration. If the Company proposes to register any of its securities, the Company shall give each Holder notice and include the Registrable Securities requested by such Holder, subject to underwriter cutback.\n[3.1] Information Rights. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after the end of each fiscal year and quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.\n[3.2] Inspection. The Company shall permit each Major Investor to visit and inspect the Company's properties and books, provided that the Company shall not be obligated to provide access to information that it reasonably determines in good faith to be a trade secret.\n[4.1] Right of Participation. Each Major Investor shall have a right to purchase its pro rata share of New Securities that the Company may propose to sell after the date of this Agreement, subject to the exclusions in Section 4.4.\n[4.4] Excluded Securities. The right of participation shall not apply to Exempted Securities as defined in the Certificate of Incorporation or to shares issued in the IPO.\n[5.1] Termination. The covenants in Sections 3 and 4 shall terminate upon the closing of the IPO.\n[7.1] Amendments and Waivers. This Agreement may be amended or waived only by a written instrument signed by the Company and the Requisite Holders.\n[6.4] This Agreement amends, restates and supersedes in its entirety the Prior Investors' Rights Agreement dated as of June 21, 2024.\n"
   },
   {
    "format": "text",

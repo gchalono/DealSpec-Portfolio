@@ -784,5 +784,78 @@ class ServerRouteTests(unittest.TestCase):
             router.close()
 
 
+class ConsentAnalysisTests(BaseCase):
+    def test_charter_amendment_lists_approvals_and_never_authorizes(self):
+        from dealspec.vertical.legal_consent import analyze_action
+        r = analyze_action(self.out, "charter_amendment", NORTHSTAR)
+        self.assertEqual(r["conclusion"], "approvals_identified_not_authorized")
+        self.assertIn("does not determine", r["conclusion_text"])
+        by = {a["source_finding"]: a for a in r["required_approvals"]}
+        self.assertEqual(by["charter:7.1:consent_right"]["investor_position"]["state"], "cannot_block_alone")
+        self.assertEqual(by["charter:7.2:consent_right"]["investor_position"]["state"], "can_block_alone")
+        self.assertTrue(r["unresolved_facts"])
+        for ev in iter_evidence(r):
+            doc = next(d for d in self.docs if d["id"] == ev["document_id"])
+            self.assertEqual(doc["text"][ev["start"]:ev["end"]], ev["quote"])
+
+    def test_side_letter_veto_is_investor_specific(self):
+        from dealspec.vertical.legal_consent import analyze_action
+        self.assertEqual([v["source_finding"] for v in analyze_action(self.out, "senior_securities", NORTHSTAR)["investor_vetoes"]],
+                         ["side-northstar:SL-5:side_letter_consent"])
+        harbor = analyze_action(self.out, "senior_securities", HARBOR)["investor_vetoes"]
+        self.assertEqual([(v["veto_holder"], v["investor_position"]["state"]) for v in harbor], [(NORTHSTAR, "not_this_investor")])
+
+    def test_unstated_outstanding_makes_blocking_indeterminate(self):
+        from dealspec.vertical.legal_consent import analyze_action
+        out = analyze(spa=drop_line("[S-5]"))
+        pos = {a["source_finding"]: a["investor_position"] for a in analyze_action(out, "charter_amendment", NORTHSTAR)["required_approvals"]}
+        self.assertEqual(pos["charter:7.2:consent_right"]["state"], "indeterminate")
+
+
+class InvestorComparisonTests(BaseCase):
+    def test_classifications(self):
+        from dealspec.vertical.legal_compare import compare_investors
+        rows = {r["finding_id"]: r for r in compare_investors(self.out, [NORTHSTAR, HARBOR])["rows"]}
+        self.assertEqual(rows["side-northstar:SL-5:side_letter_consent"]["classification"], "investor_specific")
+        self.assertEqual(rows["ira:3.1:information_rights"]["classification"], "different_right")
+        self.assertEqual(rows["rofr:2.2:co_sale"]["classification"], "same_right")
+        # conflicting preference evidence is never collapsed into a same/different call
+        self.assertEqual(rows["charter:4.1:preference"]["classification"], "indeterminate")
+
+
+class RightsHistoryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from dealspec.vertical.legal_compare import rights_history
+        prior_dir = FIXTURES / "prior_round"
+        prior = [ingest_document("prior-" + k.replace("_", "-"), {"role": r, "format": "text", "content": (prior_dir / f"{k}.txt").read_text()})
+                 for k, r in (("ira", "ira"), ("side_harbor", "side"), ("spa", "spa"))]
+        cls.history = rights_history([{"round_id": "a", "label": "Series A", "documents": prior},
+                                      {"round_id": "b", "label": "Series B", "documents": docs()}])
+
+    def change(self, fid):
+        hits = [c for c in self.history["changes"] if c["from_finding"] == fid or c["to_finding"] == fid]
+        self.assertEqual(len(hits), 1, hits)
+        return hits[0]
+
+    def test_round_dates_ignore_dates_of_superseded_instruments(self):
+        self.assertEqual([(r["effective_date"], r["effective_date_state"]) for r in self.history["rounds"]],
+                         [("2024-06-21", "stated"), ("2026-06-30", "stated")])
+
+    def test_superseded_observer_right_is_terminated_with_evidence(self):
+        c = self.change("prior-ira:3.3:observer")
+        self.assertEqual(c["classification"], "terminated")
+        self.assertTrue(c["evidence"])
+
+    def test_omission_is_not_termination(self):
+        c = self.change("prior-side-harbor:SL-2:side_letter_consent")
+        self.assertEqual(c["classification"], "indeterminate")
+
+    def test_modified_information_right_reports_changed_terms(self):
+        c = self.change("prior-ira:3.1:information_rights")
+        self.assertEqual(c["classification"], "modified")
+        self.assertTrue(c["changed_terms"])
+
+
 if __name__ == "__main__":
     unittest.main()
