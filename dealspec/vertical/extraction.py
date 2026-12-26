@@ -776,8 +776,18 @@ def _review_financing_schedule_cells(doc,projection):
             if share_hits and cash_hits and share_hits[0]["start"]<cash_hits[0]["start"]:
                 header,share_header,cash_header=row_index,share_hits[0],cash_hits[0];break
         if header is None:continue
+        # The holder column is the header cell naming the purchaser; each data row's
+        # cell at that position is its holder. A name-suffix pattern remains as a
+        # fallback for rows whose cells do not align with the header.
+        holder_column=next((i for i,c in enumerate(rows[header]) if re.search(r"\b(?:purchaser|investor|holder|stockholder|name)s?\b",c.get("quote", ""),re.I)),None)
         for row in rows[header+1:]:
-            values=[];holder=next((c for c in row if re.search(r"\b(?:purchaser|investor|holder)\b|\binc\.?$|\bcorp\.?$",c.get("quote", ""),re.I)),None)
+            values=[];holder=None
+            if holder_column is not None and len(row)==len(rows[header]):
+                cell=row[holder_column];quote=cell.get("quote","").strip()
+                if quote and not re.fullmatch(r"(?:\$\s*)?[\d,]+(?:\.\d+)?",quote):holder=cell
+            if holder is None:
+                holder=next((c for c in row if re.search(r"\b(?:purchaser|investor|holder)\b|\binc\.?$|\bcorp\.?$|\bl\.?\s?p\.?$|\bllc$|\bltd\.?$",c.get("quote", "").strip(),re.I)),None)
+            if holder is not None and re.match(r"\s*(?:total|aggregate)\b",holder.get("quote",""),re.I):continue
             for cell in row:
                 value=cell.get("quote","").strip().replace(",","")
                 if re.fullmatch(r"(?:\$\s*)?\d+(?:\.\d+)?",value):
@@ -815,7 +825,6 @@ def _review_financing_schedule_cells(doc,projection):
                         "security_class":[header_ref] if class_match else []},
                     "conflicting_qualifiers":[]}
                 out.append(candidate)
-            break
     return out
 
 
