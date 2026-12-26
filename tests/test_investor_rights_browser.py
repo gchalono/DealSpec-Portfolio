@@ -370,6 +370,9 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             shot(page, "09-analyzer-output-dashboard.png")
             self.go(page, "rights-compare")
             expect(page.locator(".rx-matrix thead th")).to_have_count(1 + min(4, len(analysis["investors"])))
+            drag = page.locator(".rx-matrix tr", has_text="Drag-along obligation")
+            expect(drag).not_to_contain_text("Not assessed")
+            expect(drag).to_contain_text("Bound by it")
             self.assertEqual(page.errors, [])
 
 

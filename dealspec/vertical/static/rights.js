@@ -92,7 +92,7 @@
     const entry=docs.get(ev.document_id);if(!entry)return null;
     if(text(ev.raw_sha256)&&ev.raw_sha256!==entry.doc.raw_sha256)return null;
     const start=Number.isInteger(ev.start)?ev.start:null,end=Number.isInteger(ev.end)?ev.end:null,quote=text(ev.quote)||null;
-    const base={document_id:ev.document_id,start,end,quote,raw_sha256:text(ev.raw_sha256)||null,title:entry.doc.display_name||entry.doc.title||ev.document_id};
+    const base={document_id:ev.document_id,start,end,quote,raw_sha256:text(ev.raw_sha256)||null,title:entry.doc.display_name||entry.doc.title||ev.document_id,short:text(entry.doc.short_title)||shortTitle(entry.doc.display_name||entry.doc.title||ev.document_id),earlier:!!entry.doc.superseded_by,version:text(entry.doc.version_label),clauseHint:typeof ev.label==='string'&&/^[A-Z]?[\d.()a-z]+$/i.test(ev.label.trim())?ev.label.trim():''};
     if(ev.section_id!==undefined&&ev.section_id!==null&&String(ev.section_id)!==''){
       const section=entry.sections.get(String(ev.section_id));if(!section)return null;
       if(quote&&!norm(section.text).includes(norm(quote)))return null;
@@ -199,7 +199,7 @@
         summary:text(f.summary),rule,status,beneficiaries,bound,holderIds,holderText:beneficiaries.map(b=>b.party).join('; '),
         boundOnly,obligations:f.level==='company_obligation'&&rule?[rule]:[],conditions,exceptions,modifiedBy,matrix:rows,approvers:approvers.get(f.id)||new Map(),evidence,
         review:REVIEW[f.review?.state]?f.review.state:'unreviewed',reviewer:text(f.review?.reviewer),
-        uncertainty:arr(f.uncertainty).concat(arr(f.missing_fields).map(x=>typeof x==='string'?'Not stated: '+x.replaceAll('_',' '):'')).map(text).filter(Boolean),
+        uncertainty:arr(f.uncertainty).map(u=>typeof u==='string'?readableIds(u):u).concat(arr(f.missing_fields).map(x=>typeof x==='string'?'Not stated: '+x.replaceAll('_',' '):'')).map(text).filter(Boolean),
         round:text(f.round?.label)||text(f.financing_round),effective:effectiveOf(f),
         fields:f.fields&&typeof f.fields==='object'?f.fields:{},
         governing:f.governing_document||null,
@@ -208,7 +208,7 @@
     }
     // Interaction explanations name findings by internal id; show the right's title and source document instead.
     const titleOf=new Map(rights.map(r=>[r.id,r.title+' ('+shortTitle(r.evidence[0]?.title||'')+')']));
-    const humanize=t=>t.replace(/[\w.-]+:[\w.-]+:[\w]+(?:#\d+)?/g,id=>titleOf.has(id)?'the '+lower(titleOf.get(id)):'another provision');
+    const humanize=t=>t.replace(/[\w.-]+:[\w.-]+:[\w]+(?:#\d+)?/g,id=>titleOf.has(id)?'the '+lower(titleOf.get(id)):readableIds(id));
     const issues=[
       ...R.traced(arr(lr.interactions).filter(i=>i?.kind!=='cross_reference'),i=>humanize(text(i?.explanation)),(i,t,ev)=>({kind:ISSUE_KIND[i.kind]?i.kind:'unresolved',text:t,evidence:ev,related:[i.from_finding,i.to_finding].filter(Boolean).map(String)})),
       ...rights.filter(r=>r.status==='ambiguous'||r.status==='disputed').flatMap(r=>r.uncertainty.map(u=>({kind:'uncertainty',text:u,evidence:r.evidence,related:[r.id]})))
@@ -238,12 +238,46 @@
     return {...base,state:'available'};
   }
 
+  /* ---------- Readable references inside analysis text ---------- */
+  // Analysis text sometimes names findings by internal id (document:clause:subtype). Show the
+  // document, clause and right instead; ids for documents not in this packet read "another provision".
+  function readableIds(t){
+    const rep=currentReport();const docs=new Map(arr(rep?.documents).map(d=>[d.id,d]));
+    return String(t||'').replace(/\b([a-z0-9][a-z0-9-]*):([A-Za-z0-9.()-]+):([a-z_]+)(?:#\d+)?/g,(m,doc,label,sub)=>{
+      const d=docs.get(doc);if(!d)return 'another provision';
+      const name=text(d.short_title)||shortTitle(d.display_name||d.title||doc);
+      return name+(/^canonical-/.test(label)?'':' § '+label)+' ('+lower(SUBTYPE_TITLE[sub]||CATEGORY_TITLE[sub]||sub.replaceAll('_',' '))+')';
+    });
+  }
+
+  /* ---------- Readable clause labels ---------- */
+  // Clause numbers come from the documents workstream's document view (numbered headings),
+  // matched by the cited quote. Nothing is guessed: without a match the chip names the
+  // document and quotes the passage instead.
+  const clauseIndex={};
+  function clauseOf(e){
+    const rep=currentReport();if(!rep||!e.quote)return null;
+    const c=load('doc:'+e.document_id,'/api/document?id='+encodeURIComponent(e.document_id),rep);
+    if(c.state!=='done'||!c.data||!Array.isArray(c.data.blocks))return null;
+    if(e.raw_sha256&&c.data.revision?.raw_sha256&&c.data.revision.raw_sha256!==e.raw_sha256)return null;
+    const key=e.document_id+'|'+(rep.snapshot_id||'');
+    const idx=clauseIndex[key]||(clauseIndex[key]={secs:new Map(arr(c.data.sections).map(x=>[x.id,x])),blocks:c.data.blocks.map(b=>({sid:b.section_id,t:norm(arr(b.runs).map(r=>r.text).join(' '))}))});
+    const q=norm(e.quote).slice(0,70);if(q.length<8)return null;
+    const hit=idx.blocks.find(b=>b.t.includes(q));const sec=hit&&idx.secs.get(hit.sid);
+    return sec&&text(sec.label)&&sec.kind!=='preamble'?{label:text(sec.label).replace(/,?\s*Section\s+/,' § ').replace(/^ § /,'§ '),heading:text(sec.heading)}:null;
+  }
+  function chipLabel(e){
+    const cl=clauseOf(e);
+    const where=cl?cl.label+(cl.heading&&!/\d\.\d/.test(cl.label)&&cl.heading.length<=40?' ('+cl.heading+')':''):e.section_id&&!/^canonical-/.test(e.section_id)?'§ '+e.section_id:e.clauseHint?'§ '+e.clauseHint:e.label;
+    return {text:e.short+' '+where+(e.earlier?' · earlier version':''),full:e.title+(e.version?' ('+e.version+')':'')+', '+(cl?cl.label+(cl.heading?' — '+cl.heading:''):where)};
+  }
+
   /* ---------- Shared renderers ---------- */
   function citeChips(evidence,show=3,labelled=true){
     const seen=new Set(),out=[];
     for(const e of evidence){const k=e.document_id+'|'+e.section_id+'|'+e.start;if(!seen.has(k)){seen.add(k);out.push(e)}}
     if(!out.length)return labelled?'<div class="rx-chips"><span class="rx-unavailable" role="note">Source unavailable</span></div>':'<span class="rx-unavailable" role="note">Source unavailable</span>';
-    const chip=e=>'<button class="rx-chip rx-source" data-doc="'+esc(e.document_id)+'" data-sec="'+esc(e.section_id)+'"'+(e.start!==null?' data-start="'+e.start+'"':'')+(e.end!==null?' data-end="'+e.end+'"':'')+(e.raw_sha256?' data-raw="'+esc(e.raw_sha256)+'"':'')+(e.quote?' data-quote="'+esc(e.quote)+'"':'')+' aria-label="View source: '+esc(e.title)+', '+esc(e.label)+'">'+esc(shortTitle(e.title))+' '+esc(e.label)+'</button>';
+    const chip=e=>{const l=chipLabel(e);return '<button class="rx-chip rx-source" data-doc="'+esc(e.document_id)+'" data-sec="'+esc(e.section_id)+'"'+(e.start!==null?' data-start="'+e.start+'"':'')+(e.end!==null?' data-end="'+e.end+'"':'')+(e.raw_sha256?' data-raw="'+esc(e.raw_sha256)+'"':'')+(e.quote?' data-quote="'+esc(e.quote)+'"':'')+' title="'+esc(l.full)+'" aria-label="View source: '+esc(l.full)+'">'+esc(l.text)+'</button>'};
     const body=out.slice(0,show).map(chip).join('')+(out.length>show?'<details class="rx-chips-more"><summary>'+(out.length-show)+' more</summary>'+out.slice(show).map(chip).join('')+'</details>':'');
     return labelled?'<div class="rx-chips"><span class="rx-chips-label">Sources</span>'+body+'</div>':'<span class="rx-chips inline">'+body+'</span>';
   }
@@ -272,7 +306,7 @@
     return '<div class="rx-coverage"><h3>What DealSpec looked for</h3><ul>'+m.coverage.map(c=>'<li data-coverage="'+esc(c.state)+'"><span>'+esc(c.label)+'</span>'+tagHtml(COVERAGE[c.state],c.state==='found'?'ok':c.state==='expected_document_not_supplied'?'warn':'neutral')+'</li>').join('')+'</ul><p class="rx-muted">“Not found” reflects the documents supplied; it is not a conclusion that a right does not exist.</p></div>';
   }
   function tech(r){
-    const rows=[['Finding reference',r.id||'—'],['Category',r.sourceCategory],['Type',r.subtype||'—'],['Evidence',r.evidence.map(e=>shortTitle(e.title)+' '+e.label).join('; ')]];
+    const rows=[['Finding reference',r.id||'—'],['Category',r.sourceCategory],['Type',r.subtype||'—'],['Evidence',r.evidence.map(e=>chipLabel(e).full).join('; ')]];
     return '<details class="rx-tech"><summary>Technical details</summary><dl>'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></details>';
   }
   const kindList=(title,items)=>items.length?'<div class="rx-block"><h4>'+title+'</h4><ul>'+items.map(i=>'<li><span class="rx-kind">'+esc(CONDITION_KIND[i.kind]||'Condition')+'</span> '+esc(i.text)+' '+sourceButtons(i.evidence,2)+'</li>').join('')+'</ul></div>':'';
@@ -310,7 +344,7 @@
       const refs=R.evidence(x?.references);
       if(!text(x?.explanation)||!refs.length||x.supported===false){R.dropped++;return null}
       const unc=(Array.isArray(x.uncertainty)?x.uncertainty:[x.uncertainty]).map(u=>text(u)||itemText(u)).filter(Boolean);
-      return {id:String(x.id??''),ui:text(x.ui),topic:text(x.topic),title:text(x.title)||'Analysis',investors:arr(x.investors).map(text).filter(Boolean),round:text(x.round_id),explanation:text(x.explanation),uncertainty:unc,refs};
+      return {id:String(x.id??''),ui:text(x.ui),topic:text(x.topic),title:text(x.title)||'Analysis',investors:arr(x.investors).map(text).filter(Boolean),round:text(x.round_id),explanation:readableIds(text(x.explanation)),uncertainty:unc.map(readableIds),refs};
     }).filter(Boolean);
     return {status:'available',model:text(d.model),generated:text(d.generated_at),disclaimer:text(d.disclaimer),sections,dropped:R.dropped};
   }
@@ -490,7 +524,7 @@
       // A right is never shown as ended merely because a later document is silent.
       if((change==='terminated'||change==='waived')&&(e.basis==='absence_only'||!text(e.basis)||!ev.length)){change='indeterminate';note='Not found in the later documents. Silence is not treated as termination.'}
       if(!ev.length&&!(change==='indeterminate'&&prior.length)){R.dropped++;continue}
-      events.push({investor:text(e.investor)||null,category:e.category,title:SUBTYPE_TITLE[e.subtype]||CATEGORY_TITLE[e.category]||'Investor right',round:e.round_id,change,original:e.change,basis:text(e.basis),explanation:text(e.explanation),note,evidence:ev,prior,uncertainty:arr(e.uncertainty).map(text).filter(Boolean)});
+      events.push({investor:text(e.investor)||null,category:e.category,title:SUBTYPE_TITLE[e.subtype]||CATEGORY_TITLE[e.category]||'Investor right',round:e.round_id,change,original:e.change,basis:text(e.basis),explanation:readableIds(text(e.explanation)),note,evidence:ev,prior,uncertainty:arr(e.uncertainty).map(u=>readableIds(text(u)||itemText(u))).filter(Boolean)});
     }
     const investors=[...new Set(arr(h.investors).map(text).filter(Boolean).concat(events.map(e=>e.investor).filter(Boolean)))];
     if(!rounds.length)return {state:'insufficient',reason:'The rights history does not identify any financing round supported by the supplied documents.'};
@@ -526,7 +560,7 @@
       if(omitted&&completeness==='complete')completeness='unresolved';
       return {key:a.action_key,label:text(a.label)||ACTION_LABEL[a.action_key]||a.action_key,completeness,groups,combination:COMBINATION[a.approval_combination]&&(a.approval_combination!=='none_identified'||!groups.length)?a.approval_combination:(groups.length>1?'unclear':null),consents,
         conditions:R.traced(a.conditions,itemText),exceptions:R.traced(a.exceptions,itemText),
-        conclusion:text(a.conclusion_text),prerequisites:arr(a.missing_prerequisites).map(p=>({text:itemText(p)||text(p),evidence:R.evidence(p?.evidence)})).filter(p=>p.text),omitted};
+        conclusion:readableIds(text(a.conclusion_text)),prerequisites:arr(a.missing_prerequisites).map(p=>({text:readableIds(itemText(p)||text(p)),evidence:R.evidence(p?.evidence)})).filter(p=>p.text),omitted};
     }).sort((x,y)=>(ACTION_ORDER.indexOf(x.key)+99)%99-(ACTION_ORDER.indexOf(y.key)+99)%99);
     if(!actions.length)return {state:'insufficient',reason:'The consent analysis does not cover any company action for this packet.'};
     return {state:'available',fixture:d.fixture===true,actions,dropped:R.dropped,limitations:arr(d.limitations).map(text).filter(Boolean)};
@@ -551,13 +585,13 @@
     if(!res||res.schema!==ANSWER_SCHEMA)return {state:'unavailable',reason:'The answer used an unsupported format and is not shown.'};
     if(res.snapshot_id&&rep?.snapshot_id&&res.snapshot_id!==rep.snapshot_id)return {state:'unavailable',reason:'The answer was produced for a different revision of this packet and is not shown.'};
     const R=resolver(rep);
-    const paragraphs=arr(res.answer?.paragraphs).map(p=>({text:text(p?.text),citations:p?.supported===false?[]:R.evidence(p?.citations)})).filter(p=>p.text);
+    const paragraphs=arr(res.answer?.paragraphs).map(p=>({text:readableIds(text(p?.text)),citations:p?.supported===false?[]:R.evidence(p?.citations)})).filter(p=>p.text);
     const supported=paragraphs.filter(p=>p.citations.length),omitted=paragraphs.length-supported.length;
     const status=['answered','insufficient_evidence','out_of_scope','unavailable'].includes(res.status)?res.status:'unavailable';
     const mode=ASK_MODE[res.mode]?res.mode:'unavailable';
     const review=res.review?.state==='human_reviewed'?'human_reviewed':'model_generated';
     return {state:status==='answered'&&!supported.length?'insufficient_evidence':status,mode,review,cached:res.cached===true,model:text(res.model)||text(res.provenance?.model),reviewer:text(res.review?.reviewer),fixture:res.fixture===true,paragraphs:supported,omitted,
-      conditions:R.traced(res.conditions,itemText),exceptions:R.traced(res.exceptions,itemText),uncertainty:arr(res.uncertainty).map(u=>text(u)||itemText(u)).filter(Boolean),disclaimer:text(res.disclaimer)};
+      conditions:R.traced(res.conditions,itemText),exceptions:R.traced(res.exceptions,itemText),uncertainty:arr(res.uncertainty).map(u=>readableIds(text(u)||itemText(u))).filter(Boolean),disclaimer:text(res.disclaimer)};
   }
   async function submitAsk(){
     const q=ui.ask.question.trim();if(!q)return;
@@ -577,7 +611,7 @@
     const form='<form class="card rx-ask-form" data-rx-ask novalidate><label class="rx-ask-label"><span>Your question</span><textarea data-rx-ask-q rows="3" maxlength="600" aria-label="Question about the financing documents" placeholder="For example: What approvals are required to issue new preferred stock?">'+esc(a.question)+'</textarea></label>'+
       '<div class="rx-ask-context">'+(investors.length?'<fieldset><legend>Investors (optional)</legend>'+investors.map(i=>'<label class="rx-pick'+(a.investors.includes(i.investor_id)?' on':'')+'"><input type="checkbox" data-rx-ask-inv="'+esc(i.investor_id)+'"'+(a.investors.includes(i.investor_id)?' checked':'')+'><span>'+esc(i.display_name)+'</span></label>').join('')+'</fieldset>':'')+
       '<button class="button primary" type="submit"'+(a.state==='loading'?' disabled':'')+'>'+(a.state==='loading'?'Asking…':'Ask')+'</button></div>'+
-      '<div class="rx-samples"><span>'+(suggested?'Prepared questions (instant answers):':'Try:')+'</span>'+(suggested||SAMPLE_QUESTIONS).map(s=>'<button type="button" class="rx-sample" data-rx-sample="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></form>';
+      '<div class="rx-samples"><span>'+(suggested?'Prepared questions with stored AI answers:':'Try:')+'</span>'+(suggested||SAMPLE_QUESTIONS).map(s=>'<button type="button" class="rx-sample" data-rx-sample="'+esc(s)+'"'+(suggested?' data-rx-cached="1"':'')+'>'+esc(s)+'</button>').join('')+'</div></form>';
     let out='';
     if(a.state==='loading')out='<section class="card pad rx-answer" aria-busy="true"><p class="rx-muted">Finding the relevant provisions…</p></section>';
     else if(a.state==='unavailable')out='<section class="card pad rx-answer rx-empty" data-ask-state="unavailable"><h2>Ask DealSpec is not available in this demonstration</h2><p>No question-answering service is connected to this packet, and live model inference is disabled in the public demo. DealSpec does not simulate an answer.</p><p class="rx-muted">You can still explore the structured findings on <button class="linky" data-page="rights">Investor Rights</button>, <button class="linky" data-page="rights-compare">Compare Investors</button> and <button class="linky" data-page="consents">Approvals &amp; Consents</button>.</p></section>';
@@ -613,7 +647,7 @@
     const jump=t.closest?.('[data-rx-jump]');
     if(jump){const el=document.getElementById(jump.dataset.rxJump);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.focus({preventScroll:true})}return}
     const act=t.closest?.('[data-rx-action]');if(act){ui.action=act.dataset.rxAction;rerender();return}
-    const sample=t.closest?.('[data-rx-sample]');if(sample){ui.ask.question=sample.dataset.rxSample;rerender();document.querySelector('[data-rx-ask-q]')?.focus();return}
+    const sample=t.closest?.('[data-rx-sample]');if(sample){ui.ask.question=sample.dataset.rxSample;if(sample.dataset.rxCached){ui.ask.investors=[];submitAsk()}else{rerender();document.querySelector('[data-rx-ask-q]')?.focus()}return}
     const src=t.closest?.('.rx-source');
     if(src&&window.DealSpecEvidence&&typeof window.DealSpecEvidence.open==='function'){
       e.stopImmediatePropagation();e.preventDefault();
