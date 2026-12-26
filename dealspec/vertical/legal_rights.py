@@ -90,7 +90,7 @@ HOLDER_THRESHOLD = re.compile(rf"(?:for )?so long as (?P<who>[A-Z][A-Za-z0-9 &'â
 DEF_THRESHOLD = re.compile(rf"holds at least (?P<n>{NUMBER}) shares of (?P<cls>{CLASS})")
 MULTIPLE = re.compile(rf"(?P<m>\d+(?:\.\d+)?|one and one-half|one|two|three|four|five) times the (?P<cls>Series [A-Z][A-Z0-9-]{{0,6}}) Original Issue Price")
 TIMING = re.compile(r"within (?P<days>\d+) (?:calendar )?days after the end of each (?P<period>fiscal year|fiscal quarter|quarter|month)")
-EFFECTIVE_DATE = re.compile(r"\b(?:dated|effective|entered into) as of (?P<d>(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4})")
+EFFECTIVE_DATE = re.compile(r"\b(?:dated|effective|entered into) as of (?P<d>(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?:st|nd|rd|th)?, \d{4})")
 OUTSTANDING = re.compile(rf"(?P<n>{NUMBER}) shares of (?P<cls>{CLASS}) (?:are|were) issued and outstanding")
 MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August",
                                       "September", "October", "November", "December"), 1)}
@@ -223,7 +223,7 @@ class _Packet:
             for m in EFFECTIVE_DATE.finditer(c.text):
                 mo, rest = m["d"].split(" ", 1)
                 day_, year = rest.replace(",", "").split()
-                iso = f"{int(year):04d}-{MONTHS[mo]:02d}-{int(day_):02d}"
+                iso = f"{int(year):04d}-{MONTHS[mo]:02d}-{int(re.sub(r'[a-z]+$', '', day_)):02d}"
                 self.effective_dates.setdefault(c.doc["id"], []).append({"date": iso, "evidence": c.match_span(m)})
         for row in self.considered:
             dates = self.effective_dates.get(row["document_id"]) or []
