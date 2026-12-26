@@ -123,6 +123,8 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 self.assertLessEqual(width,390,repr((metrics,overflow)))
                 page.locator('#nav [data-page="overview"]').click()
                 page.locator("#revise-demo-source").click()
+                # Wait for the revision round trip (the whole packet is re-ingested) before navigating.
+                expect(page.locator(".toast")).to_contain_text("Synthetic source revised",timeout=15000)
                 page.locator('#nav [data-page="packet-analysis"]').click()
                 expect(page.locator("#provisional-schedule-result")).to_contain_text("Historical after source revision",timeout=5000)
                 capture(page,"07-historical-after-revision.png")
