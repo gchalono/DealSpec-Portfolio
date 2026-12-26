@@ -30,9 +30,9 @@ class InvestorRightsStaticContractTests(unittest.TestCase):
         self.thread.join(timeout=2)
         self.router.close()
 
-    def get(self, path):
+    def get(self, path, cookie=None):
         connection = http.client.HTTPConnection(self.host, self.port, timeout=5)
-        connection.request("GET", path)
+        connection.request("GET", path, headers={"Cookie": cookie} if cookie else {})
         response = connection.getresponse()
         result = (response.status, response.getheader("Set-Cookie"), response.read())
         connection.close()
@@ -50,7 +50,10 @@ class InvestorRightsStaticContractTests(unittest.TestCase):
         self.assertIn(b".rx-", css)
         self.assertEqual(len(self.router._sessions), 0)
         status, _, html = self.get("/")
-        self.assertIn(b'<script src="rights.js"></script><script src="app.js"></script>', html)
+        # Integrated page: rights.js loads before the shell and app.js, which mount its pages.
+        self.assertIn(b'<script src="rights.js"></script>', html)
+        self.assertLess(html.index(b'<script src="rights.js"></script>'), html.index(b'<script src="shell.js"></script>'))
+        self.assertLess(html.index(b'<script src="shell.js"></script>'), html.index(b'<script src="app.js"></script>'))
         self.assertIn(b'<link rel="stylesheet" href="rights.css">', html)
 
     def test_new_analysis_routes_are_not_simulated_by_the_server(self):
@@ -68,8 +71,11 @@ class InvestorRightsStaticContractTests(unittest.TestCase):
         # Before the rights analysis route is allow-listed for the public demo the
         # interface shows its pending state. Once served, it must be real analysis
         # output for this snapshot, never the test-only design fixture.
-        self.get("/api/snapshot")
-        status, _, body = self.get("/api/legal-rights")
+        # The route is session-bound: without the session cookie it fails closed.
+        status, _, _ = self.get("/api/legal-rights")
+        self.assertIn(status, (403, 404))
+        _, cookie, _ = self.get("/api/snapshot")
+        status, _, body = self.get("/api/legal-rights", cookie.split(";", 1)[0])
         self.assertIn(status, (200, 404))
         if status == 200:
             payload = json.loads(body)

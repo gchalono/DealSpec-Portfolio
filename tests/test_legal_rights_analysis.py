@@ -769,14 +769,16 @@ class ServerRouteTests(unittest.TestCase):
             out = json.loads(body)
             self.assertEqual(out["schema"], "dealspec-legal-rights-0.1")
             self.assertIs(out["assurance_eligible"], False)
-            # The synthetic demo packet contains no rights agreements: everything is missing, nothing invented.
-            self.assertEqual(out["counts"]["supported"], 0)
-            self.assertEqual(out["counts"]["missing"], len(L.CATEGORIES))
+            # The integrated public demo serves the fictional Larkspur packet, which contains
+            # rights agreements: some categories are supported, none is reviewed by a human,
+            # and the provenance stays synthetic.
+            self.assertGreater(out["counts"]["supported"], 0)
+            self.assertEqual(out["counts"]["human_reviewed"], 0)
             status, _, body = get("/api/rights-analysis", cookie.split(";", 1)[0])
             self.assertEqual(status, 200)
             view = json.loads(body)
             self.assertEqual((view["schema"], view["status"], view["provenance"]["synthetic"]),
-                             ("dealspec.rights_analysis.v1", "insufficient_evidence", True))
+                             ("dealspec.rights_analysis.v1", "available", True))
         finally:
             server.shutdown()
             server.server_close()

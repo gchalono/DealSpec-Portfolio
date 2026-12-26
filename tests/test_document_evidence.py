@@ -115,6 +115,18 @@ class CitationContractTests(unittest.TestCase):
         r11 = next(r for r in history["relationships"] if r["relationship_id"] == "R11")
         self.assertEqual(r11["status"], "unresolved")  # never inferred terminated
 
+    def test_financing_history_consumer_fields(self):
+        # Fields read by the product shell (purchase_review.js prHistory) and the
+        # rights analysis (legal_api.rounds_from_report): flat document → round index,
+        # security_class_id on rounds and securities, and the first closed closing date.
+        history = self.report["financing_history"]
+        by_doc = {d["document_id"]: d["round_id"] for d in history["documents"]}
+        self.assertEqual(len(by_doc), 14)
+        self.assertEqual(by_doc, {d["id"]: d["round_id"] for d in self.report["documents"]})
+        self.assertEqual([(r["security_class_id"], r["closing_date"]) for r in history["rounds"]],
+                         [("series-seed-preferred", "2025-03-12"), ("series-a-preferred", "2026-11-18")])
+        self.assertTrue(all(s["security_class_id"] == s["security_id"] for s in history["securities"]))
+
     def test_library_groups_by_round_then_agreement_type(self):
         lib = library(self.ws.store.current().report, self.raw, MANIFEST)
         self.assertEqual([r["name"] for r in lib["rounds"]], ["Series Seed", "Series A"])

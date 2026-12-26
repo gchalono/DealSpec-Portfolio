@@ -537,7 +537,13 @@ def financing_history(report, raw_by_id, manifest=None):
                          "document_type": entry.get("document_type"), "present": doc_id in present,
                          "raw_sha256": (present.get(doc_id) or {}).get("raw_sha256"),
                          **{k: entry.get(k) for k in VERSION_FIELDS}})
-        rounds.append({**{k: v for k, v in rnd.items() if k != "documents"}, "documents": docs})
+        first_closed = next((c.get("date") for c in rnd.get("closings") or [] if c.get("status") == "closed" and c.get("date")), None)
+        # security_class_id and closing_date are aliases read by the shell and analysis
+        # consumers (ledger #9); the manifest's own keys are kept unchanged.
+        rounds.append({**{k: v for k, v in rnd.items() if k != "documents"},
+                       "security_class_id": rnd.get("security_id"), "closing_date": first_closed, "documents": docs})
+    # Flat document → round index for consumers that map candidates by document_id.
+    documents = [{"round_id": rnd["round_id"], **doc} for rnd in rounds for doc in rnd["documents"]]
     relationships = []
     for rel in manifest.get("relationships", []):
         item = {k: v for k, v in rel.items() if k not in ("evidence", "consent_basis")}
@@ -561,7 +567,8 @@ def financing_history(report, raw_by_id, manifest=None):
     return {"schema": HISTORY_SCHEMA, "snapshot_id": report.get("snapshot_id"),
             "packet_id": manifest.get("packet_id"), "packet_version": manifest.get("packet_version"),
             "as_of": manifest.get("as_of"), "company": manifest.get("company"),
-            "securities": manifest.get("securities"), "rounds": rounds,
+            "securities": [{**sec, "security_class_id": sec.get("security_id")} for sec in manifest.get("securities") or []],
+            "rounds": rounds, "documents": documents,
             "investors": manifest.get("investors"), "key_holders": manifest.get("key_holders"),
             "holdings_timeline": manifest.get("holdings_timeline"),
             "relationships": relationships, "designed_issues": issues,

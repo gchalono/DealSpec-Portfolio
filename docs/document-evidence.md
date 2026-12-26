@@ -94,6 +94,7 @@ Section IDs are derived from literal headings:
 | Open the passage in the viewer | `DealSpecEvidence.open({document_id, section_id?, start?, end?, quote?, raw_sha256?, span?, origin})` |
 | Citation for an exact quote (Python) | `document_library.cite(report, raw_by_id, document_id, section_id, quote)`. Raises `ValueError` when the section is unknown or the quote is absent or ambiguous |
 | Rounds, relationships, designed issues, holdings | `report.financing_history` (in `/api/snapshot`). Every evidence item is a resolved citation or `{state: "unresolved", reason}` |
+| Document → round index (shell and rights analysis) | `financing_history.documents[{document_id, round_id, …version fields}]` (flat copy of `rounds[].documents`); `rounds[].security_class_id` and `securities[].security_class_id` alias `security_id`; `rounds[].closing_date` is the first closed closing |
 | Reviewed answers | `document_library.load_expected_answers()` |
 | Canonical investors in the current round's schedule (contract C1) | `report.investors` (Series A buyers, `buyer_number` 1–4). Cross-round: `financing_history.investors` |
 | A document's round, version and dates | `report.documents[]` fields: `round_id`, `round_name`, `version_status`, `execution_date`, `effective_date`, `supersedes`, `superseded_by`, `exhibit_of` |
