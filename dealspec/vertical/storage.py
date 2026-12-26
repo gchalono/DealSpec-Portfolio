@@ -297,6 +297,14 @@ class Store:
                 "SELECT id,prior_revision,token,mode,reason,recorded_at "
                 "FROM revisions ORDER BY id")]
 
+    def document_version(self, mode, document_id, raw_sha256):
+        """(raw_bytes, document) for a stored version, or None. Read-only."""
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT raw_bytes,document_json FROM document_versions WHERE mode=? AND document_id=? "
+                "AND raw_sha256=? ORDER BY id DESC LIMIT 1", (mode, document_id, raw_sha256)).fetchone()
+        return None if row is None else (bytes(row[0]), json.loads(row[1]))
+
     def append(self, prior, mode, reason, raw, reviews, report, decision=None):
         """Atomically append an observation; stale concurrent writers fail."""
         raw = json_packet(raw)

@@ -1,0 +1,976 @@
+{
+ "schema": "dealspec-expected-answers-0.1",
+ "packet_id": "larkspur-robotics",
+ "packet_version": "2026-12-26.2",
+ "as_of": "2026-12-26",
+ "status": "Reviewed expected answers for the fictional Larkspur Robotics dataset. Computed by hand from the packet text by the dataset owner (Claude 2) and cross-checked by tests against the packet and the existing DealSpec waterfall engine. Not legal advice. Items needing legal judgment are marked provisional or unresolved, never certified.",
+ "review": {
+  "reviewer": "Claude 2 (dataset owner)",
+  "reviewed_on": "2026-12-26",
+  "method": "Manual reading of every cited clause; arithmetic recomputed in tests/test_financing_packet.py; exit scenarios recomputed with dealspec.vertical.runtime.stakeholder_waterfall.",
+  "judgment_states": {
+   "determined": "Follows directly from express text and arithmetic.",
+   "provisional": "A reasonable reading, but it depends on interpretation; show as provisional.",
+   "unresolved": "Cannot be determined from the packet; must not be presented as a conclusion."
+  }
+ },
+ "capitalization": {
+  "after_series_seed_closing": {
+   "as_of": "2025-03-12",
+   "common": 10000000,
+   "series_seed_preferred": 3000000,
+   "series_a_preferred": 0,
+   "stock_plan_reserved": 1000000,
+   "options_outstanding": 0,
+   "by_holder": {
+    "mara-ellison": {
+     "common": 5500000
+    },
+    "tobias-reyes": {
+     "common": 4500000
+    },
+    "cobalt-ridge": {
+     "series-seed-preferred": 1500000
+    },
+    "pell-street": {
+     "series-seed-preferred": 1000000
+    },
+    "sycamore": {
+     "series-seed-preferred": 500000
+    }
+   },
+   "evidence": [
+    {
+     "document_id": "seed-spa",
+     "section_id": "2.2",
+     "quote": "10,000,000 shares of which are issued and outstanding"
+    }
+   ]
+  },
+  "after_series_a_initial_closing": {
+   "as_of": "2026-11-18",
+   "common": 10000000,
+   "series_seed_preferred": 3000000,
+   "series_a_preferred": 8160000,
+   "total_preferred": 11160000,
+   "total_outstanding_as_converted": 21160000,
+   "stock_plan_reserved_per_spa": 1800000,
+   "stock_plan_reserved_per_disclosure_schedule": 2000000,
+   "options_outstanding": 650000,
+   "fully_diluted_spa_basis": 22960000,
+   "fully_diluted_disclosure_schedule_basis": 23160000,
+   "fully_diluted_note": "Outstanding shares plus the entire Stock Plan reserve. The two bases differ by 200,000 shares (designed issue D4).",
+   "by_holder": {
+    "mara-ellison": {
+     "common": 5500000
+    },
+    "tobias-reyes": {
+     "common": 4500000
+    },
+    "cobalt-ridge": {
+     "series-seed-preferred": 1500000,
+     "series-a-preferred": 4000000
+    },
+    "pell-street": {
+     "series-seed-preferred": 1000000
+    },
+    "sycamore": {
+     "series-seed-preferred": 500000,
+     "series-a-preferred": 160000
+    },
+    "fernhill": {
+     "series-a-preferred": 2400000
+    },
+    "juniper": {
+     "series-a-preferred": 1600000
+    }
+   },
+   "preferred_voting_share": {
+    "cobalt-ridge": {
+     "shares": 5500000,
+     "percent": "49.28"
+    },
+    "fernhill": {
+     "shares": 2400000,
+     "percent": "21.51"
+    },
+    "juniper": {
+     "shares": 1600000,
+     "percent": "14.34"
+    },
+    "pell-street": {
+     "shares": 1000000,
+     "percent": "8.96"
+    },
+    "sycamore": {
+     "shares": 660000,
+     "percent": "5.91"
+    }
+   },
+   "authorized": {
+    "common": 30000000,
+    "series_seed_preferred": 3000000,
+    "series_a_preferred": 11360000,
+    "total": 44360000
+   },
+   "evidence": [
+    {
+     "document_id": "charter",
+     "section_id": "Article Fourth",
+     "quote": "is 44,360,000 shares"
+    },
+    {
+     "document_id": "disclosure-schedule",
+     "section_id": "2.2(a)",
+     "quote": "10,000,000 shares of Common Stock and 3,000,000 shares of Series Seed Preferred Stock are issued and outstanding"
+    }
+   ]
+  },
+  "pro_forma_after_milestone_closing": {
+   "status": "pro forma; the Milestone Closing has not occurred as of 2026-12-26",
+   "series_a_preferred": 11360000,
+   "total_preferred": 14360000,
+   "preferred_voting_share": {
+    "cobalt-ridge": {
+     "shares": 7500000,
+     "percent": "52.23"
+    },
+    "fernhill": {
+     "shares": 3600000,
+     "percent": "25.07"
+    },
+    "juniper": {
+     "shares": 1600000,
+     "percent": "11.14"
+    },
+    "pell-street": {
+     "shares": 1000000,
+     "percent": "6.96"
+    },
+    "sycamore": {
+     "shares": 660000,
+     "percent": "4.60"
+    }
+   },
+   "note": "After the Milestone Closing, Cobalt Ridge alone would hold a majority of the Preferred Stock (charter Requisite Holders) but not 60%."
+  }
+ },
+ "purchase_math": {
+  "series-seed-2025": {
+   "price_per_share": "0.40",
+   "rows": [
+    {
+     "investor_id": "cobalt-ridge",
+     "shares": 1500000,
+     "computed": "600000.00",
+     "stated": "600000.00",
+     "matches": true
+    },
+    {
+     "investor_id": "pell-street",
+     "shares": 1000000,
+     "computed": "400000.00",
+     "stated": "400000.00",
+     "matches": true
+    },
+    {
+     "investor_id": "sycamore",
+     "shares": 500000,
+     "computed": "200000.00",
+     "stated": "200000.00",
+     "matches": true
+    }
+   ],
+   "total": {
+    "shares": 3000000,
+    "computed": "1200000.00",
+    "stated": "1200000.00",
+    "matches": true
+   }
+  },
+  "series-a-2026": {
+   "price_per_share": "1.25",
+   "Initial Closing": {
+    "rows": [
+     {
+      "investor_id": "cobalt-ridge",
+      "shares": 4000000,
+      "computed": "5000000.00",
+      "stated": "5000000.00",
+      "matches": true
+     },
+     {
+      "investor_id": "fernhill",
+      "shares": 2400000,
+      "computed": "3000000.00",
+      "stated": "3000000.00",
+      "matches": true
+     },
+     {
+      "investor_id": "juniper",
+      "shares": 1600000,
+      "computed": "2000000.00",
+      "stated": "2000000.00",
+      "matches": true
+     },
+     {
+      "investor_id": "sycamore",
+      "shares": 160000,
+      "computed": "200000.00",
+      "stated": "205000.00",
+      "matches": false,
+      "difference": "5000.00",
+      "designed_issue": "D1"
+     }
+    ],
+    "total": {
+     "shares": 8160000,
+     "computed": "10200000.00",
+     "stated": "10205000.00",
+     "matches": false,
+     "difference": "5000.00",
+     "designed_issue": "D1"
+    }
+   },
+   "Milestone Closing": {
+    "rows": [
+     {
+      "investor_id": "cobalt-ridge",
+      "shares": 2000000,
+      "computed": "2500000.00",
+      "stated": "2500000.00",
+      "matches": true
+     },
+     {
+      "investor_id": "fernhill",
+      "shares": 1200000,
+      "computed": "1500000.00",
+      "stated": "1500000.00",
+      "matches": true
+     }
+    ],
+    "total": {
+     "shares": 3200000,
+     "computed": "4000000.00",
+     "stated": "4000000.00",
+     "matches": true
+    }
+   },
+   "authorized_capacity_check": {
+    "series_a_authorized": 11360000,
+    "initial_plus_milestone": 11360000,
+    "sufficient": true
+   }
+  }
+ },
+ "thresholds": [
+  {
+   "answer_id": "T1",
+   "question": "Who is a Major Investor under the A&R Investors’ Rights Agreement?",
+   "rule": "at least 2,000,000 shares of Registrable Securities (Common issuable on conversion of all Preferred Stock, Series Seed included)",
+   "state": "determined",
+   "result": {
+    "cobalt-ridge": true,
+    "fernhill": true,
+    "juniper": false,
+    "pell-street": false,
+    "sycamore": false
+   },
+   "evidence": [
+    {
+     "document_id": "ira",
+     "section_id": "1",
+     "quote": "holds at least 2,000,000 shares of Registrable Securities"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "1",
+     "quote": "“Preferred Stock” means, collectively, shares of the Company’s Series Seed Preferred Stock and Series A Preferred Stock."
+    }
+   ]
+  },
+  {
+   "answer_id": "T2",
+   "question": "Who is a Major Investor under the ROFR and Co-Sale Agreement?",
+   "rule": "at least 2,000,000 shares of, or issuable on conversion of, Series A Preferred Stock (Series Seed shares do not count)",
+   "state": "determined",
+   "result": {
+    "cobalt-ridge": true,
+    "fernhill": true,
+    "juniper": false,
+    "pell-street": false,
+    "sycamore": false
+   },
+   "evidence": [
+    {
+     "document_id": "rofr",
+     "section_id": "1.2",
+     "quote": "issued or issuable upon conversion of, Series A Preferred Stock"
+    }
+   ]
+  },
+  {
+   "answer_id": "T3",
+   "question": "Who was a Major Investor under the Series Seed Investors’ Rights Agreement?",
+   "rule": "at least 1,000,000 shares of Series Seed Preferred Stock",
+   "state": "determined",
+   "historical": true,
+   "superseded_on": "2026-11-18",
+   "result": {
+    "cobalt-ridge": true,
+    "pell-street": true,
+    "sycamore": false
+   },
+   "evidence": [
+    {
+     "document_id": "seed-ira",
+     "section_id": "1",
+     "quote": "holds at least 1,000,000 shares of Series Seed Preferred Stock"
+    }
+   ]
+  },
+  {
+   "answer_id": "T4",
+   "question": "Is Cobalt Ridge's Series A Director right in effect?",
+   "rule": "Cobalt Ridge holds at least 2,000,000 shares of Series A Preferred Stock",
+   "state": "determined",
+   "result": true,
+   "detail": "Cobalt Ridge holds 4,000,000 Series A shares; Priya Natarajan is the initial Series A Director.",
+   "evidence": [
+    {
+     "document_id": "voting",
+     "section_id": "1.2",
+     "quote": "continue to own beneficially at least 2,000,000 shares of Series A Preferred Stock"
+    }
+   ]
+  },
+  {
+   "answer_id": "T5",
+   "question": "Is the Key Holder board seat in effect?",
+   "rule": "Key Holders own at least 3,000,000 shares of Common Stock",
+   "state": "determined",
+   "result": true,
+   "detail": "Key Holders own 10,000,000 Common shares; Tobias Reyes is the initial designee.",
+   "evidence": [
+    {
+     "document_id": "voting",
+     "section_id": "1.2",
+     "quote": "continue to own beneficially at least 3,000,000 shares of Common Stock"
+    }
+   ]
+  },
+  {
+   "answer_id": "T6",
+   "question": "Do Juniper's side-letter rights apply?",
+   "rule": "Juniper holds at least 800,000 shares of Series A Preferred Stock",
+   "state": "determined",
+   "result": true,
+   "detail": "Juniper holds 1,600,000 Series A shares. Its information right refers to IRA Section 2.1 (designed issue D3).",
+   "evidence": [
+    {
+     "document_id": "side-letter-juniper",
+     "section_id": "2",
+     "quote": "For so long as the Investor holds at least 800,000 shares of Series A Preferred Stock"
+    }
+   ]
+  },
+  {
+   "answer_id": "T7",
+   "question": "Was the Series A a Next Financing under the Seed documents?",
+   "rule": "next sale of Preferred Stock with gross proceeds of at least $5,000,000",
+   "state": "determined",
+   "result": true,
+   "detail": "The Initial Closing sold 8,160,000 Series A shares at $1.25 = $10,200,000 (computed; Exhibit A states $10,205,000.00, see D1).",
+   "evidence": [
+    {
+     "document_id": "seed-ira",
+     "section_id": "1",
+     "quote": "resulting in gross proceeds to the Company of at least $5,000,000 in the aggregate"
+    }
+   ]
+  }
+ ],
+ "consents": [
+  {
+   "answer_id": "C1",
+   "question": "Can Cobalt Ridge alone act as the Requisite Holders under the charter today?",
+   "state": "determined",
+   "result": false,
+   "computation": "5,500,000 / 11,160,000 = 49.28%, not a majority",
+   "evidence": [
+    {
+     "document_id": "charter",
+     "section_id": "Part B",
+     "quote": "“Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock"
+    }
+   ]
+  },
+  {
+   "answer_id": "C2",
+   "question": "Do Cobalt Ridge and Sycamore together satisfy Requisite Holders?",
+   "state": "unresolved",
+   "result": {
+    "charter_definition": true,
+    "ira_restated_60_percent": false
+   },
+   "computation": "6,160,000 / 11,160,000 = 55.20%",
+   "designed_issue": "D2",
+   "explanation": "Enough for charter matters (protective provisions; drag-along via the Voting Agreement). For IRA amendments and ROFO waivers, the IRA's definition conflicts internally; the governing threshold is unresolved.",
+   "evidence": [
+    {
+     "document_id": "ira",
+     "section_id": "1",
+     "quote": "being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "6.3",
+     "quote": "only with the written consent of the Company and the Requisite Holders"
+    }
+   ]
+  },
+  {
+   "answer_id": "C3",
+   "question": "Do Cobalt Ridge and Fernhill together satisfy Requisite Holders?",
+   "state": "determined",
+   "result": true,
+   "computation": "7,900,000 / 11,160,000 = 70.79%, above both a majority and 60%",
+   "evidence": [
+    {
+     "document_id": "charter",
+     "section_id": "Part B",
+     "quote": "“Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock"
+    }
+   ]
+  },
+  {
+   "answer_id": "C4",
+   "question": "Was the Series Seed IRA validly amended and restated without Pell Street?",
+   "state": "provisional",
+   "result": true,
+   "computation": "Cobalt Ridge and Sycamore hold 2,000,000 of 3,000,000 Seed Registrable Securities = 66.67%, a majority",
+   "explanation": "Seed IRA Section 5.1 lets a majority of the Registrable Securities amend or waive, binding all Investors. The A&R IRA recites that the executing Existing Investors hold a majority; its signature page lists Cobalt Ridge and Sycamore, not Pell Street. Provisional because execution is represented only in an unsigned sample.",
+   "evidence": [
+    {
+     "document_id": "seed-ira",
+     "section_id": "5.1",
+     "quote": "only with the written consent of the Company and the holders of a majority of the Registrable Securities then outstanding"
+    },
+    {
+     "document_id": "ira",
+     "section_id": "Signature Page",
+     "quote": "EXISTING INVESTORS: Cobalt Ridge Ventures III, L.P.; Sycamore Angels 2025, LLC."
+    }
+   ]
+  },
+  {
+   "answer_id": "C5",
+   "question": "Who must approve a drag-along sale?",
+   "state": "determined",
+   "result": "The Requisite Holders (charter definition, via the Voting Agreement), the Board, and holders of a majority of the Key Holders' Common Stock (Mara Ellison's 5,500,000 of 10,000,000 is a majority alone).",
+   "evidence": [
+    {
+     "document_id": "voting",
+     "section_id": "3.2",
+     "quote": "(i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders"
+    },
+    {
+     "document_id": "voting",
+     "section_id": "Preamble",
+     "quote": "“Requisite Holders” has the meaning given in the Restated Certificate"
+    }
+   ]
+  },
+  {
+   "answer_id": "C6",
+   "question": "Who must consent to amend the ROFR and Co-Sale Agreement?",
+   "state": "determined",
+   "result": "The Company; Key Holders holding a majority of Key Holder Transfer Stock; and holders of a majority of the Preferred held by the ROFR Major Investors. Cobalt Ridge (5,500,000 of 7,900,000 = 69.62%) satisfies the investor prong alone.",
+   "evidence": [
+    {
+     "document_id": "rofr",
+     "section_id": "6.1",
+     "quote": "the holders of a majority of the shares of Capital Stock issued or issuable upon conversion of the then outstanding shares of Preferred Stock held by the Major Investors"
+    }
+   ]
+  },
+  {
+   "answer_id": "C7",
+   "question": "Who can waive the Milestone deadline?",
+   "state": "determined",
+   "result": "The Company and Milestone Purchasers obligated to buy a majority of the Milestone shares; Cobalt Ridge (2,000,000 of 3,200,000 = 62.5%) satisfies this alone.",
+   "evidence": [
+    {
+     "document_id": "spa",
+     "section_id": "1.3",
+     "quote": "unless waived in writing by the Company and Milestone Purchasers obligated to purchase a majority of the Shares"
+    }
+   ]
+  },
+  {
+   "answer_id": "C8",
+   "question": "Can the majority waive Pell Street's Next Financing participation right?",
+   "state": "determined",
+   "result": false,
+   "explanation": "The side letter says the right may be waived only by a writing signed by Pell Street. The majority waiver in the A&R IRA reaches only Seed IRA Section 4.1.",
+   "evidence": [
+    {
+     "document_id": "seed-side-letter-pell",
+     "section_id": "1",
+     "quote": "This right may be waived only by a writing signed by the Investor."
+    },
+    {
+     "document_id": "ira",
+     "section_id": "Preamble",
+     "quote": "the right of first offer under Section 4.1 of the Prior Agreement"
+    }
+   ]
+  }
+ ],
+ "waterfall": {
+  "basis": "Series A Initial Closing capitalization (2026-11-18). Outstanding shares only: 10,000,000 Common, 3,000,000 Series Seed, 8,160,000 Series A. The 650,000 outstanding options and unissued Stock Plan shares are excluded. No declared but unpaid dividends. The Milestone Closing has not occurred.",
+  "terms": "1x non-participating; Series Seed and Series A pari passu; each holder receives the greater of its preference or its as-converted amount (charter Part B Section 2.1). Each series is modeled as converting or not as a class.",
+  "engine": "dealspec.vertical.runtime.stakeholder_waterfall.distributions (existing DealSpec engine, reused unchanged)",
+  "preference_amounts": {
+   "series-seed-preferred": "1200000.00",
+   "series-a-preferred": "10200000.00",
+   "total": "11400000.00"
+  },
+  "conversion_breakpoints": {
+   "series_seed_converts_above": "15400000.00",
+   "series_a_converts_above": "26450000.00",
+   "note": "At exactly a breakpoint the series is indifferent."
+  },
+  "scenarios": [
+   {
+    "answer_id": "W1",
+    "net_proceeds": "8000000.00",
+    "converted": [],
+    "classes": {
+     "common": "0.00",
+     "series-seed-preferred": "842105.26",
+     "series-a-preferred": "7157894.74"
+    },
+    "holders": {
+     "cobalt-ridge": "3929824.56",
+     "fernhill": "2105263.16",
+     "juniper": "1403508.77",
+     "pell-street": "280701.75",
+     "sycamore": "280701.75",
+     "mara-ellison": "0.00",
+     "tobias-reyes": "0.00"
+    },
+    "note": "Below the $11,400,000 aggregate preference; shared pro rata to preference amounts; Common receives nothing."
+   },
+   {
+    "answer_id": "W2",
+    "net_proceeds": "15000000.00",
+    "converted": [],
+    "classes": {
+     "common": "3600000.00",
+     "series-seed-preferred": "1200000.00",
+     "series-a-preferred": "10200000.00"
+    },
+    "holders": {
+     "cobalt-ridge": "5600000.00",
+     "fernhill": "3000000.00",
+     "juniper": "2000000.00",
+     "pell-street": "400000.00",
+     "sycamore": "400000.00",
+     "mara-ellison": "1980000.00",
+     "tobias-reyes": "1620000.00"
+    }
+   },
+   {
+    "answer_id": "W3",
+    "net_proceeds": "20000000.00",
+    "converted": [
+     "series-seed-preferred"
+    ],
+    "classes": {
+     "common": "7538461.54",
+     "series-seed-preferred": "2261538.46",
+     "series-a-preferred": "10200000.00"
+    },
+    "holders": {
+     "cobalt-ridge": "6130769.23",
+     "fernhill": "3000000.00",
+     "juniper": "2000000.00",
+     "pell-street": "753846.15",
+     "sycamore": "576923.08",
+     "mara-ellison": "4146153.85",
+     "tobias-reyes": "3392307.69"
+    },
+    "note": "Series Seed converts; Series A takes its preference."
+   },
+   {
+    "answer_id": "W4",
+    "net_proceeds": "30000000.00",
+    "converted": [
+     "series-a-preferred",
+     "series-seed-preferred"
+    ],
+    "classes": {
+     "common": "14177693.76",
+     "series-seed-preferred": "4253308.13",
+     "series-a-preferred": "11568998.11"
+    },
+    "holders": {
+     "cobalt-ridge": "7797731.57",
+     "fernhill": "3402646.50",
+     "juniper": "2268431.00",
+     "pell-street": "1417769.38",
+     "sycamore": "935727.79",
+     "mara-ellison": "7797731.57",
+     "tobias-reyes": "6379962.19"
+    },
+    "note": "Both series convert; all shares receive $1.4178 each."
+   }
+  ],
+  "rounding": "Amounts are exact fractions rounded half-up to cents for display; holder amounts may not sum to the total by up to $0.02."
+ },
+ "rights_by_investor": [
+  {
+   "investor_id": "cobalt-ridge",
+   "series-seed-2025": [
+    "Series Seed Director seat (Seed charter Part B Section 3.1; Priya Natarajan per Seed SPA Section 3.3)",
+    "Seed IRA Major Investor: information rights (3.1) and right of first offer (4.1)"
+   ],
+   "series-a-2026": [
+    "Series A Director designation while it holds at least 2,000,000 Series A shares (Voting Agreement 1.2(a))",
+    "A&R IRA Major Investor (information 3.1, ROFO 4.1)",
+    "ROFR Major Investor",
+    "Management rights letter"
+   ],
+   "changes": [
+    {
+     "change": "Board seat moved from a Series Seed class seat to a Series A seat designated under the Voting Agreement",
+     "state": "determined",
+     "evidence": [
+      {
+       "document_id": "charter",
+       "section_id": "B.3.2",
+       "quote": "The holders of the Series Seed Preferred Stock are not entitled to elect any director exclusively and as a separate class."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "investor_id": "pell-street",
+   "series-seed-2025": [
+    "Seed IRA Major Investor: information rights (3.1) and right of first offer (4.1)",
+    "Side letter: Next Financing participation (Section 1) and quarterly CEO calls (Section 2)"
+   ],
+   "series-a-2026": [
+    "Party to the A&R IRA (Schedule A, Existing Investor) but not a Major Investor, so no information rights or ROFO under it",
+    "Party to the Voting and ROFR Agreements (Schedule A)"
+   ],
+   "changes": [
+    {
+     "change": "Lost Major Investor information rights and ROFO when the Seed IRA was superseded with majority consent",
+     "state": "provisional",
+     "evidence": [
+      {
+       "document_id": "ira",
+       "section_id": "6.4",
+       "quote": "the Prior Agreement shall be amended and restated in its entirety and superseded by this Agreement"
+      },
+      {
+       "document_id": "ira",
+       "section_id": "1",
+       "quote": "holds at least 2,000,000 shares of Registrable Securities"
+      }
+     ]
+    },
+    {
+     "change": "Side letter Section 2 (quarterly calls) terminated at the Series A Initial Closing on 2026-11-18",
+     "state": "determined",
+     "evidence": [
+      {
+       "document_id": "seed-side-letter-pell",
+       "section_id": "3",
+       "quote": "Section 2 of this Letter shall terminate upon the closing of the Next Financing."
+      }
+     ]
+    },
+    {
+     "change": "Side letter Section 1 (participation): status cannot be determined (designed issue D6)",
+     "state": "unresolved",
+     "evidence": [
+      {
+       "document_id": "seed-side-letter-pell",
+       "section_id": "3",
+       "quote": "provided the Company has complied with Section 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "investor_id": "sycamore",
+   "series-seed-2025": [
+    "Investor party to the Seed IRA; not a Major Investor"
+   ],
+   "series-a-2026": [
+    "Investor party to the A&R IRA, Voting and ROFR Agreements; not a Major Investor under either definition"
+   ],
+   "changes": []
+  },
+  {
+   "investor_id": "fernhill",
+   "series-seed-2025": [],
+   "series-a-2026": [
+    "A&R IRA Major Investor",
+    "ROFR Major Investor"
+   ],
+   "changes": [],
+   "identity_note": "Misnamed on A&R IRA Schedule A (designed issue D5)."
+  },
+  {
+   "investor_id": "juniper",
+   "series-seed-2025": [],
+   "series-a-2026": [
+    "Not a Major Investor",
+    "Side letter: information rights by reference to IRA Section 2.1 (designed issue D3) and a board observer while it holds at least 800,000 Series A shares"
+   ],
+   "changes": []
+  }
+ ],
+ "side_letters": [
+  {
+   "document_id": "side-letter-juniper",
+   "investor_id": "juniper",
+   "status": "in effect",
+   "state": "determined",
+   "note": "Thresholds met (1,600,000 ≥ 800,000 Series A); IPO, Deemed Liquidation Event and Competitor triggers have not occurred in the packet."
+  },
+  {
+   "document_id": "management-rights-cobalt",
+   "investor_id": "cobalt-ridge",
+   "status": "in effect",
+   "state": "determined"
+  },
+  {
+   "document_id": "seed-side-letter-pell",
+   "investor_id": "pell-street",
+   "status": "Section 2 terminated 2026-11-18; Section 1 unresolved",
+   "state": "unresolved",
+   "designed_issue": "D6"
+  }
+ ],
+ "designed_issue_states": {
+  "D1": "needs_correction",
+  "D2": "needs_review",
+  "D3": "needs_review",
+  "D4": "needs_review",
+  "D5": "needs_review",
+  "D6": "unresolved_missing_evidence"
+ },
+ "ask_dealspec_reference": {
+  "mode_note": "Reference answers for the Ask DealSpec experience. Any interface that shows these must label them as reviewed fixture answers, not live AI analysis.",
+  "questions": [
+   {
+    "question_id": "Q1",
+    "question": "Which investors participated in each round?",
+    "answer": "Series Seed (March 12th, 2025; $0.40/share): Cobalt Ridge 1,500,000, Pell Street 1,000,000, Sycamore 500,000. Series A Initial Closing (November 18th, 2026; $1.25/share): Cobalt Ridge 4,000,000, Fernhill 2,400,000, Juniper 1,600,000, Sycamore 160,000. Cobalt Ridge and Fernhill are committed to the Milestone Closing, which has not occurred.",
+    "answer_refs": [
+     "purchase_math"
+    ],
+    "citations": [
+     {
+      "document_id": "seed-exhibit-a-purchasers",
+      "section_id": "Closing",
+      "quote": "Pell Street Seed Fund I, L.P."
+     },
+     {
+      "document_id": "spa-exhibit-a-purchasers",
+      "section_id": "Initial Closing",
+      "quote": "Juniper Strategic Holdings, LLC"
+     }
+    ]
+   },
+   {
+    "question_id": "Q2",
+    "question": "Is the Schedule of Purchasers arithmetic correct?",
+    "answer": "No, for one row. Sycamore's 160,000 shares at $1.25 cost $200,000.00, but Exhibit A states $205,000.00, and the Initial Closing total is overstated by the same $5,000.00. All other rows reconcile.",
+    "answer_refs": [
+     "D1"
+    ],
+    "citations": [
+     {
+      "document_id": "spa-exhibit-a-purchasers",
+      "section_id": "Initial Closing",
+      "quote": "$205,000.00"
+     },
+     {
+      "document_id": "spa",
+      "section_id": "1.1",
+      "quote": "at a purchase price of $1.25 per share"
+     }
+    ]
+   },
+   {
+    "question_id": "Q3",
+    "question": "Does Pell Street still have a right to participate in financings?",
+    "answer": "Unresolved. Pell Street's Seed side letter gives it a Next Financing participation right that only Pell Street can waive. The Series A qualified as the Next Financing, Pell Street did not purchase, and the packet has no notice, exercise or waiver. Its Seed IRA ROFO was waived by the majority, and it is not a Major Investor under the A&R IRA.",
+    "answer_refs": [
+     "D6",
+     "C8",
+     "T1"
+    ],
+    "citations": [
+     {
+      "document_id": "seed-side-letter-pell",
+      "section_id": "1",
+      "quote": "This right may be waived only by a writing signed by the Investor."
+     },
+     {
+      "document_id": "seed-side-letter-pell",
+      "section_id": "3",
+      "quote": "provided the Company has complied with Section 1"
+     }
+    ]
+   },
+   {
+    "question_id": "Q4",
+    "question": "Who can approve an amendment to the Investors’ Rights Agreement?",
+    "answer": "The Company and the Requisite Holders. The IRA defines Requisite Holders by reference to the charter (a majority of the Preferred) but restates it as 60%. Cobalt Ridge and Fernhill (70.79%) satisfy either reading; Cobalt Ridge and Sycamore (55.20%) satisfy only the charter reading, so their sufficiency is unresolved.",
+    "answer_refs": [
+     "D2",
+     "C2",
+     "C3"
+    ],
+    "citations": [
+     {
+      "document_id": "ira",
+      "section_id": "6.3",
+      "quote": "only with the written consent of the Company and the Requisite Holders"
+     },
+     {
+      "document_id": "ira",
+      "section_id": "1",
+      "quote": "being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock"
+     }
+    ]
+   },
+   {
+    "question_id": "Q5",
+    "question": "Who controls the board?",
+    "answer": "Five seats: the Series A Director designated by Cobalt Ridge (Priya Natarajan), the CEO Director (Mara Ellison), a Key Holder designee (Tobias Reyes) and two independents acceptable to the Key Holders and the Series A Director. The Series Seed class seat from 2025 was not carried into the Series A charter.",
+    "answer_refs": [
+     "T4",
+     "T5"
+    ],
+    "citations": [
+     {
+      "document_id": "voting",
+      "section_id": "1.2",
+      "quote": "who shall initially be Priya Natarajan"
+     },
+     {
+      "document_id": "charter",
+      "section_id": "B.3.2",
+      "quote": "The holders of the Series Seed Preferred Stock are not entitled to elect any director exclusively and as a separate class."
+     }
+    ]
+   },
+   {
+    "question_id": "Q6",
+    "question": "What does each holder receive in a $15 million sale?",
+    "answer": "Series A takes its $10,200,000 preference and Series Seed its $1,200,000 preference; the remaining $3,600,000 goes to Common ($0.36/share). Cobalt Ridge $5,600,000; Fernhill $3,000,000; Juniper $2,000,000; Pell Street $400,000; Sycamore $400,000; Mara Ellison $1,980,000; Tobias Reyes $1,620,000. This uses the stated capitalization and assumptions.",
+    "answer_refs": [
+     "W2"
+    ],
+    "citations": [
+     {
+      "document_id": "charter",
+      "section_id": "B.2.1",
+      "quote": "on a pari passu basis among the series of Preferred Stock"
+     }
+    ]
+   },
+   {
+    "question_id": "Q7",
+    "question": "Which Seed documents did the Series A replace?",
+    "answer": "The Second A&R Certificate restated the Seed charter (effective November 17th, 2026). The A&R IRA superseded the Seed IRA (November 18th, 2026) and waived the Seed ROFO for the Series A. Neither the Series A SPA nor the A&R IRA amends Pell Street's side letter.",
+    "answer_refs": [
+     "R1",
+     "R2",
+     "R3",
+     "R4",
+     "R5"
+    ],
+    "citations": [
+     {
+      "document_id": "charter",
+      "section_id": "Preamble",
+      "quote": "restates and integrates and further amends the provisions of the Corporation’s Amended and Restated Certificate of Incorporation"
+     },
+     {
+      "document_id": "ira",
+      "section_id": "6.4",
+      "quote": "the Prior Agreement shall be amended and restated in its entirety and superseded by this Agreement"
+     }
+    ]
+   },
+   {
+    "question_id": "Q8",
+    "question": "What information rights does Juniper have?",
+    "answer": "Juniper is not a Major Investor, but while it holds at least 800,000 Series A shares its side letter grants Major Investor financial information and a board observer. The information grant cites IRA Section 2.1, which is Demand Registration; the matching covenant is Section 3.1. That cross-reference needs review.",
+    "answer_refs": [
+     "T6",
+     "D3"
+    ],
+    "citations": [
+     {
+      "document_id": "side-letter-juniper",
+      "section_id": "1",
+      "quote": "under Section 2.1 of the Investors’ Rights Agreement"
+     },
+     {
+      "document_id": "ira",
+      "section_id": "3.1",
+      "quote": "Delivery of Financial Statements."
+     }
+    ]
+   },
+   {
+    "question_id": "Q9",
+    "question": "How many shares are reserved under the Stock Plan?",
+    "answer": "The documents disagree. SPA Section 2.2(b) represents 1,800,000, increased from 1,000,000 on November 10th, 2026, matching the charter's Exempted Securities cap. Disclosure Schedule 2.2(b) states 2,000,000. Needs review.",
+    "answer_refs": [
+     "D4"
+    ],
+    "citations": [
+     {
+      "document_id": "spa",
+      "section_id": "2.2",
+      "quote": "The Company has reserved 1,800,000 shares of Common Stock"
+     },
+     {
+      "document_id": "disclosure-schedule",
+      "section_id": "2.2(b)",
+      "quote": "The Company has reserved 2,000,000 shares of Common Stock"
+     }
+    ]
+   },
+   {
+    "question_id": "Q10",
+    "question": "Can Cobalt Ridge force a sale of the company on its own?",
+    "answer": "No. With 49.28% of the Preferred it is not the Requisite Holders alone. A drag-along also needs Board approval and a majority of the Key Holders' Common. After the Milestone Closing (pro forma) it would hold 52.23% of the Preferred, still needing the Board and Key Holders.",
+    "answer_refs": [
+     "C1",
+     "C5"
+    ],
+    "citations": [
+     {
+      "document_id": "voting",
+      "section_id": "3.2",
+      "quote": "(i) the Requisite Holders (the “Selling Investors”), (ii) the Board"
+     }
+    ]
+   }
+  ]
+ }
+}
