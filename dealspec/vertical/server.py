@@ -381,12 +381,25 @@ class Workspace:
             if head.mode!="real":raise ValueError("document library requires ingested documents")
             return library(head.report,self._raw_text(head))
 
-    def document_view(self, document_id):
+    def document_view(self, document_id, raw_sha256=None):
+        """Current version, or one stored earlier version selected by raw_sha256.
+
+        A historical request is answered only from this workspace's append-only
+        store and is never redirected to the current text.
+        """
         from .document_library import document_view
         with self.lock:
             head=self.store.current()
             if head.mode!="real":raise ValueError("document library requires ingested documents")
-            return document_view(head.report,self._raw_text(head),document_id)
+            current=next((d for d in head.report.get("documents") or [] if d.get("id")==document_id),None)
+            if raw_sha256 is None or (current is not None and current.get("raw_sha256")==raw_sha256):
+                return document_view(head.report,self._raw_text(head),document_id)
+            stored=self.store.document_version(head.mode,document_id,raw_sha256)
+            if stored is None:raise ValueError("document version not in this workspace")
+            raw_bytes,document=stored
+            try:raw=raw_bytes.decode("utf-8-sig")
+            except UnicodeDecodeError:raise ValueError("document version not viewable")
+            return document_view(head.report,{},document_id,historical=(document,raw))
 
     def render_original_document(self, body):
         """Explicitly render one exact authorized HTML upload into review evidence."""
@@ -1079,8 +1092,10 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/api/document":
                 try:
                     query=parse_qs(urlparse(self.path).query,strict_parsing=True)
-                    if set(query)!={"id"} or len(query["id"])!=1:raise ValueError("document id required")
-                    self.send_json(workspace.document_view(query["id"][0]))
+                    if not {"id"}<=set(query)<={"id","raw_sha256"} or any(len(v)!=1 for v in query.values()):raise ValueError("document id required")
+                    version=query.get("raw_sha256",[None])[0]
+                    if version is not None and not re.fullmatch(r"[0-9a-f]{64}",version):raise ValueError("invalid version")
+                    self.send_json(workspace.document_view(query["id"][0],version))
                 except ValueError:self.send_json({"error":"Document unavailable in the current packet"},404)
                 return
             if path=="/api/report":

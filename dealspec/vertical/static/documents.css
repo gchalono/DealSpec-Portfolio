@@ -46,3 +46,22 @@ mark.doc-cite{background:#ffe27a;color:inherit;padding:1px 0;border-radius:2px;b
 .view-source{text-align:left}
 @media (max-width:1180px){.docs-layout{grid-template-columns:minmax(190px,230px) minmax(0,1fr)}.docs-refs{grid-column:1 / -1;position:static;max-height:none}}
 @media (max-width:760px){.docs-layout{grid-template-columns:minmax(0,1fr)}.docs-library{position:static;max-height:none}.docs-viewer{padding:16px}.docs-outline ol{columns:1}}
+/* v0.2: company and round context */
+.docs-history{padding:16px 20px;margin-top:16px}
+.docs-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.docs-history-head h2{margin:2px 0 4px;font-size:18px}
+.docs-history-head .smalltext{max-width:60ch;margin:0}
+.docs-round-filter{display:flex;gap:6px;flex-wrap:wrap}
+.docs-timeline{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.docs-timeline li{border:1px solid var(--ds-line);border-left:3px solid var(--ds-action);border-radius:8px;padding:10px 12px}
+.docs-timeline h3{margin:2px 0 4px;font-size:15px}
+.docs-timeline .smalltext{margin:2px 0}
+.docs-history-events{margin:10px 0 0}
+.docs-round + .docs-round{margin-top:12px;padding-top:12px;border-top:1px solid var(--ds-line)}
+.docs-round-name{font-size:14px;margin:4px 0 0}
+.docs-round-name span{font-weight:400;font-size:12px;color:var(--ds-text-secondary)}
+.docs-group h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-text-secondary);margin:12px 0 6px}
+.docs-item .tag{align-self:flex-start;margin-top:3px;font-size:10px}
+.docs-version{margin:4px 0 0}
+.docs-refs h2{font-size:14px;margin:0 0 8px}
+.docs-refs h2 + .docs-ref-list{margin-bottom:14px}

@@ -113,7 +113,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                             has_text="Fictional schedule candidates"
                         )
                     ).to_be_visible()
-                    self.assertEqual(page.locator(".schedule-decision").count(), 5)
+                    self.assertEqual(page.locator(".schedule-decision").count(), 20)
                     expect(page.locator(".schedule-assumptions").first).to_be_visible()
                     expect(page.locator(".schedule-review")).to_contain_text(
                         "Review only"
@@ -291,17 +291,17 @@ class PublicProductRegressionTests(unittest.TestCase):
                     from scripts.demo_synthetic_financing import scope_binding, select_candidate
                     for decision in page.locator(".schedule-decision").all():
                         decision.select_option("accepted")
-                    for row, shares, cash in (("initial", "10", "20"), ("milestone", "5", "10")):
+                    for row, shares, cash in (("initial", "4,000,000", "5,000,000"), ("milestone", "2,000,000", "2,500,000")):
                         if row == "milestone":
                             page.locator(".schedule-map details").nth(1).locator("summary").click()
-                        select_candidate(page, row, "price", "2.01")
+                        select_candidate(page, row, "price", "1.25")
                         select_candidate(page, row, "shares", shares)
                         select_candidate(page, row, "cash", cash)
                         for key, value in (
-                            ("issuer", "Example Co"),
-                            ("investor", "Demo Buyer, Inc."),
-                            ("security_class", "Series A-2 Preferred Stock"),
-                            ("financing_round", "Series A-2"),
+                            ("issuer", "Larkspur Robotics, Inc."),
+                            ("investor", "Cobalt Ridge Ventures III, L.P."),
+                            ("security_class", "Series A Preferred Stock"),
+                            ("financing_round", "Series A"),
                             ("closing_tranche", "Initial Closing" if row == "initial" else "Milestone Closing"),
                         ):
                             scope_binding(page, row, key, value)
@@ -310,7 +310,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                         )
                     page.locator("#run-provisional-schedule").click()
                     expect(page.locator("#provisional-schedule-result")).to_contain_text(
-                        "20.1", timeout=10000
+                        "= 5000000", timeout=10000
                     )
                     page.locator('#nav [data-page="overview"]').click()
                     page.locator("#revise-demo-source").click()
