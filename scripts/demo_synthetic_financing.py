@@ -80,6 +80,34 @@ def select_candidate(page, row: str, key: str, value: str) -> None:
     page.locator(selector).select_option(match)
 
 
+def map_purchase_rows(page, *, issuer: str, security_class: str, financing_round: str) -> list:
+    """Fill every buyer/closing row of the purchase review from the agreement text.
+
+    Each row's buyer and closing come from its own heading; values are chosen by
+    buyer name and every scope detail is bound to exact source text.
+    Returns the [(row, title)] list that was mapped.
+    """
+    rows = page.locator("details.pr-closing").evaluate_all(
+        "n=>n.map(x=>[x.id.slice('pr-closing-'.length),x.querySelector('summary span')?.textContent||''])"
+    )
+    for row, title in rows:
+        details = page.locator(f"#pr-closing-{row}")
+        if not details.evaluate("e=>e.open"):
+            details.locator("summary").click()
+        buyer = title.split(" — ", 1)[1].split(" · ")[0]
+        closing = "Milestone Closing" if "Milestone" in title else "Initial Closing"
+        select_candidate(page, row, "price", page.locator(
+            f'.schedule-term[data-row="{row}"][data-key="price"] option').nth(1).text_content().split(" ")[0])
+        select_candidate(page, row, "shares", buyer)
+        select_candidate(page, row, "cash", buyer)
+        for key, value in (("issuer", issuer), ("investor", buyer), ("security_class", security_class),
+                           ("financing_round", financing_round), ("closing_tranche", closing)):
+            scope_binding(page, row, key, value)
+        page.locator(f'.schedule-assumptions[data-key="{row}"]').fill(
+            "Fictional scheduled arithmetic only; no completed transaction inferred.")
+    return rows
+
+
 def main() -> None:
     if not DOCUMENT.is_file():
         raise FileNotFoundError(DOCUMENT)

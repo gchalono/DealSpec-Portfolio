@@ -83,9 +83,9 @@ class PublicProductRegressionTests(unittest.TestCase):
                 try:
                     page.goto(base + "/")
                     expect(page.locator("#mode-label")).to_have_text("Fictional source")
-                    expect(page.locator("h1")).to_contain_text("Example Co")
+                    expect(page.locator("h1")).to_contain_text("Larkspur Robotics, Inc.")
                     expect(page.locator(".welcome-lede")).to_contain_text(
-                        "One financing round appears in the supplied documents"
+                        "2 financing rounds appear in the supplied documents"
                     )
                     expect(page.locator(".welcome-note")).to_contain_text(
                         "Nothing here establishes payment, issuance, closing, or legal advice"
@@ -114,7 +114,10 @@ class PublicProductRegressionTests(unittest.TestCase):
                             has_text="Transaction Overview"
                         )
                     ).to_be_visible()
-                    self.assertEqual(page.locator(".schedule-decision").count(), 20)
+                    # Two rounds: Series Seed (7 values) is selected first; Series A has 13.
+                    self.assertEqual(page.locator(".schedule-decision").count(), 7)
+                    page.locator("#shell-round-select").select_option("series-a-2026")
+                    expect(page.locator(".schedule-decision")).to_have_count(13)
                     expect(page.locator(".schedule-assumptions").first).to_be_visible()
                     expect(page.locator(".schedule-review")).to_contain_text(
                         "Not yet verified"
@@ -289,29 +292,17 @@ class PublicProductRegressionTests(unittest.TestCase):
                 try:
                     page.goto(base + "/")
                     page.get_by_role("button", name="Review Purchase Terms").click()
-                    from scripts.demo_synthetic_financing import scope_binding, select_candidate
+                    page.locator("#shell-round-select").select_option("series-a-2026")
+                    expect(page.locator(".schedule-decision")).to_have_count(13)
+                    from scripts.demo_synthetic_financing import map_purchase_rows
                     for decision in page.locator(".schedule-decision").all():
                         decision.select_option("accepted")
-                    for row, shares, cash in (("initial", "4,000,000", "5,000,000"), ("milestone", "2,000,000", "2,500,000")):
-                        if row == "milestone":
-                            page.locator(".schedule-map details").nth(1).locator("summary").click()
-                        select_candidate(page, row, "price", "1.25")
-                        select_candidate(page, row, "shares", shares)
-                        select_candidate(page, row, "cash", cash)
-                        for key, value in (
-                            ("issuer", "Larkspur Robotics, Inc."),
-                            ("investor", "Cobalt Ridge Ventures III, L.P."),
-                            ("security_class", "Series A Preferred Stock"),
-                            ("financing_round", "Series A"),
-                            ("closing_tranche", "Initial Closing" if row == "initial" else "Milestone Closing"),
-                        ):
-                            scope_binding(page, row, key, value)
-                        page.locator(f'.schedule-assumptions[data-key="{row}"]').fill(
-                            "Fictional scheduled arithmetic only; no completed transaction inferred."
-                        )
+                    rows = map_purchase_rows(page, issuer="Larkspur Robotics, Inc.",
+                                             security_class="Series A Preferred Stock", financing_round="Series A")
+                    self.assertEqual(len(rows), 6)
                     page.locator("#run-provisional-schedule").click()
                     expect(page.locator("#provisional-schedule-result")).to_contain_text(
-                        "= 5000000", timeout=10000
+                        "= $5,000,000.00", timeout=10000
                     )
                     page.locator('#nav [data-page="overview"]').click()
                     page.locator("#revise-demo-source").click()

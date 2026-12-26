@@ -114,7 +114,12 @@ function prClosingOf(candidate) {
     if (start < lo || start >= hi) continue;
     const before = text.slice(0, lo).replace(/\s+$/, '');
     const line = before.slice(before.lastIndexOf('\n') + 1).trim();
-    return line && line.length <= 80 ? line : '';
+    if (line && line.length <= 80) return line;
+    // A long descriptive paragraph can sit between the closing's heading and its
+    // table (e.g. a conditional Milestone Closing); fall back to the line above it.
+    const above = before.slice(0, before.lastIndexOf('\n')).replace(/\s+$/, '');
+    const heading = above.slice(above.lastIndexOf('\n') + 1).trim();
+    return line && heading && heading.length <= 80 && /closing/i.test(heading) ? heading : '';
   }
   return '';
 }
