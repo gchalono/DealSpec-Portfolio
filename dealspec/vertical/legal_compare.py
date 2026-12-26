@@ -115,7 +115,7 @@ def compare_investors(analysis, investors, as_of=None):
     missing = [{"category": c["category"], "label": c["label"],
                 "statement": "No provision recognised in the supplied documents. This does not establish that any investor lacks the right."}
                for c in analysis["coverage"] if c["state"] != "found"]
-    return {"schema": COMPARISON_SCHEMA, "investors": investors, "as_of": as_of, "snapshot_id": analysis.get("snapshot_id"),
+    return {"schema": COMPARISON_SCHEMA, "status": analysis["status"], "investors": investors, "as_of": as_of, "snapshot_id": analysis.get("snapshot_id"),
             "rows": rows, "not_applicable_to_selected": not_applicable, "not_established_categories": missing,
             "counts": {c: sum(1 for r in rows if r["classification"] == c) for c in CLASSIFICATIONS},
             "assurance_eligible": False}

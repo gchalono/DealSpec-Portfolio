@@ -1518,7 +1518,7 @@ def analyze_documents(documents, reviews=None, snapshot_id=None):
             "Recognisers bind only recognised drafting forms. Unrecognised drafting is reported as ambiguous or missing, never inferred.",
             "Absence of a recognised clause means 'not established', never that the right does not exist.",
             "Investor applicability uses only holdings stated in operative documents; affiliate aggregation, transfers and later issuances are not established.",
-            "Approval thresholds are listed per approving body; DealSpec does not compute whether a vote was obtained or who can block it.",
+            "Approval thresholds are listed per approving body. Blocking positions are computed only by the consent analysis, from stated holdings and stated outstanding shares; DealSpec never determines whether a vote was obtained.",
             "Reviewer names are not authenticated; human review changes review state only and is not independent assurance.",
         ],
     }
