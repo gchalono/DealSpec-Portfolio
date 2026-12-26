@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1280,height:850},deviceScaleFactor:2})).newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8803/');await p.waitForFunction(()=>typeof report!=='undefined'&&report);
+const content=fs.readFileSync('/tmp/claude-0/s/607167090772/multi_spa.html','utf8');
+const st=await p.evaluate(async c=>{const r=await fetch('/api/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'real',snapshot_id:report.snapshot_id,documents:{'spa--sample':{role:'spa',format:'html',content:c}}})});return r.status},content);
+console.log('ingest',st);await p.reload();await p.waitForFunction(()=>typeof report!=='undefined'&&report);
+await p.click('#nav [data-page="packet-analysis"]');await p.waitForSelector('.purchase-review');
+console.log('decisions',await p.locator('.schedule-decision').count());
+console.log('buyers',await p.$$eval('.pr-buyer h3',x=>x.map(h=>h.previousElementSibling.textContent+' '+h.textContent)));
+console.log('closings',await p.$$eval('details.pr-closing summary span',x=>x.map(s=>s.textContent)));
+console.log('values',await p.$$eval('.pr-buyer .pr-value',x=>x.map(s=>s.textContent)));
+await p.locator('#pr-buyers').screenshot({path:'/tmp/claude-0/s/607167090772/shots/after-10-multi-buyer-details.png'});
+await p.locator('.pr-review-table').screenshot({path:'/tmp/claude-0/s/607167090772/shots/after-11-multi-buyer-review-table.png'});
+console.log('errors',errs);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
