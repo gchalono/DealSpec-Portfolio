@@ -1061,7 +1061,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/health":
                 self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
             if public_demo:
-                if path not in {"/","/app.js","/style.css","/documents.js","/documents.css","/api/documents","/api/document","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history","/api/ai-legal-analysis","/api/ask-suggestions","/purchase_review.js","/purchase_review.css","/shell.js","/shell.css"}:
+                if path not in {"/","/app.js","/style.css","/documents.js","/documents.css","/api/documents","/api/document","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history","/api/ai-legal-analysis","/api/ask-suggestions","/purchase_review.js","/purchase_review.css","/shell.js","/shell.css","/rights.js","/rights.css"}:
                     self.send_json({"error":"not found"},404);return
                 # Static page, script and stylesheet requests must not allocate scarce
                 # workspaces. Create the session when the application first asks for
@@ -1173,7 +1173,8 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css"),
                    "/documents.js":("documents.js","text/javascript"),"/documents.css":("documents.css","text/css"),
                    "/purchase_review.js":("purchase_review.js","text/javascript"),"/purchase_review.css":("purchase_review.css","text/css"),
-                   "/shell.js":("shell.js","text/javascript"),"/shell.css":("shell.css","text/css")}
+                   "/shell.js":("shell.js","text/javascript"),"/shell.css":("shell.css","text/css"),
+                   "/rights.js":("rights.js","text/javascript"),"/rights.css":("rights.css","text/css")}
             if path not in files:self.send_json({"error":"not found"},404);return
             file,mime=files[path];raw=(root/file).read_bytes()
             if public_demo and path=="/":raw=raw.replace(b"<meta name=\"color-scheme\" content=\"light\">",b"<meta name=\"color-scheme\" content=\"light\"><meta name=\"dealspec-public-demo\" content=\"true\">")

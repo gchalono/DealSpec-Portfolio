@@ -1,0 +1,1916 @@
+{
+ "_comment": "Test-only DESIGN FIXTURE for the Investor Rights interface, in the dealspec-legal-rights-0.1 shape owned by the rights analysis workstream. Fictional. Never served by the application.",
+ "fixture_documents": [
+  {
+   "id": "charter--fixture",
+   "title": "Certificate of Incorporation (design fixture)",
+   "role": "charter",
+   "format": "text",
+   "sections": [
+    {
+     "id": "4.2",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. On a liquidation or deemed liquidation event, each holder of Series A-2 Preferred Stock receives, before any payment to Common Stock, the greater of the original issue price plus declared but unpaid dividends or the amount payable had the shares converted to Common Stock."
+    },
+    {
+     "id": "4.5",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. If the Company issues new shares below the Series A-2 original issue price, the conversion price is reduced on a broad-based weighted average basis, except for shares issued under the equity incentive plan, on conversion of preferred stock, or with approval of the Requisite Preferred Holders."
+    },
+    {
+     "id": "4.6",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. While at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding, the Company shall not, without the written consent of the Requisite Preferred Holders, amend this Certificate adversely to the Series A-2, create a senior or pari passu security, redeem shares other than on employee departures, or change the authorized size of the Board."
+    },
+    {
+     "id": "4.9",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Requisite Preferred Holders means holders of a majority of the outstanding shares of Series A-2 Preferred Stock, voting as a separate class."
+    }
+   ],
+   "text": "",
+   "warnings": [
+    "Design fixture document — not part of the supplied packet."
+   ],
+   "raw_sha256": "033e7967ae82009add2a3321cbae6332ce4e03eb756e129e6e5c193d43c0996f"
+  },
+  {
+   "id": "voting--fixture",
+   "title": "Voting Agreement (design fixture)",
+   "role": "voting",
+   "format": "text",
+   "sections": [
+    {
+     "id": "1.2",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Each stockholder party shall vote to elect one director designated by Demo Buyer, Inc. for so long as Demo Buyer, Inc. holds at least 5 shares of Series A-2 Preferred Stock."
+    },
+    {
+     "id": "3.1",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. If the Board, the Requisite Preferred Holders and the holders of a majority of the Common Stock then held by employees approve a Sale of the Company, each stockholder party shall vote in favour of the sale, refrain from exercising appraisal rights, and, if the sale is structured as a stock sale, sell its shares on the same terms as the other holders of its class."
+    },
+    {
+     "id": "3.2",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Sale of the Company means a merger, a sale of all or substantially all assets, or a transfer of more than 50% of the voting power of the Company, other than a bona fide financing transaction."
+    },
+    {
+     "id": "3.3",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. A stockholder is not required to make representations other than as to its own title and authority, its liability is several and capped at the consideration it receives, and consideration must be allocated as provided in the Certificate of Incorporation."
+    },
+    {
+     "id": "3.4",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Each stockholder party shall execute the definitive transaction documents and deliver its stock certificates or equivalent instruments of transfer."
+    }
+   ],
+   "text": "",
+   "warnings": [
+    "Design fixture document — not part of the supplied packet."
+   ],
+   "raw_sha256": "6458104d612fdd5b5fd511a759a5fe1f3e95b4383a7bd260188e4925fea68c00"
+  },
+  {
+   "id": "ira--fixture",
+   "title": "Investors’ Rights Agreement (design fixture)",
+   "role": "ira",
+   "format": "text",
+   "sections": [
+    {
+     "id": "3.1",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. The Company shall deliver to each Major Investor annual audited financial statements within 120 days after fiscal year end and quarterly unaudited financial statements within 45 days after each quarter end."
+    },
+    {
+     "id": "3.2",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. The Company shall permit each Major Investor to visit and inspect its properties and books during normal business hours on reasonable notice, except for information the Company reasonably considers a trade secret or subject to attorney-client privilege."
+    },
+    {
+     "id": "4.1",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Each Major Investor may purchase its pro rata share of New Securities the Company proposes to sell, by notice within 20 days after the Company's offer notice. This right ends immediately before the Company's initial public offering."
+    },
+    {
+     "id": "1.9",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Major Investor means any Investor holding at least 5 shares of Series A-2 Preferred Stock."
+    }
+   ],
+   "text": "",
+   "warnings": [
+    "Design fixture document — not part of the supplied packet."
+   ],
+   "raw_sha256": "b7e59b17aca351fc0eb831bc68307a0aaa63764baea63d92468fb7c00575b92c"
+  },
+  {
+   "id": "rofr--fixture",
+   "title": "Right of First Refusal and Co-Sale Agreement (design fixture)",
+   "role": "rofr",
+   "format": "text",
+   "sections": [
+    {
+     "id": "2.1",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. If a Key Holder proposes to transfer shares, the Company has a first right to purchase them, and each Major Investor has a secondary right to purchase any shares the Company does not take, on the same terms."
+    },
+    {
+     "id": "2.2",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. If shares are not purchased under Section 2.1, each Major Investor may participate in the Key Holder's sale on a pro rata basis on the same terms."
+    },
+    {
+     "id": "2.3",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Sections 2.1 and 2.2 do not apply to transfers to family trusts for estate planning or to repurchases by the Company on termination of service."
+    }
+   ],
+   "text": "",
+   "warnings": [
+    "Design fixture document — not part of the supplied packet."
+   ],
+   "raw_sha256": "1c1267544534d96eecc07f2bfe41c2281bc6ef613936b9e956b10c12144122f8"
+  },
+  {
+   "id": "side--fixture",
+   "title": "Side Letter — Sample Growth Fund LP (design fixture)",
+   "role": "side",
+   "format": "text",
+   "sections": [
+    {
+     "id": "1",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. Notwithstanding Section 3.1 of the Investors’ Rights Agreement, the Company shall deliver monthly management accounts to Sample Growth Fund LP within 30 days after each month end."
+    },
+    {
+     "id": "2",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. The Company shall invite one representative of Sample Growth Fund LP to attend Board meetings in a non-voting observer capacity, subject to exclusion where necessary to preserve attorney-client privilege or to avoid a conflict of interest."
+    },
+    {
+     "id": "3",
+     "text": "DESIGN FIXTURE — fictional text for interface development only. This letter terminates on the earlier of the Company's initial public offering or a Sale of the Company."
+    }
+   ],
+   "text": "",
+   "warnings": [
+    "Design fixture document — not part of the supplied packet."
+   ],
+   "raw_sha256": "4b2e069ce27788b963d348f0fbd8e659cf3880bcf83caa78445f220a7f58f292"
+  }
+ ],
+ "legal_rights": {
+  "schema": "dealspec-legal-rights-0.1",
+  "fixture": true,
+  "_fixture_note": "DESIGN FIXTURE — fictional, test-only. Not produced by the rights analyzer and never served by the application.",
+  "status": "analysis_review_only",
+  "assurance_eligible": false,
+  "snapshot_id": null,
+  "packet_fingerprint": "design-fixture",
+  "documents_considered": [
+   {
+    "document_id": "charter--fixture",
+    "role": "charter",
+    "raw_sha256": "033e7967ae82009add2a3321cbae6332ce4e03eb756e129e6e5c193d43c0996f",
+    "projection_state": "available",
+    "read": true
+   },
+   {
+    "document_id": "voting--fixture",
+    "role": "voting",
+    "raw_sha256": "6458104d612fdd5b5fd511a759a5fe1f3e95b4383a7bd260188e4925fea68c00",
+    "projection_state": "available",
+    "read": true
+   },
+   {
+    "document_id": "ira--fixture",
+    "role": "ira",
+    "raw_sha256": "b7e59b17aca351fc0eb831bc68307a0aaa63764baea63d92468fb7c00575b92c",
+    "projection_state": "available",
+    "read": true
+   },
+   {
+    "document_id": "rofr--fixture",
+    "role": "rofr",
+    "raw_sha256": "1c1267544534d96eecc07f2bfe41c2281bc6ef613936b9e956b10c12144122f8",
+    "projection_state": "available",
+    "read": true
+   },
+   {
+    "document_id": "side--fixture",
+    "role": "side",
+    "raw_sha256": "4b2e069ce27788b963d348f0fbd8e659cf3880bcf83caa78445f220a7f58f292",
+    "projection_state": "available",
+    "read": true
+   }
+  ],
+  "investors": [
+   {
+    "name": "Demo Buyer, Inc.",
+    "holdings": [
+     {
+      "security_class": "Series A-2 Preferred",
+      "shares": "10",
+      "evidence": []
+     }
+    ],
+    "holdings_state": "stated"
+   },
+   {
+    "name": "Sample Growth Fund LP",
+    "holdings": [
+     {
+      "security_class": "Series A-2 Preferred",
+      "shares": "8",
+      "evidence": []
+     }
+    ],
+    "holdings_state": "stated"
+   },
+   {
+    "name": "Illustrative Angel LLC",
+    "holdings": [
+     {
+      "security_class": "Series A-2 Preferred",
+      "shares": "2",
+      "evidence": []
+     }
+    ],
+    "holdings_state": "stated"
+   }
+  ],
+  "findings": [
+   {
+    "id": "r-liqpref",
+    "fingerprint": "fixture-r-liqpref",
+    "category": "liquidation_preference",
+    "subtype": "non_participating",
+    "level": "class_right",
+    "beneficiaries": [
+     {
+      "party": "All holders of Series A-2 Preferred Stock",
+      "kind": "security_class",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.2"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.2"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "On a liquidation or deemed liquidation event, each holder of Series A-2 Preferred Stock receives, before any payment to Common Stock, the greater of the original issue price plus declared but unpaid dividends or the amount payable had the shares converted to Common Stock.",
+     "evidence": {
+      "document_id": "charter--fixture",
+      "section_id": "4.2",
+      "quote": "On a liquidation or deemed liquidation event, each holder of Series A-2 Preferred Stock receives, before any payment to Common Stock, the greater of the original issue price plus declared but unpaid dividends or the amount payable had the shares converted to Common Stock."
+     }
+    },
+    "summary": "In a sale or wind-down, Series A-2 holders are paid before common stockholders: the greater of their original price plus declared dividends or their as-converted amount.",
+    "conditions": [],
+    "thresholds": [],
+    "exceptions": [],
+    "fields": {},
+    "governing_document": {
+     "document_id": "charter--fixture",
+     "role": "charter",
+     "section_id": "4.2"
+    },
+    "source_spans": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.2"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-antidil",
+    "fingerprint": "fixture-r-antidil",
+    "category": "anti_dilution",
+    "subtype": "broad_based_weighted_average",
+    "level": "class_right",
+    "beneficiaries": [
+     {
+      "party": "All holders of Series A-2 Preferred Stock",
+      "kind": "security_class",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.5"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.5"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "If the Company issues new shares below the Series A-2 original issue price, the conversion price is reduced on a broad-based weighted average basis, except for shares issued under the equity incentive plan, on conversion of preferred stock, or with approval of the Requisite Preferred Holders.",
+     "evidence": {
+      "document_id": "charter--fixture",
+      "section_id": "4.5",
+      "quote": "If the Company issues new shares below the Series A-2 original issue price, the conversion price is reduced on a broad-based weighted average basis, except for shares issued under the equity incentive plan, on conversion of preferred stock, or with approval of the Requisite Preferred Holders."
+     }
+    },
+    "summary": "If the company later sells shares more cheaply, the Series A-2 conversion price is adjusted on a broad-based weighted average basis.",
+    "conditions": [],
+    "thresholds": [],
+    "exceptions": [
+     {
+      "text": "Does not apply to equity plan grants, conversions of preferred stock, or issuances approved by the Requisite Preferred Holders.",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.5"
+       }
+      ]
+     }
+    ],
+    "fields": {},
+    "governing_document": {
+     "document_id": "charter--fixture",
+     "role": "charter",
+     "section_id": "4.5"
+    },
+    "source_spans": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.5"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-protective",
+    "fingerprint": "fixture-r-protective",
+    "category": "protective_provisions",
+    "subtype": "protective_provisions",
+    "level": "threshold_conditioned",
+    "beneficiaries": [
+     {
+      "party": "Holders of a majority of the outstanding Series A-2 Preferred Stock, voting as a separate class",
+      "kind": "security_class",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.6"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.6"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "While at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding, the Company shall not, without the written consent of the Requisite Preferred Holders, amend this Certificate adversely to the Series A-2, create a senior or pari passu security, redeem shares other than on employee departures, or change the authorized size of the Board.",
+     "evidence": {
+      "document_id": "charter--fixture",
+      "section_id": "4.6",
+      "quote": "While at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding, the Company shall not, without the written consent of the Requisite Preferred Holders, amend this Certificate adversely to the Series A-2, create a senior or pari passu security, redeem shares other than on employee departures, or change the authorized size of the Board."
+     }
+    },
+    "summary": "Certain actions, including adverse charter amendments, new senior or equal securities and changes in board size, need the separate consent of the Series A-2 majority.",
+    "conditions": [
+     {
+      "kind": "ownership_threshold",
+      "text": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.6"
+       }
+      ]
+     }
+    ],
+    "thresholds": [
+     {
+      "approving_body": "Requisite Preferred Holders",
+      "measure": "of the outstanding Series A-2 Preferred Stock, voting as a separate class",
+      "value": "majority",
+      "basis": "Certificate of Incorporation § 4.9",
+      "evidence": [
+       {
+        "document_id": "charter--fixture",
+        "section_id": "4.9"
+       }
+      ]
+     }
+    ],
+    "exceptions": [],
+    "fields": {},
+    "governing_document": {
+     "document_id": "charter--fixture",
+     "role": "charter",
+     "section_id": "4.6"
+    },
+    "source_spans": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.6"
+     },
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.9"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-board",
+    "fingerprint": "fixture-r-board",
+    "category": "board_governance",
+    "subtype": "board_designation",
+    "level": "threshold_conditioned",
+    "beneficiaries": [
+     {
+      "party": "Demo Buyer, Inc.",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "voting--fixture",
+        "section_id": "1.2"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "voting--fixture",
+        "section_id": "1.2"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "Each stockholder party shall vote to elect one director designated by Demo Buyer, Inc. for so long as Demo Buyer, Inc. holds at least 5 shares of Series A-2 Preferred Stock.",
+     "evidence": {
+      "document_id": "voting--fixture",
+      "section_id": "1.2",
+      "quote": "Each stockholder party shall vote to elect one director designated by Demo Buyer, Inc. for so long as Demo Buyer, Inc. holds at least 5 shares of Series A-2 Preferred Stock."
+     }
+    },
+    "summary": "Demo Buyer, Inc. designates one director, and the other stockholder parties agree to vote for that person.",
+    "conditions": [
+     {
+      "kind": "ownership_threshold",
+      "text": "Continues only while Demo Buyer, Inc. holds at least 5 shares of Series A-2 Preferred Stock.",
+      "evidence": [
+       {
+        "document_id": "voting--fixture",
+        "section_id": "1.2"
+       }
+      ]
+     }
+    ],
+    "thresholds": [],
+    "exceptions": [],
+    "fields": {},
+    "governing_document": {
+     "document_id": "voting--fixture",
+     "role": "voting",
+     "section_id": "1.2"
+    },
+    "source_spans": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "1.2"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-info",
+    "fingerprint": "fixture-r-info",
+    "category": "information_inspection",
+    "subtype": "financial_statements",
+    "level": "company_obligation",
+    "beneficiaries": [
+     {
+      "party": "Demo Buyer, Inc.",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "3.1"
+       }
+      ]
+     },
+     {
+      "party": "Sample Growth Fund LP",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "3.1"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "3.1"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "The Company shall deliver to each Major Investor annual audited financial statements within 120 days after fiscal year end and quarterly unaudited financial statements within 45 days after each quarter end.",
+     "evidence": {
+      "document_id": "ira--fixture",
+      "section_id": "3.1",
+      "quote": "The Company shall deliver to each Major Investor annual audited financial statements within 120 days after fiscal year end and quarterly unaudited financial statements within 45 days after each quarter end."
+     }
+    },
+    "summary": "Major Investors receive annual audited statements within 120 days of year end and quarterly unaudited statements within 45 days of quarter end.",
+    "conditions": [],
+    "thresholds": [],
+    "exceptions": [],
+    "fields": {},
+    "governing_document": {
+     "document_id": "ira--fixture",
+     "role": "ira",
+     "section_id": "3.1"
+    },
+    "source_spans": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.1"
+     },
+     {
+      "document_id": "ira--fixture",
+      "section_id": "1.9"
+     }
+    ],
+    "modified_by": [
+     {
+      "finding_id": "r-side-monthly",
+      "relation": "supplements"
+     }
+    ],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-inspect",
+    "fingerprint": "fixture-r-inspect",
+    "category": "information_inspection",
+    "subtype": "inspection",
+    "level": "company_obligation",
+    "beneficiaries": [
+     {
+      "party": "Demo Buyer, Inc.",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "3.2"
+       }
+      ]
+     },
+     {
+      "party": "Sample Growth Fund LP",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "3.2"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "3.2"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "The Company shall permit each Major Investor to visit and inspect its properties and books during normal business hours on reasonable notice, except for information the Company reasonably considers a trade secret or subject to attorney-client privilege.",
+     "evidence": {
+      "document_id": "ira--fixture",
+      "section_id": "3.2",
+      "quote": "The Company shall permit each Major Investor to visit and inspect its properties and books during normal business hours on reasonable notice, except for information the Company reasonably considers a trade secret or subject to attorney-client privilege."
+     }
+    },
+    "summary": "Major Investors may visit the company and inspect its books on reasonable notice.",
+    "conditions": [],
+    "thresholds": [],
+    "exceptions": [
+     {
+      "text": "The company may withhold trade secrets and privileged information.",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "3.2"
+       }
+      ]
+     }
+    ],
+    "fields": {},
+    "governing_document": {
+     "document_id": "ira--fixture",
+     "role": "ira",
+     "section_id": "3.2"
+    },
+    "source_spans": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.2"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-prorata",
+    "fingerprint": "fixture-r-prorata",
+    "category": "pro_rata",
+    "subtype": "pro_rata",
+    "level": "company_obligation",
+    "beneficiaries": [
+     {
+      "party": "Demo Buyer, Inc.",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "4.1"
+       }
+      ]
+     },
+     {
+      "party": "Sample Growth Fund LP",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "4.1"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "4.1"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "Each Major Investor may purchase its pro rata share of New Securities the Company proposes to sell, by notice within 20 days after the Company's offer notice. This right ends immediately before the Company's initial public offering.",
+     "evidence": {
+      "document_id": "ira--fixture",
+      "section_id": "4.1",
+      "quote": "Each Major Investor may purchase its pro rata share of New Securities the Company proposes to sell, by notice within 20 days after the Company's offer notice. This right ends immediately before the Company's initial public offering."
+     }
+    },
+    "summary": "Major Investors may buy their pro rata share of new securities the company proposes to sell.",
+    "conditions": [
+     {
+      "kind": "other",
+      "text": "The investor must respond within 20 days after the company's offer notice.",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "4.1"
+       }
+      ]
+     },
+     {
+      "kind": "timing",
+      "text": "Ends immediately before the company's initial public offering.",
+      "evidence": [
+       {
+        "document_id": "ira--fixture",
+        "section_id": "4.1"
+       }
+      ]
+     }
+    ],
+    "thresholds": [],
+    "exceptions": [],
+    "fields": {},
+    "governing_document": {
+     "document_id": "ira--fixture",
+     "role": "ira",
+     "section_id": "4.1"
+    },
+    "source_spans": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "4.1"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-rofr",
+    "fingerprint": "fixture-r-rofr",
+    "category": "transfer_rofr_cosale",
+    "subtype": "rofr",
+    "level": "class_right",
+    "beneficiaries": [
+     {
+      "party": "Demo Buyer, Inc.",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.1"
+       }
+      ]
+     },
+     {
+      "party": "Sample Growth Fund LP",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.1"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.1"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "If a Key Holder proposes to transfer shares, the Company has a first right to purchase them, and each Major Investor has a secondary right to purchase any shares the Company does not take, on the same terms.",
+     "evidence": {
+      "document_id": "rofr--fixture",
+      "section_id": "2.1",
+      "quote": "If a Key Holder proposes to transfer shares, the Company has a first right to purchase them, and each Major Investor has a secondary right to purchase any shares the Company does not take, on the same terms."
+     }
+    },
+    "summary": "If a key holder proposes to sell shares, the company may buy them first, and Major Investors may buy any shares the company does not take.",
+    "conditions": [],
+    "thresholds": [],
+    "exceptions": [
+     {
+      "text": "Does not apply to estate-planning transfers to family trusts or company repurchases on termination of service.",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.3"
+       }
+      ]
+     }
+    ],
+    "fields": {},
+    "governing_document": {
+     "document_id": "rofr--fixture",
+     "role": "rofr",
+     "section_id": "2.1"
+    },
+    "source_spans": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.1"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-cosale",
+    "fingerprint": "fixture-r-cosale",
+    "category": "transfer_rofr_cosale",
+    "subtype": "co_sale",
+    "level": "class_right",
+    "beneficiaries": [
+     {
+      "party": "Demo Buyer, Inc.",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.2"
+       }
+      ]
+     },
+     {
+      "party": "Sample Growth Fund LP",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.2"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.2"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "If shares are not purchased under Section 2.1, each Major Investor may participate in the Key Holder's sale on a pro rata basis on the same terms.",
+     "evidence": {
+      "document_id": "rofr--fixture",
+      "section_id": "2.2",
+      "quote": "If shares are not purchased under Section 2.1, each Major Investor may participate in the Key Holder's sale on a pro rata basis on the same terms."
+     }
+    },
+    "summary": "If shares are not bought under the first refusal right, Major Investors may sell alongside the key holder on the same terms.",
+    "conditions": [],
+    "thresholds": [],
+    "exceptions": [
+     {
+      "text": "Does not apply to estate-planning transfers or company repurchases on termination of service.",
+      "evidence": [
+       {
+        "document_id": "rofr--fixture",
+        "section_id": "2.3"
+       }
+      ]
+     }
+    ],
+    "fields": {},
+    "governing_document": {
+     "document_id": "rofr--fixture",
+     "role": "rofr",
+     "section_id": "2.2"
+    },
+    "source_spans": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.2"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-drag",
+    "fingerprint": "fixture-r-drag",
+    "category": "drag_along",
+    "subtype": "drag_along",
+    "level": "threshold_conditioned",
+    "beneficiaries": [
+     {
+      "party": "The Board, the Requisite Preferred Holders and the holders of employee-held Common Stock, acting together",
+      "kind": "approval_holders",
+      "evidence": [
+       {
+        "document_id": "voting--fixture",
+        "section_id": "3.1"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [],
+    "operative_rule": {
+     "text": "If the Board, the Requisite Preferred Holders and the holders of a majority of the Common Stock then held by employees approve a Sale of the Company, each stockholder party shall vote in favour of the sale, refrain from exercising appraisal rights, and, if the sale is structured as a stock sale, sell its shares on the same terms as the other holders of its class.",
+     "evidence": {
+      "document_id": "voting--fixture",
+      "section_id": "3.1",
+      "quote": "If the Board, the Requisite Preferred Holders and the holders of a majority of the Common Stock then held by employees approve a Sale of the Company, each stockholder party shall vote in favour of the sale, refrain from exercising appraisal rights, and, if the sale is structured as a stock sale, sell its shares on the same terms as the other holders of its class."
+     }
+    },
+    "summary": "An approved sale of the company binds every stockholder party to vote for and participate in it.",
+    "conditions": [
+     {
+      "kind": "other",
+      "text": "Stockholders' liability is several and capped at the consideration each receives.",
+      "evidence": [
+       {
+        "document_id": "voting--fixture",
+        "section_id": "3.3"
+       }
+      ]
+     }
+    ],
+    "thresholds": [],
+    "exceptions": [],
+    "fields": {
+     "drag_along": {
+      "triggering_approvals": [
+       {
+        "item": "a",
+        "approving_body": "Board of Directors",
+        "value": null,
+        "measure": null,
+        "comparator": null,
+        "basis": "vote standard not stated",
+        "source": "clause",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.1"
+         }
+        ]
+       },
+       {
+        "item": "b",
+        "approving_body": "Holders of Series A-2 Preferred Stock (the Requisite Preferred Holders)",
+        "security_class": "Series A-2 Preferred",
+        "value": "majority",
+        "measure": "outstanding shares",
+        "comparator": "at_least",
+        "basis": "separate class",
+        "source": "definition",
+        "evidence": [
+         {
+          "document_id": "charter--fixture",
+          "section_id": "4.9"
+         }
+        ]
+       },
+       {
+        "item": "c",
+        "approving_body": "Holders of Common Stock then held by employees",
+        "security_class": "Common",
+        "value": "majority",
+        "measure": "shares then held",
+        "comparator": "at_least",
+        "basis": "separate class",
+        "source": "clause",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.1"
+         }
+        ]
+       }
+      ],
+      "covered_transactions": [
+       {
+        "term": "Sale of the Company",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.2"
+         }
+        ],
+        "definition": {
+         "text": "A merger, a sale of all or substantially all assets, or a transfer of more than 50% of the company's voting power.",
+         "items": [],
+         "evidence": [
+          {
+           "document_id": "voting--fixture",
+           "section_id": "3.2"
+          }
+         ]
+        }
+       }
+      ],
+      "bound_stockholders": [
+       {
+        "party": "Every stockholder that is a party to the Voting Agreement",
+        "kind": "all_holders",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.1"
+         }
+        ]
+       }
+      ],
+      "obligations": [
+       {
+        "text": "Vote in favour of the sale and refrain from exercising appraisal rights.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.1"
+         }
+        ],
+        "kind": "vote_in_favor"
+       },
+       {
+        "text": "In a stock sale, sell shares on the same terms as other holders of the same class.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.1"
+         }
+        ],
+        "kind": "transfer_or_deposit"
+       },
+       {
+        "text": "Sign the transaction documents and deliver share certificates or transfer instruments.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.4"
+         }
+        ],
+        "kind": "execute_documents"
+       }
+      ],
+      "conditions": [],
+      "limitations": [
+       {
+        "text": "A stockholder gives representations only about its own title and authority.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.3"
+         }
+        ],
+        "items": [],
+        "via": "voting:3.3"
+       },
+       {
+        "text": "Each stockholder's liability is several, not joint, and capped at the consideration it receives.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.3"
+         }
+        ],
+        "items": [],
+        "via": "voting:3.3"
+       },
+       {
+        "text": "Sale proceeds must be allocated as the Certificate of Incorporation provides.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.3"
+         }
+        ],
+        "items": [],
+        "via": "voting:3.3"
+       }
+      ],
+      "exceptions": [
+       {
+        "text": "A bona fide financing transaction is not a Sale of the Company.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.2"
+         }
+        ],
+        "via": "voting:3.2"
+       }
+      ],
+      "approval_combination": "all_required"
+     }
+    },
+    "governing_document": {
+     "document_id": "voting--fixture",
+     "role": "voting",
+     "section_id": "3.1"
+    },
+    "source_spans": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "3.1"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [
+     "The Voting Agreement refers to Common Stock “then held by employees” without defining which holders count as employees, so the third approval group cannot be identified from the supplied documents."
+    ],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-side-monthly",
+    "fingerprint": "fixture-r-side-monthly",
+    "category": "side_letter_mfn",
+    "subtype": "management_rights",
+    "level": "company_obligation",
+    "beneficiaries": [
+     {
+      "party": "Sample Growth Fund LP",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "side--fixture",
+        "section_id": "1"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "side--fixture",
+        "section_id": "1"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "Notwithstanding Section 3.1 of the Investors’ Rights Agreement, the Company shall deliver monthly management accounts to Sample Growth Fund LP within 30 days after each month end.",
+     "evidence": {
+      "document_id": "side--fixture",
+      "section_id": "1",
+      "quote": "Notwithstanding Section 3.1 of the Investors’ Rights Agreement, the Company shall deliver monthly management accounts to Sample Growth Fund LP within 30 days after each month end."
+     }
+    },
+    "summary": "Sample Growth Fund LP receives monthly management accounts within 30 days after each month end, in addition to the standard quarterly and annual statements.",
+    "conditions": [
+     {
+      "kind": "timing",
+      "text": "The side letter ends at the earlier of an initial public offering or a sale of the company.",
+      "evidence": [
+       {
+        "document_id": "side--fixture",
+        "section_id": "3"
+       }
+      ]
+     }
+    ],
+    "thresholds": [],
+    "exceptions": [],
+    "fields": {},
+    "governing_document": {
+     "document_id": "side--fixture",
+     "role": "side",
+     "section_id": "1"
+    },
+    "source_spans": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "1"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   },
+   {
+    "id": "r-side-observer",
+    "fingerprint": "fixture-r-side-observer",
+    "category": "side_letter_mfn",
+    "subtype": "board_observer",
+    "level": "company_obligation",
+    "beneficiaries": [
+     {
+      "party": "Sample Growth Fund LP",
+      "kind": "named_investor",
+      "evidence": [
+       {
+        "document_id": "side--fixture",
+        "section_id": "2"
+       }
+      ]
+     }
+    ],
+    "bound_parties": [
+     {
+      "party": "Example Co",
+      "kind": "company",
+      "evidence": [
+       {
+        "document_id": "side--fixture",
+        "section_id": "2"
+       }
+      ]
+     }
+    ],
+    "operative_rule": {
+     "text": "The Company shall invite one representative of Sample Growth Fund LP to attend Board meetings in a non-voting observer capacity, subject to exclusion where necessary to preserve attorney-client privilege or to avoid a conflict of interest.",
+     "evidence": {
+      "document_id": "side--fixture",
+      "section_id": "2",
+      "quote": "The Company shall invite one representative of Sample Growth Fund LP to attend Board meetings in a non-voting observer capacity, subject to exclusion where necessary to preserve attorney-client privilege or to avoid a conflict of interest."
+     }
+    },
+    "summary": "Sample Growth Fund LP may send one non-voting observer to board meetings.",
+    "conditions": [
+     {
+      "kind": "timing",
+      "text": "Ends at the earlier of an initial public offering or a sale of the company.",
+      "evidence": [
+       {
+        "document_id": "side--fixture",
+        "section_id": "3"
+       }
+      ]
+     }
+    ],
+    "thresholds": [],
+    "exceptions": [
+     {
+      "text": "The observer may be excluded to preserve privilege or avoid a conflict of interest.",
+      "evidence": [
+       {
+        "document_id": "side--fixture",
+        "section_id": "2"
+       }
+      ]
+     }
+    ],
+    "fields": {},
+    "governing_document": {
+     "document_id": "side--fixture",
+     "role": "side",
+     "section_id": "2"
+    },
+    "source_spans": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "2"
+     }
+    ],
+    "modified_by": [],
+    "conflicts_with": [],
+    "status": "supported",
+    "review": {
+     "state": "unreviewed"
+    },
+    "uncertainty": [],
+    "assurance_eligible": false
+   }
+  ],
+  "investor_matrix": [
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-liqpref",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-liqpref",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-liqpref",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-antidil",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.5"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-antidil",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.5"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-antidil",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.5"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-protective",
+    "applicability": "conditional_unknown",
+    "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.6"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-protective",
+    "applicability": "conditional_unknown",
+    "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.6"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-protective",
+    "applicability": "conditional_unknown",
+    "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
+    "evidence": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.6"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-board",
+    "applicability": "conditional_unknown",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "1.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-board",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "1.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-board",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "1.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-info",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-info",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-info",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-inspect",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-inspect",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-inspect",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "3.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-prorata",
+    "applicability": "conditional_unknown",
+    "reason": "The investor must respond within 20 days after the company's offer notice.",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "4.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-prorata",
+    "applicability": "conditional_unknown",
+    "reason": "The investor must respond within 20 days after the company's offer notice.",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "4.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-prorata",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "ira--fixture",
+      "section_id": "4.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-rofr",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-rofr",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-rofr",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-cosale",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-cosale",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-cosale",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "rofr--fixture",
+      "section_id": "2.2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-side-monthly",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-side-monthly",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-side-monthly",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "1"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Demo Buyer, Inc.",
+    "finding_id": "r-side-observer",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Sample Growth Fund LP",
+    "finding_id": "r-side-observer",
+    "applicability": "applies",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "2"
+     }
+    ],
+    "role": "beneficiary"
+   },
+   {
+    "investor": "Illustrative Angel LLC",
+    "finding_id": "r-side-observer",
+    "applicability": "does_not_apply",
+    "reason": "",
+    "evidence": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "2"
+     }
+    ],
+    "role": "beneficiary"
+   }
+  ],
+  "interactions": [
+   {
+    "id": "x-1",
+    "kind": "side_letter_override",
+    "intentional": true,
+    "from_finding": "r-side-monthly",
+    "to_finding": "r-info",
+    "explanation": "The side letter supplements the Investors’ Rights Agreement for one investor; the supplied documents do not show whether other Major Investors consented or received equivalent terms.",
+    "evidence": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "1"
+     }
+    ],
+    "status": "supported"
+   }
+  ],
+  "coverage": [
+   {
+    "category": "liquidation_preference",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "anti_dilution",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "information_inspection",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "pro_rata",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "board_governance",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "protective_provisions",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "transfer_rofr_cosale",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "drag_along",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "side_letter_mfn",
+    "state": "found",
+    "documents_searched": [
+     "charter--fixture",
+     "voting--fixture",
+     "ira--fixture",
+     "rofr--fixture",
+     "side--fixture"
+    ]
+   },
+   {
+    "category": "registration",
+    "state": "not_found_in_supplied_documents",
+    "documents_searched": [
+     "ira--fixture"
+    ]
+   }
+  ],
+  "limitations": [
+   "Design fixture: illustrative findings used to build the interface.",
+   "Registration rights were not found in the supplied sections."
+  ],
+  "categories": [
+   "liquidation_preference",
+   "anti_dilution",
+   "information_inspection",
+   "pro_rata",
+   "board_governance",
+   "protective_provisions",
+   "transfer_rofr_cosale",
+   "drag_along",
+   "registration",
+   "side_letter_mfn"
+  ]
+ }
+}
