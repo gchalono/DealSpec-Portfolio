@@ -68,6 +68,8 @@ class LarkspurLegalViewsTests(unittest.TestCase):
                             page.screenshot(path=str(Path(SHOTS) / f"larkspur-{tag}-{page_id}.png"))
 
                     go("ask")
+                    # Wait for the page's data loads to settle; each arrival redraws the form.
+                    page.wait_for_selector('form[data-rx-ask][data-rx-busy="0"]', timeout=20000)
                     prepared = page.locator('[data-rx-cached="1"]')
                     self.assertGreater(prepared.count(), 0)
                     prepared.first.click()

@@ -114,6 +114,12 @@ class InvestorRightsBrowserTests(unittest.TestCase):
     def go(page, page_id):
         page.locator(f'#nav [data-page="{page_id}"]').click()
 
+    @staticmethod
+    def settle_ask(page):
+        # Wait until the packet data the Ask page loads has arrived: each arrival redraws
+        # the form, and typing into a form that is being replaced is lost.
+        expect(page.locator('form[data-rx-ask][data-rx-busy="0"]')).to_have_count(1, timeout=15000)
+
     def test_dashboard_summary_drag_along_and_view_source(self):
         with public_demo() as base, sync_playwright() as p:
             page = self.open(p, base, legal=rights())
@@ -237,6 +243,7 @@ class InvestorRightsBrowserTests(unittest.TestCase):
         with public_demo() as base, sync_playwright() as p:
             page = self.open(p, base, legal=rights(), ask=contract("answer"))
             self.go(page, "ask")
+            self.settle_ask(page)
             expect(page.locator("h1")).to_have_text("Ask DealSpec")
             page.locator("[data-rx-sample]").first.click()
             expect(page.locator("[data-rx-ask-q]")).to_have_value(re.compile("block a sale"))
@@ -257,6 +264,7 @@ class InvestorRightsBrowserTests(unittest.TestCase):
         with public_demo() as base, sync_playwright() as p:
             page = self.open(p, base, legal=rights(), ask=None)
             self.go(page, "ask")
+            self.settle_ask(page)
             page.locator("[data-rx-ask-q]").fill("Who can block a sale?")
             page.locator(".rx-ask-form button[type=submit]").click()
             expect(page.locator('[data-ask-state="unavailable"]')).to_contain_text("does not simulate an answer")
@@ -337,6 +345,7 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             page.locator('[data-rx-action="sale_of_company"]').click()
             expect(page.locator('[data-ai-section="ai-consent-1"]')).to_be_visible()
             self.go(page, "ask")
+            self.settle_ask(page)
             page.locator("[data-rx-ask-q]").fill("Who can block a sale?")
             page.locator(".rx-ask-form button[type=submit]").click()
             answer = page.locator(".rx-answer")
