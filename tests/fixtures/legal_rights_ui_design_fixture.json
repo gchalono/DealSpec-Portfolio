@@ -958,8 +958,8 @@
     "level": "threshold_conditioned",
     "beneficiaries": [
      {
-      "party": "A sale can be required when the Board, the Requisite Preferred Holders and the holders of a majority of employee-held Common Stock all approve it.",
-      "kind": "defined_class",
+      "party": "The Board, the Requisite Preferred Holders and the holders of employee-held Common Stock, acting together",
+      "kind": "approval_holders",
       "evidence": [
        {
         "document_id": "voting--fixture",
@@ -996,7 +996,13 @@
      "drag_along": {
       "triggering_approvals": [
        {
-        "party": "The Board of Directors.",
+        "item": "a",
+        "approving_body": "Board of Directors",
+        "value": null,
+        "measure": null,
+        "comparator": null,
+        "basis": "vote standard not stated",
+        "source": "clause",
         "evidence": [
          {
           "document_id": "voting--fixture",
@@ -1005,7 +1011,14 @@
         ]
        },
        {
-        "party": "Holders of a majority of the outstanding Series A-2 Preferred Stock, voting as a separate class (the Requisite Preferred Holders).",
+        "item": "b",
+        "approving_body": "Holders of Series A-2 Preferred Stock (the Requisite Preferred Holders)",
+        "security_class": "Series A-2 Preferred",
+        "value": "majority",
+        "measure": "outstanding shares",
+        "comparator": "at_least",
+        "basis": "separate class",
+        "source": "definition",
         "evidence": [
          {
           "document_id": "charter--fixture",
@@ -1014,7 +1027,14 @@
         ]
        },
        {
-        "party": "Holders of a majority of the Common Stock then held by employees.",
+        "item": "c",
+        "approving_body": "Holders of Common Stock then held by employees",
+        "security_class": "Common",
+        "value": "majority",
+        "measure": "shares then held",
+        "comparator": "at_least",
+        "basis": "separate class",
+        "source": "clause",
         "evidence": [
          {
           "document_id": "voting--fixture",
@@ -1025,27 +1045,29 @@
       ],
       "covered_transactions": [
        {
-        "text": "A merger, a sale of all or substantially all assets, or a transfer of more than 50% of the company's voting power.",
+        "term": "Sale of the Company",
         "evidence": [
          {
           "document_id": "voting--fixture",
           "section_id": "3.2"
          }
-        ]
-       },
-       {
-        "text": "A bona fide financing transaction is not covered.",
-        "evidence": [
-         {
-          "document_id": "voting--fixture",
-          "section_id": "3.2"
-         }
-        ]
+        ],
+        "definition": {
+         "text": "A merger, a sale of all or substantially all assets, or a transfer of more than 50% of the company's voting power.",
+         "items": [],
+         "evidence": [
+          {
+           "document_id": "voting--fixture",
+           "section_id": "3.2"
+          }
+         ]
+        }
        }
       ],
       "bound_stockholders": [
        {
-        "text": "Every stockholder that is a party to the Voting Agreement.",
+        "party": "Every stockholder that is a party to the Voting Agreement",
+        "kind": "all_holders",
         "evidence": [
          {
           "document_id": "voting--fixture",
@@ -1062,7 +1084,8 @@
           "document_id": "voting--fixture",
           "section_id": "3.1"
          }
-        ]
+        ],
+        "kind": "vote_in_favor"
        },
        {
         "text": "In a stock sale, sell shares on the same terms as other holders of the same class.",
@@ -1071,7 +1094,8 @@
           "document_id": "voting--fixture",
           "section_id": "3.1"
          }
-        ]
+        ],
+        "kind": "transfer_or_deposit"
        },
        {
         "text": "Sign the transaction documents and deliver share certificates or transfer instruments.",
@@ -1080,7 +1104,8 @@
           "document_id": "voting--fixture",
           "section_id": "3.4"
          }
-        ]
+        ],
+        "kind": "execute_documents"
        }
       ],
       "conditions": [],
@@ -1092,7 +1117,9 @@
           "document_id": "voting--fixture",
           "section_id": "3.3"
          }
-        ]
+        ],
+        "items": [],
+        "via": "voting:3.3"
        },
        {
         "text": "Each stockholder's liability is several, not joint, and capped at the consideration it receives.",
@@ -1101,7 +1128,9 @@
           "document_id": "voting--fixture",
           "section_id": "3.3"
          }
-        ]
+        ],
+        "items": [],
+        "via": "voting:3.3"
        },
        {
         "text": "Sale proceeds must be allocated as the Certificate of Incorporation provides.",
@@ -1110,10 +1139,24 @@
           "document_id": "voting--fixture",
           "section_id": "3.3"
          }
-        ]
+        ],
+        "items": [],
+        "via": "voting:3.3"
        }
       ],
-      "exceptions": []
+      "exceptions": [
+       {
+        "text": "A bona fide financing transaction is not a Sale of the Company.",
+        "evidence": [
+         {
+          "document_id": "voting--fixture",
+          "section_id": "3.2"
+         }
+        ],
+        "via": "voting:3.2"
+       }
+      ],
+      "approval_combination": "all_required"
      }
     },
     "governing_document": {
@@ -1308,7 +1351,8 @@
       "document_id": "charter--fixture",
       "section_id": "4.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1320,7 +1364,8 @@
       "document_id": "charter--fixture",
       "section_id": "4.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
@@ -1332,7 +1377,8 @@
       "document_id": "charter--fixture",
       "section_id": "4.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
@@ -1344,7 +1390,8 @@
       "document_id": "charter--fixture",
       "section_id": "4.5"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1356,7 +1403,8 @@
       "document_id": "charter--fixture",
       "section_id": "4.5"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
@@ -1368,79 +1416,86 @@
       "document_id": "charter--fixture",
       "section_id": "4.5"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
     "finding_id": "r-protective",
-    "applicability": "conditional",
+    "applicability": "conditional_unknown",
     "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
     "evidence": [
      {
       "document_id": "charter--fixture",
       "section_id": "4.6"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
     "finding_id": "r-protective",
-    "applicability": "conditional",
+    "applicability": "conditional_unknown",
     "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
     "evidence": [
      {
       "document_id": "charter--fixture",
       "section_id": "4.6"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-protective",
-    "applicability": "conditional",
+    "applicability": "conditional_unknown",
     "reason": "Applies only while at least 1,000,000 shares of Series A-2 Preferred Stock remain outstanding.",
     "evidence": [
      {
       "document_id": "charter--fixture",
       "section_id": "4.6"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
     "finding_id": "r-board",
-    "applicability": "conditional",
+    "applicability": "conditional_unknown",
     "reason": "",
     "evidence": [
      {
       "document_id": "voting--fixture",
       "section_id": "1.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
     "finding_id": "r-board",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "voting--fixture",
       "section_id": "1.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-board",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "voting--fixture",
       "section_id": "1.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
@@ -1452,7 +1507,8 @@
       "document_id": "ira--fixture",
       "section_id": "3.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1464,19 +1520,21 @@
       "document_id": "ira--fixture",
       "section_id": "3.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-info",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "ira--fixture",
       "section_id": "3.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
@@ -1488,7 +1546,8 @@
       "document_id": "ira--fixture",
       "section_id": "3.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1500,55 +1559,60 @@
       "document_id": "ira--fixture",
       "section_id": "3.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-inspect",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "ira--fixture",
       "section_id": "3.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
     "finding_id": "r-prorata",
-    "applicability": "conditional",
+    "applicability": "conditional_unknown",
     "reason": "The investor must respond within 20 days after the company's offer notice.",
     "evidence": [
      {
       "document_id": "ira--fixture",
       "section_id": "4.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
     "finding_id": "r-prorata",
-    "applicability": "conditional",
+    "applicability": "conditional_unknown",
     "reason": "The investor must respond within 20 days after the company's offer notice.",
     "evidence": [
      {
       "document_id": "ira--fixture",
       "section_id": "4.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-prorata",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "ira--fixture",
       "section_id": "4.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
@@ -1560,7 +1624,8 @@
       "document_id": "rofr--fixture",
       "section_id": "2.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1572,19 +1637,21 @@
       "document_id": "rofr--fixture",
       "section_id": "2.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-rofr",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "rofr--fixture",
       "section_id": "2.1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
@@ -1596,7 +1663,8 @@
       "document_id": "rofr--fixture",
       "section_id": "2.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1608,31 +1676,34 @@
       "document_id": "rofr--fixture",
       "section_id": "2.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-cosale",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "rofr--fixture",
       "section_id": "2.2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
     "finding_id": "r-side-monthly",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "side--fixture",
       "section_id": "1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1644,31 +1715,34 @@
       "document_id": "side--fixture",
       "section_id": "1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-side-monthly",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "side--fixture",
       "section_id": "1"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Demo Buyer, Inc.",
     "finding_id": "r-side-observer",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "side--fixture",
       "section_id": "2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Sample Growth Fund LP",
@@ -1680,19 +1754,21 @@
       "document_id": "side--fixture",
       "section_id": "2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    },
    {
     "investor": "Illustrative Angel LLC",
     "finding_id": "r-side-observer",
-    "applicability": "not_applicable",
+    "applicability": "does_not_apply",
     "reason": "",
     "evidence": [
      {
       "document_id": "side--fixture",
       "section_id": "2"
      }
-    ]
+    ],
+    "role": "beneficiary"
    }
   ],
   "interactions": [
@@ -1715,7 +1791,7 @@
   "coverage": [
    {
     "category": "liquidation_preference",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1726,7 +1802,7 @@
    },
    {
     "category": "anti_dilution",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1737,7 +1813,7 @@
    },
    {
     "category": "information_inspection",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1748,7 +1824,7 @@
    },
    {
     "category": "pro_rata",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1759,7 +1835,7 @@
    },
    {
     "category": "board_governance",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1770,7 +1846,7 @@
    },
    {
     "category": "protective_provisions",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1781,7 +1857,7 @@
    },
    {
     "category": "transfer_rofr_cosale",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1792,7 +1868,7 @@
    },
    {
     "category": "drag_along",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1803,7 +1879,7 @@
    },
    {
     "category": "side_letter_mfn",
-    "state": "supported",
+    "state": "found",
     "documents_searched": [
      "charter--fixture",
      "voting--fixture",
@@ -1814,7 +1890,7 @@
    },
    {
     "category": "registration",
-    "state": "missing",
+    "state": "not_found_in_supplied_documents",
     "documents_searched": [
      "ira--fixture"
     ]
@@ -1823,6 +1899,18 @@
   "limitations": [
    "Design fixture: illustrative findings used to build the interface.",
    "Registration rights were not found in the supplied sections."
+  ],
+  "categories": [
+   "liquidation_preference",
+   "anti_dilution",
+   "information_inspection",
+   "pro_rata",
+   "board_governance",
+   "protective_provisions",
+   "transfer_rofr_cosale",
+   "drag_along",
+   "registration",
+   "side_letter_mfn"
   ]
  }
 }

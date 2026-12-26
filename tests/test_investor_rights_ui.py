@@ -13,6 +13,7 @@ from dealspec.vertical.server import DealSpecHTTPServer, PublicDemoWorkspaceRout
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "dealspec" / "vertical" / "static"
 FIXTURE = ROOT / "tests" / "fixtures" / "legal_rights_ui_design_fixture.json"
+CONTRACTS = ROOT / "tests" / "fixtures" / "legal_rights_ui_contract_fixtures.json"
 
 
 class InvestorRightsStaticContractTests(unittest.TestCase):
@@ -43,8 +44,25 @@ class InvestorRightsStaticContractTests(unittest.TestCase):
         self.assertIsNone(cookie)
         self.assertIn(b"dealspec-legal-rights-0.1", body)
         self.assertEqual(len(self.router._sessions), 0)
+        status, cookie, css = self.get("/rights.css")
+        self.assertEqual(status, 200)
+        self.assertIsNone(cookie)
+        self.assertIn(b".rx-", css)
+        self.assertEqual(len(self.router._sessions), 0)
         status, _, html = self.get("/")
         self.assertIn(b'<script src="rights.js"></script><script src="app.js"></script>', html)
+        self.assertIn(b'<link rel="stylesheet" href="rights.css">', html)
+
+    def test_new_analysis_routes_are_not_simulated_by_the_server(self):
+        # History, consent and question answering belong to the analysis workstream.
+        # Until it serves them, the public demo must not answer with placeholder data.
+        self.get("/api/snapshot")
+        for path in ("/api/rights-history", "/api/consent-analysis"):
+            status, _, body = self.get(path)
+            if status == 200:
+                self.assertNotEqual(json.loads(body).get("fixture"), True, path)
+            else:
+                self.assertIn(status, (403, 404, 405), path)
 
     def test_public_rights_route_is_absent_or_real_analysis(self):
         # Before the rights analysis route is allow-listed for the public demo the
@@ -65,11 +83,11 @@ class InvestorRightsSourceGuardTests(unittest.TestCase):
 
     def test_labels_use_plain_language_questions(self):
         for label in (
-            "Who can require a sale?",
+            "Who can trigger a sale?",
             "Whose approval is required?",
-            "Which stockholders must participate?",
+            "Which stockholders are bound?",
             "Which transactions are covered?",
-            "What must participating stockholders do?",
+            "What must participating holders do?",
             "Important conditions and exceptions",
             "Supporting contractual provisions",
             "Transaction Rights Summary",
@@ -82,6 +100,9 @@ class InvestorRightsSourceGuardTests(unittest.TestCase):
         self.assertIn("Design fixture", self.js)
         self.assertIn("Rights analysis pending", self.js)
         self.assertIn("Not enough traceable evidence to answer this.", self.js)
+        self.assertIn("Deterministic demonstration", self.js)
+        self.assertIn("DealSpec does not simulate an answer", self.js)
+        self.assertIn("Silence is not treated as termination", self.js)
 
     def test_design_fixture_is_labelled_and_not_served(self):
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -102,10 +123,21 @@ class InvestorRightsSourceGuardTests(unittest.TestCase):
                 for item in finding[key]:
                     self.assertTrue(item["evidence"], (finding["id"], key))
             for values in (finding["fields"].get("drag_along") or {}).values():
-                for item in values:
+                for item in values if isinstance(values, list) else []:
                     self.assertTrue(item["evidence"], finding["id"])
         for interaction in lr["interactions"]:
             self.assertTrue(interaction["evidence"])
+
+
+    def test_contract_fixtures_are_labelled_and_answers_are_not_live(self):
+        contracts = json.loads(CONTRACTS.read_text(encoding="utf-8"))
+        for key in ("rights_history", "consent_analysis", "answer"):
+            self.assertIs(contracts[key]["fixture"], True, key)
+        self.assertNotEqual(contracts["answer"]["mode"], "live_model")
+        self.assertNotIn("legal_rights_ui_contract_fixtures", self.js)
+        for event in contracts["rights_history"]["events"]:
+            if event["change"] == "terminated" and event["basis"] == "absence_only":
+                self.assertFalse(event["evidence"])  # exercised: must render as indeterminate
 
 
 if __name__ == "__main__":
