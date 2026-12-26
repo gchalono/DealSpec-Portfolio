@@ -78,3 +78,18 @@ The code-level review supports a synthetic-only portfolio release. Deployment an
 - The integrated public portfolio JavaScript was checked for the private endpoint path and contains no `/api/issuance-calculation` call or proxy URL. Its synthetic fallback remains independent.
 
 No code or candidate branch was modified during this acceptance. No authentic documents were used.
+
+
+## Final successor review — PR #8
+
+**Overall: CONDITIONAL PASS.** Code acceptance is **PASS** for the synthetic-only portfolio demonstration. Live deployment acceptance is **not yet established**; this review did not deploy or test a live Render service.
+
+- Exact successor: commit `b225d6522de2340f7c41f0afff6a9e720983b71d`; tree `863ddc590552b8acc1b7fff2b1c06488f9087891`. Independently confirmed from GitHub commit metadata; PR #8 is open and based on the earlier integrated candidate `d5a7a8d...`.
+- Full validation run 51874321021 and Chromium run 51874320971 both completed successfully with this exact head SHA. The full-run log records the exact commit and tree, reports 28 tests passing, 8 browser regressions passing with no skips, and the complete browser journey passing. Browser workflow logs also show success. Artifacts include validation logs and screenshots, with 14-day retention.
+- Mobile navigation changes let menu and close controls work before `report` is loaded, keep `aria-expanded` synchronized, close the menu on route navigation, and let Escape close and restore focus. The keyboard regression checks Enter open, Escape close/focus restore, close button, and keyboard route selection. Mobile width regression checks no horizontal overflow.
+- Assertions were corrected to match real async UI state and exact public session behavior: candidate IDs are checked after the evidence inspector updates; missing inputs must show a not-saved error and leave the result empty; saved schedule reads without a session assert 403; source revision is tested after saving a schedule and must show historical status.
+- The replacement of the old weak browser session probe does not remove isolation coverage: the integrated PR #6 HTTP regression still checks two visitors remain isolated through source revision, and the integrated suite log shows both that test and capacity enforcement passing.
+- Synthetic disclosures, review-only/non-assurance assertions, route boundaries, and public/private separation remain covered. PR #8 does not change server routes; the public portfolio JS still has no private issuance API call or proxy.
+- No code, product branch, merge, or deployment was performed during this independent review.
+
+No new code blocker identified. Live Render build/health/browser verification remains the sole deployment acceptance gate before public launch.
