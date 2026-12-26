@@ -65,13 +65,13 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 denied=page.evaluate("fetch('/api/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({documents:{}})}).then(r=>r.status)")
                 self.assertEqual(denied,403)
                 page.locator("#open-search").click()
-                page.locator("#command-input").fill("Document evidence")
+                page.locator("#command-input").fill("Documents")
                 page.locator("#command-input").press("Enter")
-                expect(page.locator("#crumb")).to_have_text("Document evidence")
+                expect(page.locator("#crumb")).to_have_text("Documents")
                 page.locator('#nav [data-page="overview"]').click()
                 page.get_by_role("button",name="Explore Example Deal").click()
                 expect(page.locator("h2").filter(has_text="Fictional schedule candidates")).to_be_visible()
-                expect(page.locator(".schedule-decision")).to_have_count(5)
+                expect(page.locator(".schedule-decision")).to_have_count(20)
                 capture(page,"02-review-workspace.png")
                 first_decision=page.locator(".schedule-decision").first
                 first_decision.select_option("accepted")
@@ -84,27 +84,27 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 page.locator("#run-provisional-schedule").click()
                 expect(page.locator("#provisional-schedule-status")).to_contain_text("Calculation not saved")
                 from scripts.demo_synthetic_financing import scope_binding,select_candidate
-                for row,shares,cash in (("initial","10","20"),("milestone","5","10")):
+                for row,shares,cash in (("initial","4,000,000","5,000,000"),("milestone","2,000,000","2,500,000")):
                     if row=="milestone":page.locator(".schedule-map details").nth(1).locator("summary").click()
-                    select_candidate(page,row,"price","2.01")
+                    select_candidate(page,row,"price","1.25")
                     if row=="initial":
                         selected=page.locator('.schedule-term[data-row="initial"][data-key="price"]').input_value()
                         expect(page.locator("#original-source-evidence")).to_have_attribute("data-candidate-id",selected)
                     select_candidate(page,row,"shares",shares);select_candidate(page,row,"cash",cash)
-                    for key,value in (("issuer","Example Co"),("investor","Demo Buyer, Inc."),("security_class","Series A-2 Preferred Stock"),("financing_round","Series A-2"),("closing_tranche","Initial Closing" if row=="initial" else "Milestone Closing")):
+                    for key,value in (("issuer","Larkspur Robotics, Inc."),("investor","Cobalt Ridge Ventures III, L.P."),("security_class","Series A Preferred Stock"),("financing_round","Series A"),("closing_tranche","Initial Closing" if row=="initial" else "Milestone Closing")):
                         scope_binding(page,row,key,value)
                     page.locator(f'.schedule-assumptions[data-key="{row}"]').fill("Fictional scheduled arithmetic only; no completed transaction inferred.")
                 with page.expect_response(lambda r:r.url.endswith("/api/provisional-schedule-analysis") and r.request.method=="POST") as calculated:
                     page.locator("#run-provisional-schedule").click()
                 self.assertTrue(calculated.value.ok,calculated.value.text())
-                expect(page.locator("#provisional-schedule-result")).to_contain_text("20.1")
+                expect(page.locator("#provisional-schedule-result")).to_contain_text("= 5000000")
                 expect(page.locator("#provisional-schedule-result")).to_contain_text("not verified")
-                expect(page.locator("#provisional-schedule-result")).to_contain_text("10 shares × 2.01 per share")
+                expect(page.locator("#provisional-schedule-result")).to_contain_text("4000000 shares × 1.25 per share")
                 capture(page,"04-calculation-result.png")
                 with page.expect_popup() as popup:page.locator("#provisional-schedule-report").click()
                 report=popup.value
                 expect(report.locator("body")).to_contain_text("CURRENT PROVISIONAL RESULT")
-                expect(report.locator("body")).to_contain_text("Example Co")
+                expect(report.locator("body")).to_contain_text("Larkspur Robotics")
                 capture(report,"05-provisional-report.png")
                 report.close()
                 # A separate cookie jar cannot see this browser's saved schedule.
@@ -123,6 +123,8 @@ class PublicSandboxBrowserTests(unittest.TestCase):
                 self.assertLessEqual(width,390,repr((metrics,overflow)))
                 page.locator('#nav [data-page="overview"]').click()
                 page.locator("#revise-demo-source").click()
+                # Wait for the revision round trip (the whole packet is re-ingested) before navigating.
+                expect(page.locator(".toast")).to_contain_text("Synthetic source revised",timeout=15000)
                 page.locator('#nav [data-page="packet-analysis"]').click()
                 expect(page.locator("#provisional-schedule-result")).to_contain_text("Historical after source revision",timeout=5000)
                 capture(page,"07-historical-after-revision.png")
