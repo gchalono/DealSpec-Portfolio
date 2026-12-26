@@ -134,7 +134,7 @@ def _doc_targets(text, investors):
     low = text.casefold().replace("’", "'")
     roles = {r for k, r in L.DOC_ALIASES.items() if k in low}
     side = {n for n in investors if n in text} if "side letter" in low or "letter agreement" in low else set()
-    sections = set(re.findall(r"Sections? (\d+(?:\.\d+)*)", text))
+    sections = set(re.findall(r"Sections? ((?:[A-Z]\.)?\d+(?:\.\d+)*)", text))
     return roles, side, sections
 
 

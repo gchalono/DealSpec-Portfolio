@@ -1070,5 +1070,43 @@ class RoundScopedAnalysisTests(unittest.TestCase):
             workspace_answer(self.report, {"question": "Drag-along?", "snapshot_id": "s1", "round_id": "nope"})
 
 
+class DraftingConventionTests(unittest.TestCase):
+    """Drafting forms used by the canonical packet conventions (lettered charter parts, unenumerated approver lists,
+    'as if it were a Major Investor' side letters). Text below is test-only."""
+
+    def one(self, doc_id, role, text, *extra):
+        return L.analyze_documents([*extra, ingest_document(doc_id, {"role": role, "format": "text", "content": text})])
+
+    def test_lettered_charter_labels(self):
+        out = self.one("charter", "charter", "B.3.3 Protective Provisions. So long as at least 1,000,000 shares of Series A Preferred Stock "
+                       "remain outstanding, the Company shall not, without the written consent of the Requisite Holders, "
+                       "(a) liquidate or dissolve the Company.\n"
+                       "B.6 \"Requisite Holders\" means the holders of at least a majority of the outstanding Series A Preferred Stock.\n")
+        f = finding(out, "charter:B.3.3:consent_right")
+        self.assertEqual(f["status"], "supported", f["uncertainty"])
+
+    def test_unenumerated_drag_approvers_are_each_required(self):
+        out = self.one("voting", "voting", "[4.1] Drag-Along. If the Board, the Requisite Holders and the holders of a majority of the shares "
+                       "of Common Stock then held by the Key Holders approve a Sale of the Company, each Stockholder shall vote in favor "
+                       "of the Sale of the Company, execute and deliver all related documentation and refrain from exercising any "
+                       "appraisal rights.\n")
+        drag = finding(out, "voting:4.1:drag_along")["fields"]["drag_along"]
+        self.assertEqual([a["approving_body"] for a in drag["triggering_approvals"]],
+                         ["Board", "Requisite Holders", "holders of Common Stock held by the Key Holders"])
+        self.assertEqual(drag["approval_combination"], "all_required")
+        self.assertEqual([o["kind"] for o in drag["obligations"]], ["vote_in_favor", "execute_documents", "waive_appraisal"])
+
+    def test_as_if_major_investor_side_letter_applies_referenced_right(self):
+        ira = ingest_document("ira", {"role": "ira", "format": "text", "content": texts()["ira"]})
+        out = self.one("side-juniper", "side", "Juniper Strategic Holdings, LLC holds 600,000 Series A Preferred shares.\n"
+                       "[2] Information Rights. Notwithstanding Section 3.1 of the Investors' Rights Agreement, the Company shall deliver to "
+                       "Juniper Strategic Holdings, LLC the information described in Section 3.1 of the Investors' Rights Agreement as if "
+                       "Juniper Strategic Holdings, LLC were a Major Investor.\n", ira)
+        row = cell(out, "Juniper Strategic Holdings, LLC", "ira:3.1:information_rights")
+        self.assertEqual((row["applicability"], row["via"]), ("applies", "side-juniper:2:side_letter_right"))
+        # only the referenced right; other Major Investor rights stay threshold-tested
+        self.assertNotEqual(cell(out, "Juniper Strategic Holdings, LLC", "ira:3.2:inspection_rights")["applicability"], "applies")
+
+
 if __name__ == "__main__":
     unittest.main()

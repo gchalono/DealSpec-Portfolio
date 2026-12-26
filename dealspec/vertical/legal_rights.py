@@ -70,12 +70,12 @@ NUMBER = r"[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+"
 CLASS = r"(?:Series [A-Z][A-Z0-9-]{0,6} Preferred Stock|Preferred Stock|Common Stock|Registrable Securities)"
 WORD_NUM = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "one and one-half": "1.5"}
 
-LABEL = re.compile(r"^\s*(?:\[(?P<b>[A-Za-z0-9][A-Za-z0-9.\-]{0,19})\]|(?:Section\s+)?(?P<n>\d+(?:\.\d+)+)\.?)\s+")
+LABEL = re.compile(r"^\s*(?:\[(?P<b>[A-Za-z0-9][A-Za-z0-9.\-]{0,19})\]|(?:Section\s+)?(?P<n>[A-Z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)\.?)\s+")
 DEFINITION = re.compile(r'[“"](?P<term>[A-Z][^“”"\n]{1,60})[”"]\s+(?:shall\s+mean|means)\s+(?P<body>[^\n]{1,600}?)(?=\.(?:\s|$)|$)')
 PAREN_DEFINITION = re.compile(r'\((?:together,\s+|each,\s+|collectively,\s+)?the\s+[“"](?P<term>[A-Z][^“”"\n]{1,60})[”"]\)')
 HOLDING = re.compile(rf"(?P<holder>[A-Z][A-Za-z0-9 &'’.,-]{{1,99}}?) holds (?P<shares>{NUMBER}) (?P<cls>Common|Series [A-Z][A-Z0-9-]{{0,6}} Preferred) shares\b")
 DRAFT = re.compile(r"\b(?:draft|form of|not (?:yet )?executed|unexecuted|not evidence of (?:execution|closing))\b", re.I)
-SECTION_REF = re.compile(r"\bSections?\s+(?P<labels>\d+(?:\.\d+)*(?:\s*(?:,|and|or)\s*\d+(?:\.\d+)*)*)(?:\s+of\s+(?:the|this)\s+(?P<doc>[A-Z][A-Za-z’' -]{2,60}?(?:Agreement|Certificate of Incorporation|Charter)))?")
+SECTION_REF = re.compile(r"\bSections?\s+(?P<labels>(?:[A-Z]\.)?\d+(?:\.\d+)*(?:\s*(?:,|and|or)\s*(?:[A-Z]\.)?\d+(?:\.\d+)*)*)(?:\s+of\s+(?:the|this)\s+(?P<doc>[A-Z][A-Za-z’' -]{2,60}?(?:Agreement|Certificate of Incorporation|Charter)))?")
 DOC_ALIASES = {"investors’ rights agreement": "ira", "investors' rights agreement": "ira",
                "investor rights agreement": "ira", "voting agreement": "voting",
                "certificate of incorporation": "charter", "charter": "charter",
@@ -680,10 +680,26 @@ def _approval_rows(c, segment, seg_offset, packet):
     """Split a multi-party approval trigger into one row per approving body."""
     rows = []
     items = list(ENUMERATED.finditer(segment))
-    pieces = [(m.start("body"), m.end("body"), m["k"]) for m in items] or [(0, len(segment), None)]
+    pieces = [(m.start("body"), m.end("body"), m["k"]) for m in items]
+    if not pieces:
+        # Unenumerated list ("the Board, the Requisite Holders and the holders of ..."): split only
+        # before "the" so that commas inside an approving body are kept.
+        cuts = [0] + [m.end() for m in re.finditer(r",\s*(?:and\s+)?(?=the\b)|\s+and\s+(?=the\b)", segment)]
+        bounds = cuts + [len(segment)]
+        pieces = []
+        for i in range(len(cuts)):
+            end = bounds[i + 1]
+            sep = re.search(r"(?:,\s*(?:and\s+)?|\s+and\s+)$", segment[:end]) if i + 1 < len(cuts) else None
+            pieces.append((cuts[i], sep.start() if sep else end, None))
     for a, b, k in pieces:
         piece = segment[a:b]
         found = _thresholds(c, seg_offset + a, piece, packet)
+        hm = re.search(r"(?:then )?held by (?:the )?(?P<who>Key Holders|Founders|Investors|Major Investors)", piece)
+        if hm:
+            for r in found:
+                r["held_by"] = hm["who"]
+                r["approving_body"] = f"{r['approving_body']} held by the {hm['who']}"
+                r["evidence"] = c.span(seg_offset + a, seg_offset + a + hm.end())
         bm = BOARD_APPROVAL.search(piece)
         if bm and not found:
             row = {"approving_body": "Board", "measure": "board approval", "value": None, "comparator": None,
@@ -723,6 +739,8 @@ def _recognise_drag(c, packet):
             drag["approval_combination"] = "any_sufficient"
         elif len(drag["triggering_approvals"]) == 1:
             drag["approval_combination"] = "single"
+        elif len(drag["triggering_approvals"]) > 1 and not re.search(r"\bor\b", seg) and re.search(r"\band\b", seg):
+            drag["approval_combination"] = "all_required"
         pm = PAREN_DEFINITION.search(seg)
         if pm:
             drag["triggering_party_label"] = _f(pm["term"], c.span(m.start("seg") + pm.start(), m.start("seg") + pm.end()))
@@ -737,12 +755,13 @@ def _recognise_drag(c, packet):
         f["bound_parties"].append({"party": bm["who"], "kind": "all_holders" if bm["who"] == "Stockholder" else "defined_class",
                                    "evidence": c.match_span(bm)})
         break
-    for pat, key in ((r"shall vote all of its shares in favor of [^,]+", "vote_in_favor"),
+    shall = re.search(r"\bshall\b", t)
+    for pat, key in ((r"(?:shall )?vote (?:all of )?(?:its|their) shares in favor of [^,;]+|(?:shall )?vote in favor of [^,;]+", "vote_in_favor"),
                      (r"shall vote (?:all of )?its shares[^,;]*(?:against|opposing)[^,;]+", "vote_against_competing"),
-                     (r"shall execute and deliver[^,]+", "execute_documents"),
-                     (r"shall (?:refrain from exercising|waive) any dissenters[’'] or appraisal rights", "waive_appraisal"),
+                     (r"(?:shall )?execute and deliver[^,;]+?(?=,| and refrain|;|\.|$)", "execute_documents"),
+                     (r"(?:shall )?(?:refrain from exercising|waive) any (?:dissenters[’'] (?:or|and) )?appraisal rights", "waive_appraisal"),
                      (r"shall (?:not )?(?:deposit|transfer) [^,]+", "transfer_or_deposit")):
-        for om in re.finditer(pat, t):
+        for om in (re.compile(pat).finditer(t, shall.start()) if shall else ()):
             drag["obligations"].append({"kind": key, "text": om.group(0), "evidence": c.match_span(om)})
     for e in f["exceptions"]:
         drag["exceptions"].append(e)
@@ -784,7 +803,7 @@ def _recognise_side_letter(c, packet):
     if re.search(r"\bbetween\b.+\bin connection with\b", t):
         return []  # recital naming the parties; used for counterparty identification only
     named = [b for b in _beneficiaries(c, packet) if b["kind"] == "named_investor"]
-    affects = ("information_inspection" if re.search(r"financial statements|management accounts|inspect", t)
+    affects = ("information_inspection" if re.search(r"financial statements|management accounts|inspect|[Ii]nformation [Rr]ights|information described in", t)
                else "board_governance" if re.search(r"observer|director|Board", t)
                else "pro_rata" if re.search(r"pro rata|New Securities", t)
                else "registration" if re.search(r"registration", t, re.I)
@@ -792,6 +811,9 @@ def _recognise_side_letter(c, packet):
     f = _new(c, "side_letter_mfn", "side_letter_right", "investor_specific", packet)
     f["beneficiaries"] = named[:1]
     f["fields"]["affects_category"] = _f(affects, c.whole())
+    am = re.search(r"as (?:if|though) (?P<who>[A-Z][A-Za-z0-9 &'’.,-]{1,99}?) (?:were|was) an? (?P<status>Major Investor|Holder|Investor)\b", t)
+    if am:
+        f["fields"]["as_if_status"] = _f(am["status"], c.match_span(am))
     for m in TIMING.finditer(t):
         f["fields"]["timing"] = _f({"days": int(m["days"]), "period": m["period"]}, c.match_span(m))
     m = re.search(r"up to (?P<pct>\d+%) of its pro rata share", t)
@@ -1458,6 +1480,27 @@ def _matrix(findings, raw, packet):
     return rows
 
 
+def _apply_as_if_status(findings, matrix, interactions):
+    """A side letter that provides a referenced right "as if <investor> were a Major Investor" makes
+    that referenced right apply to the investor, citing the side letter. Only express, linked grants count."""
+    by_id = {f["id"]: f for f in findings}
+    for f in findings:
+        st = f["fields"].get("as_if_status")
+        if not st or f["status"] == "missing" or not f["beneficiaries"]:
+            continue
+        inv = f["beneficiaries"][0]["party"]
+        targets = {i["to_finding"] for i in interactions
+                   if i["from_finding"] == f["id"] and i["kind"] in ("side_letter_override", "cross_reference", "amendment") and i["to_finding"]}
+        for row in matrix:
+            if row["investor"] == inv and row["finding_id"] in targets and row["applicability"] != "applies" \
+                    and any(b["party"] == st["value"] for b in by_id[row["finding_id"]]["beneficiaries"]):
+                row["applicability"] = "applies"
+                row["reason"] = (f"Provided by side letter {f['governing_document']['label']} as if {inv} were a {st['value']}"
+                                 f" (otherwise: {row['reason']})")
+                row["evidence"] = [st["evidence"], *row["evidence"]]
+                row["via"] = f["id"]
+
+
 # --------------------------------------------------------------------- entry
 
 def analyze_documents(documents, reviews=None, snapshot_id=None):
@@ -1514,6 +1557,7 @@ def analyze_documents(documents, reviews=None, snapshot_id=None):
         h = packet.holdings.get(name) or []
         investors.append({"name": name, "holdings": h, "holdings_state": "stated" if h else "missing"})
     matrix = _matrix(findings[:len(raw)], raw, packet)
+    _apply_as_if_status(findings, matrix, interactions)
     counts = {s: sum(1 for f in findings if f["status"] == s) for s in STATUSES}
     counts["human_reviewed"] = sum(1 for f in findings if f["review"]["state"] == "human_reviewed")
     counts["review_stale"] = sum(1 for f in findings if f["review"]["state"] == "review_stale")
