@@ -20,6 +20,7 @@
   const HISTORY_SCHEMA='dealspec-rights-history-0.1';
   const CONSENT_SCHEMA='dealspec-consent-analysis-0.1';
   const ANSWER_SCHEMA='dealspec-legal-answer-0.1';
+  const AI_SCHEMA='dealspec-ai-legal-analysis-0.1',AI_ENDPOINT='/api/ai-legal-analysis',SUGGEST_ENDPOINT='/api/ask-suggestions';
   const ENDPOINT='/api/legal-rights',HISTORY_ENDPOINT='/api/rights-history',CONSENT_ENDPOINT='/api/consent-analysis',ASK_ENDPOINT='/api/ask';
   const PAGES=[['rights','Investor Rights'],['rights-compare','Compare Investors'],['rights-history','Rights History'],['consents','Approvals & Consents'],['ask','Ask DealSpec']];
 
@@ -47,8 +48,9 @@
   const ROLE_NAME={charter:'Certificate of incorporation',spa:'Stock purchase agreement',ira:'Investors’ rights agreement',voting:'Voting agreement',rofr:'Right of first refusal and co-sale agreement',side:'Side letter',consent:'Stockholder consent',ic:'Investment committee record',other:'Supporting document'};
   const COVERAGE={found:'Found',not_found_in_supplied_documents:'Not found in the supplied documents',expected_document_not_supplied:'Expected document not supplied'};
   const DRAG_FIELDS=[['initiators','Who can trigger a sale?'],['approvals','Whose approval is required?'],['bound_holders','Which stockholders are bound?'],['covered_transactions','Which transactions are covered?'],['holder_obligations','What must participating holders do?'],['conditions_exceptions','Important conditions and exceptions'],['supporting_provisions','Supporting contractual provisions']];
-  const COMBINATION={all_required:'All of these approvals are required.',any_sufficient:'Any one of these approvals is sufficient.',single:'This single approval is required.',unclear:'The documents do not make clear whether all of these approvals are required.'};
+  const COMBINATION={none_identified:'No contractual approval was identified in the supplied documents. This is not a finding that no approval is required.',all_required:'All of these approvals are required.',any_sufficient:'Any one of these approvals is sufficient.',single:'This single approval is required.',unclear:'The documents do not make clear whether all of these approvals are required.'};
   const RELATION={same:['Same right','ok'],different:['Different right','info'],investor_specific:['Investor-specific','modeled'],conditional:['Conditional difference','warn'],indeterminate:['Indeterminate','neutral']};
+  const BOUND_LABEL={applies:'Bound by it',does_not_apply:'Not bound',conditional_unknown:'Depends on facts not established'};
   const APPLICABILITY={applies:'Receives',does_not_apply:'Does not receive',conditional_unknown:'Depends on facts not established'};
   const CHANGE={added:['Added','ok'],modified:['Modified','info'],continued:['Continued','neutral'],terminated:['Terminated','block'],waived:['Waived','warn'],indeterminate:['Indeterminate','neutral']};
   const COMPLETENESS={complete:['Analysis complete','ok'],conditional:['Conditional','warn'],unresolved:['Unresolved','block']};
@@ -90,13 +92,13 @@
     const entry=docs.get(ev.document_id);if(!entry)return null;
     if(text(ev.raw_sha256)&&ev.raw_sha256!==entry.doc.raw_sha256)return null;
     const start=Number.isInteger(ev.start)?ev.start:null,end=Number.isInteger(ev.end)?ev.end:null,quote=text(ev.quote)||null;
-    const base={document_id:ev.document_id,start,end,quote,raw_sha256:text(ev.raw_sha256)||null,title:entry.doc.display_name||entry.doc.title||ev.document_id};
+    const base={document_id:ev.document_id,start,end,quote,raw_sha256:text(ev.raw_sha256)||null,title:entry.doc.display_name||entry.doc.title||ev.document_id,short:text(entry.doc.short_title)||shortTitle(entry.doc.display_name||entry.doc.title||ev.document_id),earlier:!!entry.doc.superseded_by,version:text(entry.doc.version_label),clauseHint:typeof ev.label==='string'&&/^[A-Z]?[\d.()a-z]+$/i.test(ev.label.trim())?ev.label.trim():''};
     if(ev.section_id!==undefined&&ev.section_id!==null&&String(ev.section_id)!==''){
       const section=entry.sections.get(String(ev.section_id));if(!section)return null;
       if(quote&&!norm(section.text).includes(norm(quote)))return null;
       const sid=String(ev.section_id);
       // Whole-document sections carry no useful number; label them by the passage quoted instead.
-      const label=/^canonical-text-\d+$/.test(sid)?(quote?'“'+(quote.length>34?quote.slice(0,32).trim()+'…':quote)+'”':'full text'):'§ '+sid;
+      const label=/^canonical-[a-z-]*\d+$/.test(sid)?(quote?'“'+(quote.length>34?quote.slice(0,32).trim()+'…':quote)+'”':'full text'):'§ '+sid;
       return {...base,section_id:sid,label};
     }
     const projection=typeof entry.doc.review_projection?.text==='string'?entry.doc.review_projection.text:typeof entry.doc.text==='string'?entry.doc.text:'';
@@ -157,12 +159,11 @@
     const R=resolver(rep);
     const investors=arr(lr.investors).filter(i=>text(i?.name)).map(i=>({investor_id:i.name,display_name:i.name,classes:[...new Set(arr(i.holdings).map(h=>text(h?.security_class)).filter(Boolean))],holdings_state:text(i.holdings_state)}));
     const investorIds=new Set(investors.map(i=>i.investor_id));
-    const matrix=new Map(),approvers=new Map();
+    const matrix=new Map(),approvers=new Map(),boundRows=new Map();
     for(const row of arr(lr.investor_matrix)){
       if(!investorIds.has(row?.investor)||!row.finding_id)continue;
       const entry={applicability:APPLICABILITY[row.applicability]?row.applicability:'conditional_unknown',reason:text(row.reason),evidence:R.evidence(row.evidence),role:text(row.role)||'beneficiary'};
-      const target=entry.role==='approver'?approvers:matrix;
-      if(entry.role==='bound')continue;
+      const target=entry.role==='approver'?approvers:entry.role==='bound'?boundRows:matrix;
       if(!target.has(row.finding_id))target.set(row.finding_id,new Map());
       target.get(row.finding_id).set(row.investor,entry);
     }
@@ -187,25 +188,29 @@
       const exceptions=R.traced(f.exceptions,itemText,(x,t,ev)=>({kind:'exception',text:t,evidence:ev}));
       const conditioned=f.threshold_conditioned===true||f.level==='threshold_conditioned'||conditions.some(c=>c.kind==='threshold'||c.kind==='condition');
       const status=f.status==='supported'?(conditioned?'conditional':'supported'):ANALYSIS_STATUS[f.status]||'ambiguous';
-      const rows=matrix.get(f.id)||new Map();
+      const boundOnly=!matrix.has(f.id)&&boundRows.has(f.id);
+      const rows=matrix.get(f.id)||boundRows.get(f.id)||new Map();
       const namedIds=beneficiaries.filter(b=>b.kind==='named_investor'&&investorIds.has(b.party)).map(b=>b.party);
-      const holderIds=rows.size?[...rows.entries()].filter(([,v])=>v.applicability==='applies').map(([k])=>k):namedIds;
+      const holderIds=rows.size&&!boundOnly?[...rows.entries()].filter(([,v])=>v.applicability==='applies').map(([k])=>k):namedIds;
       const modifiedBy=arr(f.modified_by).map(mb=>{const other=byId.get(mb?.finding_id);if(!other)return null;const ev=R.evidence(arr(other.source_spans).concat(one(other.operative_rule?.evidence)));if(!ev.length){R.dropped++;return null}return {otherTitle:SUBTYPE_TITLE[other.subtype]||CATEGORY_TITLE[other.category]||'another provision',relation:text(mb.relation).replaceAll('_',' '),scope:text(mb.scope),docTitle:ev[0].title,document_id:ev[0].document_id,evidence:ev}}).filter(Boolean);
       rights.push({
         id:String(f.id??''),category:group,sourceCategory:f.category,subtype:text(f.subtype),level:text(f.level),
         title:SUBTYPE_TITLE[f.subtype]||CATEGORY_TITLE[f.category]||text(f.category_label)||'Investor right',
         summary:text(f.summary),rule,status,beneficiaries,bound,holderIds,holderText:beneficiaries.map(b=>b.party).join('; '),
-        obligations:f.level==='company_obligation'&&rule?[rule]:[],conditions,exceptions,modifiedBy,matrix:rows,approvers:approvers.get(f.id)||new Map(),evidence,
+        boundOnly,obligations:f.level==='company_obligation'&&rule?[rule]:[],conditions,exceptions,modifiedBy,matrix:rows,approvers:approvers.get(f.id)||new Map(),evidence,
         review:REVIEW[f.review?.state]?f.review.state:'unreviewed',reviewer:text(f.review?.reviewer),
-        uncertainty:arr(f.uncertainty).concat(arr(f.missing_fields).map(x=>typeof x==='string'?'Not stated: '+x.replaceAll('_',' '):'')).map(text).filter(Boolean),
+        uncertainty:arr(f.uncertainty).map(u=>typeof u==='string'?readableIds(u):u).concat(arr(f.missing_fields).map(x=>typeof x==='string'?'Not stated: '+x.replaceAll('_',' '):'')).map(text).filter(Boolean),
         round:text(f.round?.label)||text(f.financing_round),effective:effectiveOf(f),
         fields:f.fields&&typeof f.fields==='object'?f.fields:{},
         governing:f.governing_document||null,
         advanced:{finding:f.id,fingerprint:f.fingerprint,level:f.level,status:f.status,governing_document:f.governing_document,review:f.review}
       });
     }
+    // Interaction explanations name findings by internal id; show the right's title and source document instead.
+    const titleOf=new Map(rights.map(r=>[r.id,r.title+' ('+shortTitle(r.evidence[0]?.title||'')+')']));
+    const humanize=t=>t.replace(/[\w.-]+:[\w.-]+:[\w]+(?:#\d+)?/g,id=>titleOf.has(id)?'the '+lower(titleOf.get(id)):readableIds(id));
     const issues=[
-      ...R.traced(lr.interactions,i=>text(i?.explanation),(i,t,ev)=>({kind:ISSUE_KIND[i.kind]?i.kind:'unresolved',text:t,evidence:ev,related:[i.from_finding,i.to_finding].filter(Boolean).map(String)})),
+      ...R.traced(arr(lr.interactions).filter(i=>i?.kind!=='cross_reference'),i=>humanize(text(i?.explanation)),(i,t,ev)=>({kind:ISSUE_KIND[i.kind]?i.kind:'unresolved',text:t,evidence:ev,related:[i.from_finding,i.to_finding].filter(Boolean).map(String)})),
       ...rights.filter(r=>r.status==='ambiguous'||r.status==='disputed').flatMap(r=>r.uncertainty.map(u=>({kind:'uncertainty',text:u,evidence:r.evidence,related:[r.id]})))
     ];
     const dragRight=rights.find(r=>r.sourceCategory==='drag_along');
@@ -233,12 +238,46 @@
     return {...base,state:'available'};
   }
 
+  /* ---------- Readable references inside analysis text ---------- */
+  // Analysis text sometimes names findings by internal id (document:clause:subtype). Show the
+  // document, clause and right instead; ids for documents not in this packet read "another provision".
+  function readableIds(t){
+    const rep=currentReport();const docs=new Map(arr(rep?.documents).map(d=>[d.id,d]));
+    return String(t||'').replace(/\b([a-z0-9][a-z0-9-]*):([A-Za-z0-9.()-]+):([a-z_]+)(?:#\d+)?/g,(m,doc,label,sub)=>{
+      const d=docs.get(doc);if(!d)return 'another provision';
+      const name=text(d.short_title)||shortTitle(d.display_name||d.title||doc);
+      return name+(/^canonical-/.test(label)?'':' § '+label)+' ('+lower(SUBTYPE_TITLE[sub]||CATEGORY_TITLE[sub]||sub.replaceAll('_',' '))+')';
+    });
+  }
+
+  /* ---------- Readable clause labels ---------- */
+  // Clause numbers come from the documents workstream's document view (numbered headings),
+  // matched by the cited quote. Nothing is guessed: without a match the chip names the
+  // document and quotes the passage instead.
+  const clauseIndex={};
+  function clauseOf(e){
+    const rep=currentReport();if(!rep||!e.quote)return null;
+    const c=load('doc:'+e.document_id,'/api/document?id='+encodeURIComponent(e.document_id),rep);
+    if(c.state!=='done'||!c.data||!Array.isArray(c.data.blocks))return null;
+    if(e.raw_sha256&&c.data.revision?.raw_sha256&&c.data.revision.raw_sha256!==e.raw_sha256)return null;
+    const key=e.document_id+'|'+(rep.snapshot_id||'');
+    const idx=clauseIndex[key]||(clauseIndex[key]={secs:new Map(arr(c.data.sections).map(x=>[x.id,x])),blocks:c.data.blocks.map(b=>({sid:b.section_id,t:norm(arr(b.runs).map(r=>r.text).join(' '))}))});
+    const q=norm(e.quote).slice(0,70);if(q.length<8)return null;
+    const hit=idx.blocks.find(b=>b.t.includes(q));const sec=hit&&idx.secs.get(hit.sid);
+    return sec&&text(sec.label)&&sec.kind!=='preamble'?{label:text(sec.label).replace(/,?\s*Section\s+/,' § ').replace(/^ § /,'§ '),heading:text(sec.heading)}:null;
+  }
+  function chipLabel(e){
+    const cl=clauseOf(e);
+    const where=cl?cl.label+(cl.heading&&!/\d\.\d/.test(cl.label)&&cl.heading.length<=40?' ('+cl.heading+')':''):e.section_id&&!/^canonical-/.test(e.section_id)?'§ '+e.section_id:e.clauseHint?'§ '+e.clauseHint:e.label;
+    return {text:e.short+' '+where+(e.earlier?' · earlier version':''),full:e.title+(e.version?' ('+e.version+')':'')+', '+(cl?cl.label+(cl.heading?' — '+cl.heading:''):where)};
+  }
+
   /* ---------- Shared renderers ---------- */
   function citeChips(evidence,show=3,labelled=true){
     const seen=new Set(),out=[];
     for(const e of evidence){const k=e.document_id+'|'+e.section_id+'|'+e.start;if(!seen.has(k)){seen.add(k);out.push(e)}}
     if(!out.length)return labelled?'<div class="rx-chips"><span class="rx-unavailable" role="note">Source unavailable</span></div>':'<span class="rx-unavailable" role="note">Source unavailable</span>';
-    const chip=e=>'<button class="rx-chip rx-source" data-doc="'+esc(e.document_id)+'" data-sec="'+esc(e.section_id)+'"'+(e.start!==null?' data-start="'+e.start+'"':'')+(e.end!==null?' data-end="'+e.end+'"':'')+(e.raw_sha256?' data-raw="'+esc(e.raw_sha256)+'"':'')+(e.quote?' data-quote="'+esc(e.quote)+'"':'')+' aria-label="View source: '+esc(e.title)+', '+esc(e.label)+'">'+esc(shortTitle(e.title))+' '+esc(e.label)+'</button>';
+    const chip=e=>{const l=chipLabel(e);return '<button class="rx-chip rx-source" data-doc="'+esc(e.document_id)+'" data-sec="'+esc(e.section_id)+'"'+(e.start!==null?' data-start="'+e.start+'"':'')+(e.end!==null?' data-end="'+e.end+'"':'')+(e.raw_sha256?' data-raw="'+esc(e.raw_sha256)+'"':'')+(e.quote?' data-quote="'+esc(e.quote)+'"':'')+' title="'+esc(l.full)+'" aria-label="View source: '+esc(l.full)+'">'+esc(l.text)+'</button>'};
     const body=out.slice(0,show).map(chip).join('')+(out.length>show?'<details class="rx-chips-more"><summary>'+(out.length-show)+' more</summary>'+out.slice(show).map(chip).join('')+'</details>':'');
     return labelled?'<div class="rx-chips"><span class="rx-chips-label">Sources</span>'+body+'</div>':'<span class="rx-chips inline">'+body+'</span>';
   }
@@ -267,7 +306,7 @@
     return '<div class="rx-coverage"><h3>What DealSpec looked for</h3><ul>'+m.coverage.map(c=>'<li data-coverage="'+esc(c.state)+'"><span>'+esc(c.label)+'</span>'+tagHtml(COVERAGE[c.state],c.state==='found'?'ok':c.state==='expected_document_not_supplied'?'warn':'neutral')+'</li>').join('')+'</ul><p class="rx-muted">“Not found” reflects the documents supplied; it is not a conclusion that a right does not exist.</p></div>';
   }
   function tech(r){
-    const rows=[['Finding reference',r.id||'—'],['Category',r.sourceCategory],['Type',r.subtype||'—'],['Evidence',r.evidence.map(e=>shortTitle(e.title)+' '+e.label).join('; ')]];
+    const rows=[['Finding reference',r.id||'—'],['Category',r.sourceCategory],['Type',r.subtype||'—'],['Evidence',r.evidence.map(e=>chipLabel(e).full).join('; ')]];
     return '<details class="rx-tech"><summary>Technical details</summary><dl>'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></details>';
   }
   const kindList=(title,items)=>items.length?'<div class="rx-block"><h4>'+title+'</h4><ul>'+items.map(i=>'<li><span class="rx-kind">'+esc(CONDITION_KIND[i.kind]||'Condition')+'</span> '+esc(i.text)+' '+sourceButtons(i.evidence,2)+'</li>').join('')+'</ul></div>':'';
@@ -286,6 +325,43 @@
         (r.review==='human_reviewed'?'<p class="rx-muted">Reviewed by '+esc(r.reviewer||'a reviewer')+' (reviewer identity not authenticated). Review does not make this a verified legal conclusion.</p>':'')+
         tech(r)+
       '</details><div class="rx-sources">'+sourceButtons(r.evidence)+'</div></article>';
+  }
+
+  /* ---------- Provisional AI analysis (dealspec-ai-legal-analysis-0.1) ---------- */
+  /*
+   * Model-written explanations produced and cached by the analysis workstream.
+   * Shown only when the cache matches the served documents (status "available"),
+   * only for sections whose references resolve to this packet's exact document
+   * revisions, and always labelled as provisional AI output, never as verified.
+   */
+  function aiModel(rep){
+    const c=load('ai',AI_ENDPOINT,rep);
+    if(c.state!=='done'||!c.data||c.data.schema!==AI_SCHEMA)return null;
+    const d=c.data;
+    if(d.status!=='available')return {status:text(d.status)||'unavailable',sections:[],dropped:0};
+    const R=resolver(rep);
+    const sections=arr(d.sections).map(x=>{
+      const refs=R.evidence(x?.references);
+      if(!text(x?.explanation)||!refs.length||x.supported===false){R.dropped++;return null}
+      const unc=(Array.isArray(x.uncertainty)?x.uncertainty:[x.uncertainty]).map(u=>text(u)||itemText(u)).filter(Boolean);
+      return {id:String(x.id??''),ui:text(x.ui),topic:text(x.topic),title:text(x.title)||'Analysis',investors:arr(x.investors).map(text).filter(Boolean),round:text(x.round_id),explanation:readableIds(text(x.explanation)),uncertainty:unc.map(readableIds),refs};
+    }).filter(Boolean);
+    return {status:'available',model:text(d.model),generated:text(d.generated_at),disclaimer:text(d.disclaimer),sections,dropped:R.dropped};
+  }
+  const aiOf=(ai,ui,pred)=>ai?.status==='available'?ai.sections.filter(x=>x.ui===ui&&(!pred||pred(x))):[];
+  const aiInvestors=ai=>[...new Set(aiOf(ai,'investors').flatMap(x=>x.investors).concat(aiOf(ai,'compare').flatMap(x=>x.investors)))];
+  const aiTag=()=>'<span class="tag rx-ai-tag">AI analysis · provisional · not legal advice</span>';
+  function aiMeta(ai){return '<p class="rx-ai-meta">'+esc(ai.disclaimer||'AI-generated analysis. Provisional; not legal advice.')+' Written by '+esc(ai.model||'a language model')+(ai.generated?' on '+esc(ai.generated.slice(0,10)):'')+' and stored with the packet; it is not regenerated when this page opens. Check each passage it cites.</p>'}
+  function aiItems(secs,openCount=1){
+    return '<div class="rx-ai-list">'+secs.map((x,i)=>'<details class="rx-ai-item" data-ai-section="'+esc(x.id)+'" data-ai-ui="'+esc(x.ui)+'"'+(i<openCount?' open':'')+'><summary><span>'+esc(x.title)+'</span>'+(x.investors.length&&x.investors.length<4?'<small>'+esc(x.investors.join(' · '))+'</small>':'')+'</summary><p>'+esc(x.explanation)+'</p>'+(x.uncertainty.length?'<p class="rx-ai-unc"><strong>Uncertain:</strong> '+esc(x.uncertainty.join(' '))+'</p>':'')+citeChips(x.refs,4)+'</details>').join('')+'</div>';
+  }
+  function aiBlock(ai,secs,title,intro,openCount=1,id){
+    if(!secs.length)return '';
+    return '<section class="card rx-ai" aria-labelledby="'+esc(id||('rx-ai-'+secs[0].id))+'"><div class="rx-section-head"><div><h2 id="'+esc(id||('rx-ai-'+secs[0].id))+'" tabindex="-1">'+esc(title)+'</h2><p>'+esc(intro)+'</p></div>'+aiTag()+'</div>'+aiMeta(ai)+aiItems(secs,openCount)+'</section>';
+  }
+  function aiNote(ai){
+    if(!ai||ai.status==='available')return ai?.dropped?'<p class="rx-muted rx-dropped">'+plural(ai.dropped,'AI explanation was','AI explanations were')+' left out because '+(ai.dropped===1?'its':'their')+' cited passages could not be found in these documents.</p>':'';
+    return '<p class="rx-muted rx-ai-off" data-ai-status="'+esc(ai.status)+'">AI explanations are not shown: '+(ai.status==='stale'?'they were generated from a different set of documents than the ones loaded now.':'they are not available for this packet.')+'</p>';
   }
 
   /* ---------- Drag-along ---------- */
@@ -317,49 +393,66 @@
     const by=cat=>m.rights.filter(r=>r.category===cat);
     const paras=[];
     const add=(title,html,rs,extra=[])=>{if(html)paras.push('<div class="rx-para"><h3>'+esc(title)+'</h3><p>'+html+'</p>'+citeChips(rs.flatMap(r=>r.evidence).concat(extra))+'</div>')};
+    // Supplied summaries, de-duplicated; template sentences that only say a beneficiary is not established add nothing and are counted instead.
+    const informative=r=>r.summary&&!/beneficiary not established/i.test(r.summary);
+    const summaries=(rs,max)=>[...new Set(rs.filter(informative).map(r=>sentence(r.summary)))].slice(0,max).map(esc).join(' ');
+    const tally=rs=>{const c=new Map();for(const r of rs)c.set(r.title,(c.get(r.title)||0)+1);return listJoin([...c].map(([t,n])=>lower(t)+(n>1?' ('+n+' provisions)':'')))};
     const present=CATEGORIES.filter(c=>by(c[0]).length);
-    const docs=m.documents.filter(d=>d.rights).map(d=>esc(shortTitle(d.title)));
-    add('Overall structure','The analysis identifies '+plural(m.rights.length,'investor right')+' across '+esc(listJoin(present.map(c=>lower(c[1])+' ('+by(c[0]).length+')')))+'.'+(docs.length?' They are drawn from '+listJoin(docs)+'.':''),m.rights);
+    const docs=m.documents.filter(d=>d.rights);
+    add('Overall structure','The analysis identifies '+plural(m.rights.length,'investor right or obligation','investor rights and obligations')+' across '+esc(listJoin(present.map(c=>lower(c[1])+' ('+by(c[0]).length+')')))+'.'+(docs.length?' They are drawn from '+(docs.length<=4?listJoin(docs.map(d=>esc(shortTitle(d.title)))):plural(docs.length,'document'))+'.':''),m.rights);
     const econ=by('economic');
-    if(econ.length){const lead=econ.filter(r=>r.summary).slice(0,3);add('Economic rights',(lead.map(r=>esc(sentence(r.summary))).join(' ')||econ.slice(0,3).map(r=>esc(r.title)).join('; ')+'.')+(econ.length>3?' The analysis records '+plural(econ.length-3,'further economic term')+': '+esc(listJoin([...new Set(econ.slice(3).map(r=>lower(r.title)))]))+'.':''),econ)}
+    if(econ.length)add('Economic rights',(summaries(econ,3)||'Recorded: '+esc(tally(econ))+'.'),econ);
     const gov=by('governance').concat(by('voting'));
-    if(gov.length)add('Governance and control',gov.slice(0,4).map(r=>'<strong>'+esc(r.title)+'.</strong> '+(r.summary?esc(sentence(r.summary))+' ':'')+(r.conditions.filter(c=>c.kind==='threshold').length?'Approval or ownership thresholds: '+esc(r.conditions.filter(c=>c.kind==='threshold').map(c=>c.text).join('; '))+'.':'')).join(' ')+(gov.length>4?' '+esc(sentence('Also recorded: '+listJoin([...new Set(gov.slice(4).map(r=>lower(r.title)))]))):''),gov);
+    if(gov.length){const lead=summaries(gov,3);const thr=[...new Set(gov.flatMap(r=>r.conditions.filter(c=>c.kind==='threshold').map(c=>c.text)))].slice(0,3);
+      add('Governance and control',(lead?lead+' ':'')+'Recorded: '+esc(tally(gov))+'.'+(thr.length?' Approval thresholds stated: '+esc(thr.join('; '))+'.':''),gov)}
     if(m.investors.length>1){
-      const partial=m.rights.filter(r=>r.matrix.size&&r.holderIds.length&&r.holderIds.length<m.investors.length);
+      const partial=m.rights.filter(r=>r.matrix.size&&!r.boundOnly&&r.holderIds.length&&r.holderIds.length<m.investors.length);
       const uncertain=m.rights.filter(r=>[...r.matrix.values()].some(v=>v.applicability==='conditional_unknown'));
       const lines=partial.map(r=>esc(r.title)+': '+esc(listJoin(r.holderIds.map(id=>investorName(m,id)))));
-      if(lines.length||uncertain.length)add('Investor-specific differences',(lines.length?'Rights that apply to some investors but not others — '+lines.join('; ')+'.':'')+(uncertain.length?' For '+esc(listJoin(uncertain.map(r=>lower(r.title))))+', whether a particular investor qualifies depends on facts the documents do not establish.':''),partial.concat(uncertain));
+      if(lines.length||uncertain.length)add('Investor-specific differences',(lines.length?'Rights that apply to some investors but not others — '+lines.join('; ')+'.':'')+(uncertain.length?' For '+esc(listJoin([...new Set(uncertain.map(r=>lower(r.title)))]))+', whether a particular investor qualifies depends on facts the documents do not establish.':''),partial.concat(uncertain));
     }
     const side=by('side_letter'),mods=m.rights.filter(r=>r.modifiedBy.length);
-    if(side.length||mods.length)add('Side-letter modifications',side.map(r=>'<strong>'+esc(r.title)+'</strong> ('+holdersLine(m,r)+')'+(r.summary?': '+esc(sentence(r.summary)):'.')).join(' ')+' '+mods.map(r=>r.modifiedBy.map(x=>'The '+esc(lower(r.title))+' is affected by the '+esc(lower(x.otherTitle))+' in '+esc(shortTitle(x.docTitle))+(x.relation?' (recorded as '+esc(x.relation)+(x.scope?', '+esc(x.scope):'')+')':'')+'.').join(' ')).join(' '),side.concat(mods),mods.flatMap(r=>r.modifiedBy.flatMap(x=>x.evidence)));
+    if(side.length||mods.length){
+      const perDoc=new Map();for(const r of side){const t=shortTitle(r.evidence[0]?.title||'a side letter');perDoc.set(t,(perDoc.get(t)||[]).concat(r))}
+      const sideText=[...perDoc].map(([t,rs])=>esc(t)+' records '+esc(tally(rs))+'.').join(' ');
+      const modText=[...new Set(mods.flatMap(r=>r.modifiedBy.map(x=>'The '+lower(r.title)+' is affected by the '+lower(x.otherTitle)+' in '+shortTitle(x.docTitle)+(x.relation?' (recorded as '+x.relation+(x.scope?', '+x.scope:'')+')':'')+'.')))].slice(0,4).map(esc).join(' ');
+      add('Side-letter modifications',[sideText,modText].filter(Boolean).join(' '),side.concat(mods),mods.flatMap(r=>r.modifiedBy.flatMap(x=>x.evidence)));
+    }
     const exc=m.rights.filter(r=>r.exceptions.length);
-    if(exc.length)add('Significant exceptions',exc.slice(0,4).map(r=>'<strong>'+esc(r.title)+':</strong> '+esc(sentence(r.exceptions[0].text))+(r.exceptions.length>1?' ('+plural(r.exceptions.length-1,'further exception')+')':'')).join(' '),exc);
+    if(exc.length){const seen=new Set(),picks=[];for(const r of exc){if(!seen.has(r.title)&&picks.length<3){seen.add(r.title);picks.push(r)}}
+      add('Significant exceptions',picks.map(r=>'<strong>'+esc(r.title)+'</strong> — the documents carve out: “'+esc(r.exceptions[0].text.replace(/\s+/g,' ').slice(0,220))+(r.exceptions[0].text.length>220?'…':'')+'”').join(' ')+(exc.length>picks.length?' '+plural(exc.length-picks.length,'further right has','further rights have')+' stated exceptions.':''),picks)}
     const bits=[];
-    const disputed=m.rights.filter(r=>r.status==='disputed'||r.status==='ambiguous');
-    if(disputed.length)bits.push(esc(listJoin(disputed.map(r=>r.title)))+(disputed.length===1?' is':' are')+' not clearly established by the sources.');
-    for(const i of m.issues.filter(i=>i.kind!=='uncertainty'))bits.push('<em>'+esc(ISSUE_KIND[i.kind])+':</em> '+esc(sentence(i.text)));
+    const conflicting=m.rights.filter(r=>r.status==='disputed'),ambiguous=m.rights.filter(r=>r.status==='ambiguous');
+    if(conflicting.length)bits.push('The sources conflict on '+esc(tally(conflicting))+'.');
+    if(ambiguous.length)bits.push(plural(ambiguous.length,'provision is','provisions are')+' recorded but not clearly established by the drafting: '+esc(tally(ambiguous))+'.');
+    const real=m.issues.filter(i=>i.kind!=='uncertainty'&&i.kind!=='cross_reference');
+    for(const i of real.slice(0,4))bits.push('<em>'+esc(ISSUE_KIND[i.kind])+':</em> '+esc(sentence(i.text)));
+    if(real.length>4)bits.push(plural(real.length-4,'further issue is','further issues are')+' listed under Open questions.');
     const notFound=m.coverage.filter(c=>c.state!=='found');
     if(notFound.length)bits.push('No finding was produced for '+esc(listJoin(notFound.map(c=>lower(c.label))))+'; that reflects the documents supplied, not the absence of a right.');
     if(m.dropped)bits.push(plural(m.dropped,'supplied statement was','supplied statements were')+' left out because '+(m.dropped===1?'its':'their')+' source evidence could not be located in this packet.');
-    if(bits.length)add('Uncertainties and potential conflicts',bits.join(' '),disputed,m.issues.flatMap(i=>i.evidence));
-    return '<section class="card rx-narrative" aria-labelledby="rx-summary-title"><div class="rx-section-head"><div><h2 id="rx-summary-title" tabindex="-1">Transaction Rights Summary</h2><p>A concise explanation for someone reviewing this financing, assembled from the structured findings below. Each paragraph links to its sources.</p></div>'+tagHtml('Provisional','warn')+'</div><div class="rx-paras">'+paras.join('')+'</div></section>';
+    if(bits.length)add('Uncertainties and potential conflicts',bits.join(' '),conflicting.concat(ambiguous).slice(0,6),real.flatMap(i=>i.evidence));
+    return '<section class="card rx-narrative" aria-labelledby="rx-summary-title"><div class="rx-section-head"><div><h2 id="rx-summary-title" tabindex="-1">Transaction Rights Summary</h2><p>A concise explanation for someone reviewing this financing, assembled by fixed rules from the structured findings below. Each paragraph links to its sources.</p></div>'+tagHtml('Provisional','warn')+'</div><div class="rx-paras">'+paras.join('')+'</div></section>';
   }
 
   /* ---------- Investor Rights page ---------- */
   function overviewPage(rep){
-    const m=model(rep);
-    if(m.state==='insufficient')return emptyState(m,'Investor Rights',coverageList(m));
+    const m=model(rep),ai=aiModel(rep);
+    const aiCat=cid=>aiOf(ai,'rights',x=>CATEGORY_GROUP[x.topic]===cid).concat(cid==='economic'?aiOf(ai,'economics'):[]);
+    const aiIssues=aiBlock(ai,aiOf(ai,'issues'),'Issues to resolve','Inconsistencies and open points found by the AI review of the documents. DealSpec has not resolved them.',2,'rx-ai-issues');
+    if(m.state==='insufficient')return emptyState(m,'Investor Rights',coverageList(m))+aiIssues+CATEGORIES.map(([id,title])=>aiBlock(ai,aiCat(id),title,'AI explanation of these rights.',0)).join('')+aiNote(ai);
     if(m.state!=='available')return emptyState(m,'Investor Rights');
     const by=cat=>m.rights.filter(r=>r.category===cat);
-    const jump=[['rx-summary-title','Summary'],...CATEGORIES.filter(c=>by(c[0]).length).map(c=>['rx-cat-'+c[0],c[1]]),['rx-drag-along','Drag-along'],...(m.issues.length?[['rx-issues','Open questions']]:[]),['rx-docs','Documents']];
+    const jump=[['rx-summary-title','Summary'],...(aiIssues?[['rx-ai-issues','Issues to resolve']]:[]),...CATEGORIES.filter(c=>by(c[0]).length||aiCat(c[0]).length).map(c=>['rx-cat-'+c[0],c[1]]),['rx-drag-along','Drag-along'],...(m.issues.length?[['rx-issues','Open questions']]:[]),['rx-docs','Documents']];
     const tiles='<div class="rx-tiles">'+CATEGORIES.map(([id,title])=>{const rs=by(id);const cond=rs.filter(isConditional).length;return '<button class="rx-tile" data-rx-jump="rx-cat-'+id+'"'+(rs.length?'':' disabled')+'><span class="rx-tile-count">'+rs.length+'</span><span class="rx-tile-title">'+esc(title)+'</span><span class="rx-tile-sub">'+(rs.length?(cond?cond+' conditional':'No conditions recorded'):'None identified')+'</span></button>'}).join('')+'</div>';
-    const sections=CATEGORIES.filter(c=>by(c[0]).length).map(([id,title,blurb])=>'<section class="rx-category" aria-labelledby="rx-cat-'+id+'"><div class="rx-section-head plain"><h2 id="rx-cat-'+id+'" tabindex="-1">'+esc(title)+'</h2><p>'+esc(blurb)+'</p></div><div class="rx-rights">'+by(id).map(r=>rightCard(m,r)).join('')+'</div></section>').join('');
+    const aiInline=secs=>secs.length?'<div class="rx-ai-inline"><div class="rx-ai-inline-head"><strong>AI explanation</strong>'+aiTag()+'</div>'+aiItems(secs,0)+'</div>':'';
+    const sections=CATEGORIES.filter(c=>by(c[0]).length||aiCat(c[0]).length).map(([id,title,blurb])=>'<section class="rx-category" aria-labelledby="rx-cat-'+id+'"><div class="rx-section-head plain"><h2 id="rx-cat-'+id+'" tabindex="-1">'+esc(title)+'</h2><p>'+esc(blurb)+'</p></div>'+aiInline(aiCat(id))+'<div class="rx-rights">'+by(id).map(r=>rightCard(m,r)).join('')+'</div></section>').join('');
     const issues=m.issues.length?'<section class="card rx-issues" aria-labelledby="rx-issues"><div class="rx-section-head"><div><h2 id="rx-issues" tabindex="-1">Open questions</h2><p>Points the sources leave unresolved or in tension. This analysis does not resolve them.</p></div></div><ul>'+m.issues.map(i=>'<li><span class="rx-kind">'+esc(ISSUE_KIND[i.kind])+'</span><p>'+esc(i.text)+'</p>'+sourceButtons(i.evidence,3)+'</li>').join('')+'</ul></section>':'';
     const docs='<section class="card rx-docs" aria-labelledby="rx-docs"><div class="rx-section-head"><h2 id="rx-docs" tabindex="-1">Documents that establish or modify these rights</h2></div>'+(m.documents.length?'<ul>'+m.documents.map(d=>'<li><div><strong>'+esc(d.title)+'</strong><span>'+esc(ROLE_NAME[d.role])+(d.qualifier?' · '+esc(d.qualifier.replaceAll('_',' ')):'')+' · '+plural(d.rights,'right')+'</span></div><button class="button secondary" data-doc="'+esc(d.id)+'" data-sec="">Open document</button></li>').join('')+'</ul>':'<p class="rx-pad rx-muted">No supporting documents were listed with the findings.</p>')+'</section>';
-    const actions=(m.investors.length>1?'<button class="button primary" data-page="rights-compare">Compare investors</button>':'')+'<button class="button secondary" data-page="ask">Ask DealSpec</button>';
-    return heading('Investor Rights','<div class="actionrow rx-head-actions">'+actions+'</div>')+assurance(m)+
+    const actions=(m.investors.length>1||aiInvestors(ai).length>1?'<button class="button primary" data-page="rights-compare">Compare investors</button>':'')+'<button class="button secondary" data-page="ask">Ask DealSpec</button>';
+    return heading('Investor Rights','<div class="actionrow rx-head-actions">'+actions+'</div>')+assurance(m,ai?.status==='available'?' Sections marked “AI analysis” were written by a language model and are provisional.':'')+
       '<nav class="rx-jump" aria-label="Investor rights sections">'+jump.map(([id,l])=>'<button class="rx-jump-link" data-rx-jump="'+id+'">'+esc(l)+'</button>').join('')+'</nav>'+
-      narrative(m)+tiles+sections+dragSection(m)+issues+docs+
+      narrative(m)+aiIssues+tiles+sections+dragSection(m)+issues+docs+aiNote(ai)+
       (m.dropped?'<p class="rx-muted rx-dropped">'+plural(m.dropped,'item was','items were')+' omitted because '+(m.dropped===1?'its':'their')+' evidence could not be traced to this packet.</p>':'');
   }
 
@@ -383,16 +476,20 @@
     return r.level==='investor_specific'||r.beneficiaries.some(b=>b.kind==='named_investor')?'investor_specific':'different';
   }
   function comparePage(rep){
-    const m=model(rep);
-    if(m.state==='insufficient')return emptyState(m,'Compare Investors',coverageList(m));
-    if(m.state!=='available')return emptyState(m,'Compare Investors');
+    const m=model(rep),ai=aiModel(rep);
+    if(m.state==='insufficient'&&!aiInvestors(ai).length)return emptyState(m,'Compare Investors',coverageList(m));
+    if(m.state!=='available'&&m.state!=='insufficient')return emptyState(m,'Compare Investors');
     const back='<button class="button secondary" data-page="rights">Back to Investor Rights</button>';
-    if(m.investors.length<2)return heading('Compare Investors',back)+assurance(m)+'<section class="card pad rx-empty" data-rights-state="single-investor"><h2>Comparison not available</h2><p>'+(m.investors.length?'Only one investor is identified in the findings, so there is nothing to compare.':'The findings do not identify individual investors, so rights cannot be compared investor by investor.')+'</p></section>';
-    const all=m.investors.map(i=>i.investor_id);
+    const structured=m.state==='available'&&m.investors.length>=2;
+    const pool=structured?m.investors:aiInvestors(ai).map(n=>({investor_id:n,display_name:n,classes:[]}));
+    if(pool.length<2)return heading('Compare Investors',back)+assurance(m)+'<section class="card pad rx-empty" data-rights-state="single-investor"><h2>Comparison not available</h2><p>'+(pool.length?'Only one investor is identified, so there is nothing to compare.':'The findings do not identify individual investors, so rights cannot be compared investor by investor.')+'</p></section>';
+    const all=pool.map(i=>i.investor_id);
     const shared=typeof state!=='undefined'&&Array.isArray(state.selection?.investors)?state.selection.investors.filter(id=>all.includes(id)):null;
     if(!ui.compare||ui.compare.some(id=>!all.includes(id)))ui.compare=(shared&&shared.length>=2?shared:all).slice(0,4);
     const sel=ui.compare;
-    const picker='<fieldset class="rx-picker"><legend>Investors to compare <span class="rx-muted">(choose two or more)</span></legend>'+m.investors.map(i=>'<label class="rx-pick'+(sel.includes(i.investor_id)?' on':'')+'"><input type="checkbox" data-rx-compare="'+esc(i.investor_id)+'"'+(sel.includes(i.investor_id)?' checked':'')+'><span>'+esc(i.display_name)+'</span>'+(i.classes.length?'<small>'+esc(i.classes.join(' · '))+'</small>':'')+'</label>').join('')+'<label class="rx-diff-only"><input type="checkbox" data-rx-diff-only'+(ui.diffOnly?' checked':'')+'> Show differences only</label></fieldset>';
+    const picker='<fieldset class="rx-picker"><legend>Investors to compare <span class="rx-muted">(choose two or more)</span></legend>'+pool.map(i=>'<label class="rx-pick'+(sel.includes(i.investor_id)?' on':'')+'"><input type="checkbox" data-rx-compare="'+esc(i.investor_id)+'"'+(sel.includes(i.investor_id)?' checked':'')+'><span>'+esc(i.display_name)+'</span>'+(i.classes.length?'<small>'+esc(i.classes.join(' · '))+'</small>':'')+'</label>').join('')+'<label class="rx-diff-only"><input type="checkbox" data-rx-diff-only'+(ui.diffOnly?' checked':'')+'> Show differences only</label></fieldset>';
+    const aiCmp=aiBlock(ai,aiOf(ai,'compare',x=>!x.investors.length||x.investors.some(i=>sel.includes(i))),'How these investors differ','AI comparison of the selected investors’ rights across the documents.',2,'rx-ai-compare')+aiBlock(ai,aiOf(ai,'investors',x=>sel.includes(x.investors[0])),'Investor profiles','AI summary of each selected investor’s position.',0,'rx-ai-profiles')+aiNote(ai);
+    if(!structured&&sel.length>=2)return heading('Compare Investors',back)+assurance(m,' Sections marked “AI analysis” were written by a language model and are provisional.')+picker+'<section class="card pad rx-empty" data-rights-state="no-matrix"><h2>No side-by-side table for this packet</h2><p>The structured findings do not attribute rights to individual investors here (holdings are not stated in a form DealSpec’s rules recognise), so a rule-based comparison table is not shown. The AI comparison below is provisional.</p></section>'+aiCmp;
     if(sel.length<2)return heading('Compare Investors',back)+assurance(m)+picker+'<section class="card pad rx-empty" data-rights-state="select-more"><h2>Choose at least two investors</h2><p>Select investors above to compare their rights side by side.</p></section>';
     const rows=m.rights.map(r=>({r,rel:relationFor(r,sel)})).filter(x=>x.rel&&(!ui.diffOnly||x.rel!=='same'));
     const counts={};for(const x of rows)counts[x.rel]=(counts[x.rel]||0)+1;
@@ -401,15 +498,15 @@
       const v=r.matrix.get(id);
       if(!v)return '<td class="rx-cell na" data-cell="none"><span>Not assessed</span></td>';
       const cls=v.applicability==='applies'?(isConditional(r)?'cond':'yes'):v.applicability==='does_not_apply'?'no':'unk';
-      const label=v.applicability==='applies'&&isConditional(r)?'Receives, subject to conditions':APPLICABILITY[v.applicability];
+      const label=r.boundOnly?BOUND_LABEL[v.applicability]:v.applicability==='applies'&&isConditional(r)?'Receives, subject to conditions':APPLICABILITY[v.applicability];
       return '<td class="rx-cell '+cls+'" data-cell="'+esc(v.applicability)+'"><span>'+esc(label)+'</span>'+(v.reason?'<small>'+esc(v.reason)+'</small>':'')+(v.evidence.length?sourceButtons(v.evidence,1):'')+'</td>';
     };
     const head='<tr><th scope="col">Right</th>'+sel.map(id=>'<th scope="col">'+esc(investorName(m,id))+'</th>').join('')+'</tr>';
     const body=CATEGORIES.map(([cid,title])=>{const rs=rows.filter(x=>x.r.category===cid);if(!rs.length)return '';return '<tr class="rx-group"><th scope="rowgroup" colspan="'+(sel.length+1)+'">'+esc(title)+'</th></tr>'+rs.map(({r,rel})=>'<tr data-relation="'+rel+'"><th scope="row"><span>'+esc(r.title)+'</span>'+tagHtml(RELATION[rel][0],RELATION[rel][1])+sourceButtons(r.evidence,1)+'</th>'+sel.map(id=>cell(r,id)).join('')+'</tr>').join('')}).join('');
-    const cards=rows.map(({r,rel})=>'<article class="card rx-cmp-card" data-relation="'+rel+'"><header><h3>'+esc(r.title)+'</h3>'+tagHtml(RELATION[rel][0],RELATION[rel][1])+'</header><ul>'+sel.map(id=>{const v=r.matrix.get(id);return '<li><strong>'+esc(investorName(m,id))+'</strong><span>'+esc(v?(v.applicability==='applies'&&isConditional(r)?'Receives, subject to conditions':APPLICABILITY[v.applicability]):'Not assessed')+'</span>'+(v?.reason?'<small>'+esc(v.reason)+'</small>':'')+'</li>'}).join('')+'</ul>'+sourceButtons(r.evidence,2)+'</article>').join('');
+    const cards=rows.map(({r,rel})=>'<article class="card rx-cmp-card" data-relation="'+rel+'"><header><h3>'+esc(r.title)+'</h3>'+tagHtml(RELATION[rel][0],RELATION[rel][1])+'</header><ul>'+sel.map(id=>{const v=r.matrix.get(id);return '<li><strong>'+esc(investorName(m,id))+'</strong><span>'+esc(v?(r.boundOnly?BOUND_LABEL[v.applicability]:v.applicability==='applies'&&isConditional(r)?'Receives, subject to conditions':APPLICABILITY[v.applicability]):'Not assessed')+'</span>'+(v?.reason?'<small>'+esc(v.reason)+'</small>':'')+'</li>'}).join('')+'</ul>'+sourceButtons(r.evidence,2)+'</article>').join('');
     const explainer='<p class="rx-muted rx-cmp-note">Relations are derived from the analysis’s per-investor applicability; contract terms themselves are not compared here. “Depends on facts not established” means the documents do not settle whether the investor qualifies (for example, holdings are not stated). Open a right on the Investor Rights page for its full terms.</p>';
     return heading('Compare Investors',back)+assurance(m)+picker+legend+
-      (rows.length?'<section class="card rx-matrix-card" aria-labelledby="rx-matrix-title"><div class="rx-section-head"><div><h2 id="rx-matrix-title">Side-by-side rights</h2></div></div><div class="rx-matrix-wrap"><table class="rx-matrix"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></section><div class="rx-cmp-cards">'+cards+'</div>':'<section class="card pad"><p>No differences between the selected investors.</p></section>')+explainer;
+      (rows.length?'<section class="card rx-matrix-card" aria-labelledby="rx-matrix-title"><div class="rx-section-head"><div><h2 id="rx-matrix-title">Side-by-side rights</h2></div></div><div class="rx-matrix-wrap"><table class="rx-matrix"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></section><div class="rx-cmp-cards">'+cards+'</div>':'<section class="card pad"><p>No differences between the selected investors.</p></section>')+explainer+aiCmp;
   }
 
   /* ---------- Rights History (dealspec-rights-history-0.1) ---------- */
@@ -417,7 +514,7 @@
     const c=load('history',HISTORY_ENDPOINT,rep);
     const g=gate(c,HISTORY_SCHEMA,rep,'rights history');if(g)return g;
     const h=c.data,R=resolver(rep);
-    const rounds=arr(h.rounds).filter(r=>text(r?.round_id)&&text(r?.label)).map(r=>{const dateEv=R.evidence(r.date_evidence);return {id:r.round_id,label:text(r.label),security:text(r.security_class),date:text(r.closing_date)&&dateEv.length?text(r.closing_date):'',dateEv,documents:arr(r.documents).filter(d=>R.docs.has(d?.document_id)&&(!d.raw_sha256||d.raw_sha256===R.docs.get(d.document_id).doc.raw_sha256)).map(d=>({id:d.document_id,title:text(d.title)||R.docs.get(d.document_id).doc.display_name||R.docs.get(d.document_id).doc.title||d.document_id}))}});
+    const rounds=arr(h.rounds).filter(r=>text(r?.round_id)&&text(r?.label)).map(r=>{const dateEv=R.evidence(r.date_evidence);return {id:r.round_id,label:text(r.label),security:text(r.security_class),date:text(r.closing_date)&&dateEv.length?text(r.closing_date):'',indexDate:r.effective_date_state==='packet_index'?text(r.effective_date):'',dateEv,documents:arr(r.documents).filter(d=>R.docs.has(d?.document_id)&&(!d.raw_sha256||d.raw_sha256===R.docs.get(d.document_id).doc.raw_sha256)).map(d=>({id:d.document_id,title:text(d.title)||R.docs.get(d.document_id).doc.display_name||R.docs.get(d.document_id).doc.title||d.document_id}))}});
     const roundIds=new Set(rounds.map(r=>r.id));
     const events=[];
     for(const e of arr(h.events)){
@@ -427,25 +524,26 @@
       // A right is never shown as ended merely because a later document is silent.
       if((change==='terminated'||change==='waived')&&(e.basis==='absence_only'||!text(e.basis)||!ev.length)){change='indeterminate';note='Not found in the later documents. Silence is not treated as termination.'}
       if(!ev.length&&!(change==='indeterminate'&&prior.length)){R.dropped++;continue}
-      events.push({investor:text(e.investor)||null,category:e.category,title:SUBTYPE_TITLE[e.subtype]||CATEGORY_TITLE[e.category]||'Investor right',round:e.round_id,change,original:e.change,basis:text(e.basis),explanation:text(e.explanation),note,evidence:ev,prior,uncertainty:arr(e.uncertainty).map(text).filter(Boolean)});
+      events.push({investor:text(e.investor)||null,category:e.category,title:SUBTYPE_TITLE[e.subtype]||CATEGORY_TITLE[e.category]||'Investor right',round:e.round_id,change,original:e.change,basis:text(e.basis),explanation:readableIds(text(e.explanation)),note,evidence:ev,prior,uncertainty:arr(e.uncertainty).map(u=>readableIds(text(u)||itemText(u))).filter(Boolean)});
     }
     const investors=[...new Set(arr(h.investors).map(text).filter(Boolean).concat(events.map(e=>e.investor).filter(Boolean)))];
     if(!rounds.length)return {state:'insufficient',reason:'The rights history does not identify any financing round supported by the supplied documents.'};
     return {state:'available',fixture:h.fixture===true,company:text(h.company),rounds,events,investors,dropped:R.dropped,limitations:arr(h.limitations).map(text).filter(Boolean)};
   }
   function historyPage(rep){
-    const m=historyModel(rep);
-    if(m.state!=='available')return emptyState(m,'Rights History','<p class="rx-muted">Rights History needs the analysis to compare documents from successive financing rounds. DealSpec does not infer additional rounds or changes to fill the timeline.</p>');
+    const m=historyModel(rep),ai=aiModel(rep);
+    const aiHist=aiBlock(ai,aiOf(ai,'history'),'What changed between rounds','AI summary of how the financing documents changed from round to round.',1,'rx-ai-history');
+    if(m.state!=='available')return emptyState(m,'Rights History',aiHist+'<p class="rx-muted">Rights History needs the analysis to compare documents from successive financing rounds. DealSpec does not infer additional rounds or changes to fill the timeline.</p>');
     if(!ui.historyInvestor||!m.investors.includes(ui.historyInvestor))ui.historyInvestor=(typeof state!=='undefined'&&state.selection?.investors?.find(i=>m.investors.includes(i)))||m.investors[0]||'';
     const inv=ui.historyInvestor;
     const picker='<div class="rx-hist-controls"><label>Investor <select data-rx-history-investor aria-label="Investor">'+m.investors.map(i=>'<option'+(i===inv?' selected':'')+'>'+esc(i)+'</option>').join('')+'</select></label>'+(m.company?'<span class="rx-muted">'+esc(m.company)+'</span>':'')+'</div>';
     const forInv=m.events.filter(e=>!e.investor||e.investor===inv);
-    const timeline='<ol class="rx-timeline">'+m.rounds.map(r=>{const evs=forInv.filter(e=>e.round===r.id);return '<li class="rx-round" data-round="'+esc(r.id)+'"><div class="rx-round-head"><span class="rx-round-dot" aria-hidden="true"></span><h3>'+esc(r.label)+'</h3><p>'+(r.security?esc(r.security)+' · ':'')+(r.date?esc(r.date)+' '+sourceButtons(r.dateEv,1):'<span class="rx-muted">Date not established</span>')+'</p></div>'+
+    const timeline='<ol class="rx-timeline">'+m.rounds.map(r=>{const evs=forInv.filter(e=>e.round===r.id);return '<li class="rx-round" data-round="'+esc(r.id)+'"><div class="rx-round-head"><span class="rx-round-dot" aria-hidden="true"></span><h3>'+esc(r.label)+'</h3><p>'+(r.security?esc(r.security)+' · ':'')+(r.date?esc(r.date)+' '+sourceButtons(r.dateEv,1):r.indexDate?esc(r.indexDate)+' <span class="rx-muted">(from the packet index, not a document)</span>':'<span class="rx-muted">Date not established</span>')+'</p></div>'+
       (evs.length?'<ul class="rx-events">'+evs.map(e=>'<li class="rx-event" data-change="'+esc(e.change)+'"><div class="rx-event-head">'+tagHtml(CHANGE[e.change][0],CHANGE[e.change][1])+'<strong>'+esc(e.title)+'</strong>'+(e.investor?'':'<span class="rx-muted"> · all holders</span>')+'</div>'+(e.explanation?'<p>'+esc(e.explanation)+'</p>':'')+(e.note?'<p class="rx-insufficient">'+esc(e.note)+'</p>':'')+(e.uncertainty.length?'<p class="rx-muted">'+esc(e.uncertainty.join(' '))+'</p>':'')+(e.evidence.length?sourceButtons(e.evidence,2):'')+(e.prior.length?'<span class="rx-prior">Earlier provision '+sourceButtons(e.prior,1)+'</span>':'')+'</li>').join('')+'</ul>':'<p class="rx-muted rx-pad-s">No change to this investor’s rights is recorded for this round.</p>')+
       (r.documents.length?'<p class="rx-round-docs">Documents: '+r.documents.map(d=>'<button class="linky" data-doc="'+esc(d.id)+'" data-sec="">'+esc(shortTitle(d.title))+'</button>').join(' · ')+'</p>':'')+'</li>'}).join('')+'</ol>';
     const counts={};for(const e of forInv)counts[e.change]=(counts[e.change]||0)+1;
     const summary='<div class="rx-legend">'+Object.keys(CHANGE).map(k=>'<span class="rx-legend-item">'+tagHtml(CHANGE[k][0],CHANGE[k][1])+'<b>'+(counts[k]||0)+'</b></span>').join('')+'</div>';
-    return heading('Rights History','<button class="button secondary" data-page="rights">Back to Investor Rights</button>')+assurance(m)+picker+summary+'<section class="card rx-history">'+timeline+'</section>'+(m.dropped?'<p class="rx-muted rx-dropped">'+plural(m.dropped,'change was','changes were')+' omitted because '+(m.dropped===1?'its':'their')+' evidence could not be traced to this packet.</p>':'');
+    return heading('Rights History','<button class="button secondary" data-page="rights">Back to Investor Rights</button>')+assurance(m)+picker+aiHist+summary+'<section class="card rx-history">'+timeline+'</section>'+(m.dropped?'<p class="rx-muted rx-dropped">'+plural(m.dropped,'change was','changes were')+' omitted because '+(m.dropped===1?'its':'their')+' evidence could not be traced to this packet.</p>':'');
   }
 
   /* ---------- Approvals & Consents (dealspec-consent-analysis-0.1) ---------- */
@@ -460,15 +558,15 @@
       const omitted=R.dropped-before;
       let completeness=COMPLETENESS[a.completeness]?a.completeness:'unresolved';
       if(omitted&&completeness==='complete')completeness='unresolved';
-      return {key:a.action_key,label:text(a.label)||ACTION_LABEL[a.action_key]||a.action_key,completeness,groups,combination:COMBINATION[a.approval_combination]?a.approval_combination:(groups.length>1?'unclear':null),consents,
+      return {key:a.action_key,label:text(a.label)||ACTION_LABEL[a.action_key]||a.action_key,completeness,groups,combination:COMBINATION[a.approval_combination]&&(a.approval_combination!=='none_identified'||!groups.length)?a.approval_combination:(groups.length>1?'unclear':null),consents,
         conditions:R.traced(a.conditions,itemText),exceptions:R.traced(a.exceptions,itemText),
-        prerequisites:arr(a.missing_prerequisites).map(p=>({text:itemText(p)||text(p),evidence:R.evidence(p?.evidence)})).filter(p=>p.text),omitted};
+        conclusion:readableIds(text(a.conclusion_text)),prerequisites:arr(a.missing_prerequisites).map(p=>({text:readableIds(itemText(p)||text(p)),evidence:R.evidence(p?.evidence)})).filter(p=>p.text),omitted};
     }).sort((x,y)=>(ACTION_ORDER.indexOf(x.key)+99)%99-(ACTION_ORDER.indexOf(y.key)+99)%99);
     if(!actions.length)return {state:'insufficient',reason:'The consent analysis does not cover any company action for this packet.'};
     return {state:'available',fixture:d.fixture===true,actions,dropped:R.dropped,limitations:arr(d.limitations).map(text).filter(Boolean)};
   }
   function consentPage(rep){
-    const m=consentModel(rep);
+    const m=consentModel(rep),ai=aiModel(rep);
     if(m.state!=='available')return emptyState(m,'Approvals & Consents','<p class="rx-muted">Approval requirements are shown only as determined by the analysis. DealSpec’s interface never decides on its own whether an approval is satisfied or who can block an action.</p>');
     if(!ui.action||!m.actions.some(a=>a.key===ui.action))ui.action=m.actions[0].key;
     const a=m.actions.find(x=>x.key===ui.action);
@@ -476,10 +574,10 @@
     const list=(title,items,empty)=>'<div class="rx-consent-block"><h3>'+esc(title)+'</h3>'+(items.length?'<ul>'+items.map(i=>'<li><p>'+esc(i.text)+'</p>'+(i.evidence?.length?sourceButtons(i.evidence,2):'')+'</li>').join('')+'</ul>':'<p class="rx-muted">'+esc(empty)+'</p>')+'</div>';
     const consents='<div class="rx-consent-block"><h3>Individual investor consent rights</h3>'+(a.consents.length?'<ul class="rx-consent-inv">'+a.consents.map(x=>'<li><strong>'+esc(x.investor)+'</strong><span>'+esc(x.role==='approver'?(x.applicability==='applies'?'Votes in an approval group':x.applicability==='does_not_apply'?'Not in an approval group':'Participation not established'):APPLICABILITY[x.applicability])+'</span>'+(x.reason?'<small>'+esc(x.reason)+'</small>':'')+(x.evidence.length?sourceButtons(x.evidence,1):'')+'</li>').join('')+'</ul><p class="rx-muted">Participation in a vote is not the same as being able to block it; the analysis does not compute voting outcomes.</p>':'<p class="rx-muted">No investor-specific consent right is recorded for this action.</p>')+'</div>';
     const detail='<section class="card rx-consent" data-action="'+esc(a.key)+'" data-completeness="'+esc(a.completeness)+'"><div class="rx-section-head"><div><h2>'+esc(a.label)+'</h2><p>'+esc({complete:'The analysis identifies every approval requirement it looked for.',conditional:'Requirements depend on conditions or facts listed below.',unresolved:'The analysis could not fully determine the approval requirements.'}[a.completeness])+'</p></div>'+tagHtml(COMPLETENESS[a.completeness][0],COMPLETENESS[a.completeness][1])+'</div><div class="rx-consent-grid">'+
-      '<div class="rx-consent-block"><h3>Required approvals and thresholds</h3>'+(a.combination?'<p class="rx-combination"><strong>'+esc(COMBINATION[a.combination])+'</strong></p>':'')+(a.groups.length?'<ul>'+a.groups.map(g=>'<li><p>'+esc(g.text)+'</p>'+sourceButtons(g.evidence,2)+'</li>').join('')+'</ul>':'<p class="rx-muted rx-insufficient">No approval requirement could be traced to the supplied documents.</p>')+(a.omitted?'<p class="rx-insufficient">'+plural(a.omitted,'requirement was','requirements were')+' omitted because the cited source could not be located; the analysis is therefore shown as unresolved.</p>':'')+'</div>'+
+      '<div class="rx-consent-block"><h3>Required approvals and thresholds</h3>'+(a.combination?'<p class="rx-combination"><strong>'+esc(COMBINATION[a.combination])+'</strong></p>':'')+(a.groups.length?'<ul>'+a.groups.map(g=>'<li><p>'+esc(g.text)+'</p>'+sourceButtons(g.evidence,2)+'</li>').join('')+'</ul>':(a.combination==='none_identified'?'':'<p class="rx-muted rx-insufficient">No approval requirement could be traced to the supplied documents.</p>'))+(a.conclusion&&a.combination!=='none_identified'?'<p class="rx-muted">'+esc(a.conclusion)+'</p>':'')+(a.omitted?'<p class="rx-insufficient">'+plural(a.omitted,'requirement was','requirements were')+' omitted because the cited source could not be located; the analysis is therefore shown as unresolved.</p>':'')+'</div>'+
       consents+list('Conditions',a.conditions,'No conditions recorded.')+list('Exceptions',a.exceptions,'No exceptions recorded.')+
       '<div class="rx-consent-block rx-prereq"><h3>Missing factual prerequisites</h3>'+(a.prerequisites.length?'<ul>'+a.prerequisites.map(p=>'<li><p>'+esc(p.text)+'</p>'+(p.evidence.length?sourceButtons(p.evidence,1):'')+'</li>').join('')+'</ul>':'<p class="rx-muted">None recorded.</p>')+'</div></div></section>';
-    return heading('Approvals & Consents','<button class="button secondary" data-page="ask">Ask DealSpec</button>')+assurance(m)+tabs+detail;
+    return heading('Approvals & Consents','<button class="button secondary" data-page="ask">Ask DealSpec</button>')+assurance(m)+tabs+detail+aiBlock(ai,aiOf(ai,'consents',x=>x.topic===a.key),'AI reading of these approvals','A language model’s provisional reading of the approvals for this action, across all the documents.',1,'rx-ai-consent')+aiNote(ai);
   }
 
   /* ---------- Ask DealSpec (POST /api/ask → dealspec-legal-answer-0.1) ---------- */
@@ -487,13 +585,13 @@
     if(!res||res.schema!==ANSWER_SCHEMA)return {state:'unavailable',reason:'The answer used an unsupported format and is not shown.'};
     if(res.snapshot_id&&rep?.snapshot_id&&res.snapshot_id!==rep.snapshot_id)return {state:'unavailable',reason:'The answer was produced for a different revision of this packet and is not shown.'};
     const R=resolver(rep);
-    const paragraphs=arr(res.answer?.paragraphs).map(p=>({text:text(p?.text),citations:R.evidence(p?.citations)})).filter(p=>p.text);
+    const paragraphs=arr(res.answer?.paragraphs).map(p=>({text:readableIds(text(p?.text)),citations:p?.supported===false?[]:R.evidence(p?.citations)})).filter(p=>p.text);
     const supported=paragraphs.filter(p=>p.citations.length),omitted=paragraphs.length-supported.length;
     const status=['answered','insufficient_evidence','out_of_scope','unavailable'].includes(res.status)?res.status:'unavailable';
     const mode=ASK_MODE[res.mode]?res.mode:'unavailable';
     const review=res.review?.state==='human_reviewed'?'human_reviewed':'model_generated';
-    return {state:status==='answered'&&!supported.length?'insufficient_evidence':status,mode,review,reviewer:text(res.review?.reviewer),fixture:res.fixture===true,paragraphs:supported,omitted,
-      conditions:R.traced(res.conditions,itemText),exceptions:R.traced(res.exceptions,itemText),uncertainty:arr(res.uncertainty).map(u=>text(u)||itemText(u)).filter(Boolean)};
+    return {state:status==='answered'&&!supported.length?'insufficient_evidence':status,mode,review,cached:res.cached===true,model:text(res.model)||text(res.provenance?.model),reviewer:text(res.review?.reviewer),fixture:res.fixture===true,paragraphs:supported,omitted,
+      conditions:R.traced(res.conditions,itemText),exceptions:R.traced(res.exceptions,itemText),uncertainty:arr(res.uncertainty).map(u=>readableIds(text(u)||itemText(u))).filter(Boolean),disclaimer:text(res.disclaimer)};
   }
   async function submitAsk(){
     const q=ui.ask.question.trim();if(!q)return;
@@ -507,12 +605,13 @@
     rerender();
   }
   function askPage(rep){
-    const m=model(rep);const investors=m.investors||[];
+    const m=model(rep),ai=aiModel(rep);const investors=(m.investors&&m.investors.length?m.investors:aiInvestors(ai).map(n=>({investor_id:n,display_name:n})));
+    const sg=load('suggest',SUGGEST_ENDPOINT,rep);const sgList=sg.state==='done'?(Array.isArray(sg.data)?sg.data:arr(sg.data?.questions)).map(q=>text(q)||text(q?.question)).filter(Boolean).slice(0,10):[];const suggested=sgList.length?sgList:null;
     const a=ui.ask;
     const form='<form class="card rx-ask-form" data-rx-ask novalidate><label class="rx-ask-label"><span>Your question</span><textarea data-rx-ask-q rows="3" maxlength="600" aria-label="Question about the financing documents" placeholder="For example: What approvals are required to issue new preferred stock?">'+esc(a.question)+'</textarea></label>'+
       '<div class="rx-ask-context">'+(investors.length?'<fieldset><legend>Investors (optional)</legend>'+investors.map(i=>'<label class="rx-pick'+(a.investors.includes(i.investor_id)?' on':'')+'"><input type="checkbox" data-rx-ask-inv="'+esc(i.investor_id)+'"'+(a.investors.includes(i.investor_id)?' checked':'')+'><span>'+esc(i.display_name)+'</span></label>').join('')+'</fieldset>':'')+
       '<button class="button primary" type="submit"'+(a.state==='loading'?' disabled':'')+'>'+(a.state==='loading'?'Asking…':'Ask')+'</button></div>'+
-      '<div class="rx-samples"><span>Try:</span>'+SAMPLE_QUESTIONS.map(s=>'<button type="button" class="rx-sample" data-rx-sample="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></form>';
+      '<div class="rx-samples"><span>'+(suggested?'Prepared questions with stored AI answers:':'Try:')+'</span>'+(suggested||SAMPLE_QUESTIONS).map(s=>'<button type="button" class="rx-sample" data-rx-sample="'+esc(s)+'"'+(suggested?' data-rx-cached="1"':'')+'>'+esc(s)+'</button>').join('')+'</div></form>';
     let out='';
     if(a.state==='loading')out='<section class="card pad rx-answer" aria-busy="true"><p class="rx-muted">Finding the relevant provisions…</p></section>';
     else if(a.state==='unavailable')out='<section class="card pad rx-answer rx-empty" data-ask-state="unavailable"><h2>Ask DealSpec is not available in this demonstration</h2><p>No question-answering service is connected to this packet, and live model inference is disabled in the public demo. DealSpec does not simulate an answer.</p><p class="rx-muted">You can still explore the structured findings on <button class="linky" data-page="rights">Investor Rights</button>, <button class="linky" data-page="rights-compare">Compare Investors</button> and <button class="linky" data-page="consents">Approvals &amp; Consents</button>.</p></section>';
@@ -521,10 +620,11 @@
       const r=a.result;
       if(r.state==='unavailable'&&!r.paragraphs)out='<section class="card pad rx-answer rx-empty" data-ask-state="unavailable"><h2>Answer not shown</h2><p>'+esc(r.reason)+'</p></section>';
       else{
-        const badge=r.review==='human_reviewed'?tagHtml('Human-reviewed','info'):tagHtml(ASK_MODE[r.mode][0],ASK_MODE[r.mode][1]);
+        const live=r.mode==='live_model';
+        const badge=r.review==='human_reviewed'?tagHtml('Human-reviewed','info'):live&&r.cached?'<span class="tag rx-ai-tag">Cached AI answer · provisional</span>':live?'<span class="tag rx-ai-tag">AI answer · provisional</span>':tagHtml(ASK_MODE[r.mode][0],ASK_MODE[r.mode][1]);
         const head={answered:'Answer',insufficient_evidence:'Not enough evidence to answer',out_of_scope:'Outside the scope of these documents',unavailable:'Answer unavailable'}[r.state];
         const blocks=(t,items)=>items.length?'<div class="rx-block"><h4>'+t+'</h4><ul>'+items.map(i=>'<li>'+esc(i.text)+' '+sourceButtons(i.evidence,2)+'</li>').join('')+'</ul></div>':'';
-        out='<section class="card rx-answer" data-ask-state="'+esc(r.state)+'" data-ask-mode="'+esc(r.mode)+'"><div class="rx-section-head"><div><h2>'+esc(head)+'</h2><p class="rx-muted">'+(r.review==='human_reviewed'?'Reviewed by '+esc(r.reviewer||'a reviewer')+' (identity not authenticated). Still not legal advice.':r.mode==='deterministic_demo'?'Assembled deterministically from the structured findings for demonstration. Not a live model answer and not legal advice.':'Model-generated interpretation of the cited provisions. Not verified and not legal advice.')+'</p></div>'+badge+'</div>'+
+        out='<section class="card rx-answer" data-ask-state="'+esc(r.state)+'" data-ask-mode="'+esc(r.mode)+'"><div class="rx-section-head"><div><h2>'+esc(head)+'</h2><p class="rx-muted">'+(r.review==='human_reviewed'?'Reviewed by '+esc(r.reviewer||'a reviewer')+' (identity not authenticated). Still not legal advice.':r.mode==='deterministic_demo'?'Assembled deterministically from the structured findings for demonstration. Not a live model answer and not legal advice.':live&&r.cached?'Written earlier by '+esc(r.model||'a language model')+' from these documents and replayed from storage — no model was called for this question. Not verified and not legal advice.':'Written by '+esc(r.model||'a language model')+' from these documents just now. Not verified and not legal advice.')+'</p></div>'+badge+'</div>'+
           (r.fixture?'<div class="rx-fixture rx-pad-s" role="alert"><strong>Design fixture</strong> — illustrative answer used to build this interface.</div>':'')+
           '<div class="rx-paras">'+r.paragraphs.map(p=>'<div class="rx-para"><p>'+esc(p.text)+'</p>'+citeChips(p.citations)+'</div>').join('')+
           (r.state!=='answered'&&!r.paragraphs.length?'<p class="rx-pad-s">The supplied documents do not contain enough traceable evidence to answer this question.</p>':'')+'</div>'+
@@ -547,7 +647,7 @@
     const jump=t.closest?.('[data-rx-jump]');
     if(jump){const el=document.getElementById(jump.dataset.rxJump);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.focus({preventScroll:true})}return}
     const act=t.closest?.('[data-rx-action]');if(act){ui.action=act.dataset.rxAction;rerender();return}
-    const sample=t.closest?.('[data-rx-sample]');if(sample){ui.ask.question=sample.dataset.rxSample;rerender();document.querySelector('[data-rx-ask-q]')?.focus();return}
+    const sample=t.closest?.('[data-rx-sample]');if(sample){ui.ask.question=sample.dataset.rxSample;if(sample.dataset.rxCached){ui.ask.investors=[];submitAsk()}else{rerender();document.querySelector('[data-rx-ask-q]')?.focus()}return}
     const src=t.closest?.('.rx-source');
     if(src&&window.DealSpecEvidence&&typeof window.DealSpecEvidence.open==='function'){
       e.stopImmediatePropagation();e.preventDefault();

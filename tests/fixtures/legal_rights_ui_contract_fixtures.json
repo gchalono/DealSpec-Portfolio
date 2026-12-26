@@ -335,5 +335,179 @@
   "uncertainty": [
    "Whether any investor alone holds a majority of the Series A-2 Preferred is not established."
   ]
+ },
+ "ai_analysis": {
+  "schema": "dealspec-ai-legal-analysis-0.1",
+  "fixture": true,
+  "status": "available",
+  "provisional": true,
+  "mode": "model_generated",
+  "model": "design-fixture-model",
+  "generated_at": "2026-01-01T00:00:00+00:00",
+  "disclaimer": "Design fixture standing in for AI-generated analysis. Provisional; not legal advice.",
+  "sections": [
+   {
+    "id": "ai-issue-1",
+    "ui": "issues",
+    "topic": "document_inconsistency",
+    "title": "Approval threshold stated two ways (design fixture)",
+    "investors": [],
+    "round_id": null,
+    "explanation": "The charter and the voting agreement describe the preferred approval differently.",
+    "references": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "4.9"
+     },
+     {
+      "document_id": "voting--fixture",
+      "section_id": "3.1"
+     }
+    ],
+    "uncertainty": "Which threshold governs is not established.",
+    "supported": true
+   },
+   {
+    "id": "ai-rights-1",
+    "ui": "rights",
+    "topic": "drag_along",
+    "title": "Drag-along explanation (design fixture)",
+    "investors": [],
+    "round_id": null,
+    "explanation": "A sale approved by the listed groups binds every party to the voting agreement.",
+    "references": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "3.1"
+     }
+    ],
+    "uncertainty": null,
+    "supported": true
+   },
+   {
+    "id": "ai-rights-bad",
+    "ui": "rights",
+    "topic": "liquidation_preference",
+    "title": "Unresolvable reference — must be omitted",
+    "investors": [],
+    "round_id": null,
+    "explanation": "This cites a missing section.",
+    "references": [
+     {
+      "document_id": "charter--fixture",
+      "section_id": "9.9"
+     }
+    ],
+    "uncertainty": null,
+    "supported": true
+   },
+   {
+    "id": "ai-compare-1",
+    "ui": "compare",
+    "topic": "investor_comparison",
+    "title": "Side-letter investor has extra reporting (design fixture)",
+    "investors": [
+     "Sample Growth Fund LP"
+    ],
+    "round_id": null,
+    "explanation": "Only Sample Growth Fund LP receives monthly reporting under its side letter.",
+    "references": [
+     {
+      "document_id": "side--fixture",
+      "section_id": "1"
+     }
+    ],
+    "uncertainty": null,
+    "supported": true
+   },
+   {
+    "id": "ai-consent-1",
+    "ui": "consents",
+    "topic": "sale_of_company",
+    "title": "Sale approvals (design fixture)",
+    "investors": [],
+    "round_id": null,
+    "explanation": "Both the Board and the preferred holders must approve a sale.",
+    "references": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "3.1"
+     }
+    ],
+    "uncertainty": null,
+    "supported": true
+   }
+  ]
+ },
+ "cached_answer": {
+  "schema": "dealspec-legal-answer-0.1",
+  "fixture": true,
+  "mode": "live_model",
+  "status": "answered",
+  "review": {
+   "state": "model_generated"
+  },
+  "answer": {
+   "paragraphs": [
+    {
+     "text": "A sale of the company that triggers the drag-along needs the approval of the Board and of the holders of a majority of the Series A-2 Preferred Stock.",
+     "citations": [
+      {
+       "document_id": "voting--fixture",
+       "section_id": "3.1"
+      },
+      {
+       "document_id": "charter--fixture",
+       "section_id": "4.9"
+      }
+     ]
+    },
+    {
+     "text": "No single investor is named as able to block the sale on its own.",
+     "citations": [
+      {
+       "document_id": "voting--fixture",
+       "section_id": "3.1"
+      }
+     ]
+    },
+    {
+     "text": "This paragraph cites a missing section and must be omitted.",
+     "citations": [
+      {
+       "document_id": "voting--fixture",
+       "section_id": "8.8"
+      }
+     ]
+    }
+   ]
+  },
+  "conditions": [
+   {
+    "text": "Stockholder representations are limited to title and authority.",
+    "evidence": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "3.3"
+     }
+    ]
+   }
+  ],
+  "exceptions": [
+   {
+    "text": "A bona fide financing is not a Sale of the Company.",
+    "evidence": [
+     {
+      "document_id": "voting--fixture",
+      "section_id": "3.2"
+     }
+    ]
+   }
+  ],
+  "uncertainty": [
+   "Whether any investor alone holds a majority of the Series A-2 Preferred is not established."
+  ],
+  "cached": true,
+  "model": "design-fixture-model"
  }
 }

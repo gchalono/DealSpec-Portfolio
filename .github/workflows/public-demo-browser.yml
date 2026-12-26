@@ -34,7 +34,7 @@ jobs:
       - name: Run investor rights browser journeys
         env:
           DEALSPEC_SCREENSHOT_DIR: artifacts/browser-journey/investor-rights
-        run: python -m unittest tests.test_investor_rights_browser -v
+        run: python -m unittest tests.test_investor_rights_browser tests.test_investor_rights_larkspur_browser -v
       - name: Upload journey screenshots
         if: always()
         uses: actions/upload-artifact@v4
