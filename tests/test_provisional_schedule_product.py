@@ -118,6 +118,24 @@ class ProvisionalScheduleProductTests(unittest.TestCase):
                 self.assertEqual(saved["result"]["assurance_state"],"not_verified")
             finally:workspace.close()
 
+    def test_schedule_extraction_lists_every_purchaser_row_for_buyer_review(self):
+        rows=("<tr><td>Fernhill Capital Partners Fund II, L.P.</td><td>2,400,000</td><td>$3,000,000.00</td></tr>"
+              "<tr><td>Sycamore Angels 2025, LLC</td><td>160,000</td><td>$205,000.00</td></tr>"
+              "<tr><td>Total</td><td>2,560,010</td><td>$3,205,020.00</td></tr>")
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace=Workspace(Path(tmp)/"buyers.sqlite3")
+            try:
+                report=workspace.ingest({"mode":"real","snapshot_id":workspace.current()["snapshot_id"],
+                    "documents":{"spa":{"role":"spa","format":"html","content":SOURCE.replace("<td>$20</td></tr>","<td>$20</td></tr>"+rows)}}})
+                cells=[(c["key"],c["value"],c["identity"]["holder"]) for c in report["review_only_candidates"] if c["key"] in ("shares","cash")]
+                self.assertEqual(cells,[("shares","10","Example Buyer, Inc."),("cash","20","Example Buyer, Inc."),
+                    ("shares","2400000","Fernhill Capital Partners Fund II, L.P."),("cash","3000000.00","Fernhill Capital Partners Fund II, L.P."),
+                    ("shares","160000","Sycamore Angels 2025, LLC"),("cash","205000.00","Sycamore Angels 2025, LLC")])
+                ids=[c["candidate_id"] for c in report["review_only_candidates"]]
+                self.assertEqual(len(ids),len(set(ids)))
+                self.assertTrue(all(c["assurance_eligible"] is False for c in report["review_only_candidates"]))
+            finally:workspace.close()
+
     def test_correction_recalculates_and_saved_report_reopens_after_restart(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"product.sqlite3"

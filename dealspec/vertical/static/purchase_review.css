@@ -140,3 +140,4 @@
  .purchase-review .pr-detail-find{flex-direction:column}
  .purchase-review .pr-value{white-space:normal}
 }
+.purchase-review .pr-table tbody tr:last-child>*{border-bottom:0}

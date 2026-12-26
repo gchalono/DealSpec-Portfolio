@@ -171,7 +171,8 @@ function prModel() {
   lines.forEach((line, n) => {
     const slug = prSlug(line.closing) || 'closing-' + (n + 1);
     line.row = single ? slug : 'buyer-' + line.buyer.number + '-' + slug;
-    line.title = (line.closing || 'Closing ' + (n + 1)) + (single ? '' : ' · Buyer ' + line.buyer.number);
+    const closing = line.closing || 'Closing ' + (n + 1);
+    line.title = single ? closing : 'Buyer ' + line.buyer.number + ' — ' + line.buyer.name + ' · ' + closing;
   });
   // Fallback: keep the two-closing review shape when no purchase table is mapped.
   if (!lines.length) {
@@ -259,9 +260,11 @@ function prDecisionSelect(item) {
 
 function prReviewRow(item, multipleDocuments) {
   const c = item.c, evidence = (c.evidence || [])[0], term = PR_TERMS[item.key] || {label: label(item.key), detail: ''};
-  const where = item.closing ? 'Listed under “' + item.closing + '”' : 'Stated in the purchase terms';
+  // Prefer the readable citation from the documents workstream (contract C3).
+  const cited = c.citation?.display || evidence?.citation?.display;
+  const where = cited || (item.closing ? 'Listed under “' + item.closing + '”' : 'Stated in the purchase terms');
   const source = evidence
-    ? '<div class="pr-source">' + (multipleDocuments ? '<span class="pr-source-doc">' + esc(prDocumentName(c.document_id)) + '</span>' : '') + '<span class="pr-source-where">' + esc(where) + '</span><button class="button ghost" data-source-candidate="' + esc(c.candidate_id) + '" aria-pressed="false">View source</button></div>'
+    ? '<div class="pr-source">' + (multipleDocuments ? '<span class="pr-source-doc">' + esc(prDocumentName(c.document_id)) + '</span>' : '') + '<span class="pr-source-where">' + esc(where) + '</span><button class="button ghost" data-source-candidate="' + esc(c.candidate_id) + '" aria-pressed="false">View Source</button></div>'
     : '<span class="pr-missing">No source excerpt available</span>';
   return '<tr data-review-row="' + esc(c.candidate_id) + '"><th scope="row"><span class="pr-term">' + esc(term.label) + '</span><span class="pr-term-detail">' + esc(term.detail) + '</span></th><td class="pr-num">' +
     prValue(prFormat(item.key, c.value, item.currency)) + '</td><td>' + source + '</td><td>' + prDecisionSelect(item) + '</td></tr>';
@@ -338,12 +341,12 @@ function prReview(model) {
   const refOptions = '<option value="">Choose the supporting text</option>' + Object.entries(refs).map(([id, r]) => prRefOption(id, r)).join('');
   const panels = model.lines.map((line, n) => prClosingPanel(model, line, refOptions, n === 0)).join('');
   const body = '<div class="review-workspace pr-workspace"><div class="pr-review-main">' +
-    '<h3 class="pr-subhead">A. Check each value</h3><p class="pr-help">Compare each value with the agreement (use “View source”), then choose <strong>Approve</strong> if it matches, <strong>Reject</strong> if it is wrong, or <strong>Needs More Information</strong> if you can’t tell yet. Only approved values can be used in the Purchase Summary.</p>' +
+    '<h3 class="pr-subhead">A. Check each value</h3><p class="pr-help">Compare each value with the agreement (use “View Source”), then choose <strong>Approve</strong> if it matches, <strong>Reject</strong> if it is wrong, or <strong>Needs More Information</strong> if you can’t tell yet. Only approved values can be used in the Purchase Summary.</p>' +
     '<p id="pr-progress" class="pr-progress" role="status" aria-live="polite"></p>' +
     prTable(['Term', 'Value', 'Source', 'Your Review'], rows, 'pr-review-table') +
     '<section class="schedule-map"><h3 class="pr-subhead">B. Assign values to each closing</h3><p class="pr-help">Open each closing, choose its approved values, and confirm the transaction details. Corrections stay hidden unless you choose to correct a value.</p>' + panels + '</section></div>' +
     '<aside id="original-source-evidence" class="evidence-inspector pr-inspector" aria-label="Source excerpt" aria-live="polite"><div class="inspector-empty">' + (typeof ico === 'function' ? ico('documents') : '') +
-    '<strong>Source excerpt</strong><p>Choose “View source” or a decision to see exactly where the value appears in the agreement.</p></div></aside></div>';
+    '<strong>Source excerpt</strong><p>Choose “View Source” or a decision to see exactly where the value appears in the agreement.</p></div></aside></div>';
   return prSection('pr-review', 3, 'Review & Corrections',
     'Your decisions are recorded with the source text they rely on. Approving a value means you are comfortable using it in a preliminary calculation — it does not certify the value.',
     body);
@@ -455,6 +458,7 @@ async function inspectScheduleCandidate(candidateId) {
       '<p class="inspector-doc">' + esc(prDocumentName(data.document_id)) + (closing ? ' · ' + esc(closing) : '') + ' · current version</p>' +
       '<p class="smalltext">Original source evidence — the exact words in the agreement where this value appears. It shows where the value came from; it does not confirm which buyer or closing it belongs to, or its legal effect.</p>' +
       data.source_intervals.map(interval => '<blockquote class="source-excerpt">“' + esc(interval.quote) + '”</blockquote>').join('') +
+      (window.DealSpecEvidence?.open && candidate?.evidence?.[0] ? '<div class="actionrow">' + btn('Open in document', 'data-pr-open-document="' + esc(candidateId) + '"', 'button secondary') + '</div>' : '') +
       '<details class="provenance pr-audit"><summary>Audit details</summary><dl>' +
       [['Value record', data.candidate_id || candidateId], ['Document', data.document_id], ['Source location', data.source_intervals.map(i => i.start + '–' + i.end).join(', ') + ' (source code points)'],
         ['Text projection excerpt', '“' + (data.projection_quote || '') + '” at ' + data.projection_start + '–' + data.projection_end], ['Source SHA-256', data.raw_sha256], ['Projection SHA-256', data.projection_sha256 || '']]
@@ -462,7 +466,7 @@ async function inspectScheduleCandidate(candidateId) {
       '</dl><p>Rendered table position is not established.</p></details>';
   } catch (error) {
     if (panel.dataset.candidateId !== candidateId) return;
-    panel.innerHTML = '<div class="inspector-head"><div><p class="eyebrow">Source excerpt</p><h3>Excerpt unavailable</h3></div>' + tag('Not yet verified', 'warn') + '</div><p class="calc-error" role="alert">' + esc(error.message) + '</p><p class="smalltext">The value stays unreviewed. Choose “View source” again to retry.</p>';
+    panel.innerHTML = '<div class="inspector-head"><div><p class="eyebrow">Source excerpt</p><h3>Excerpt unavailable</h3></div>' + tag('Not yet verified', 'warn') + '</div><p class="calc-error" role="alert">' + esc(error.message) + '</p><p class="smalltext">The value stays unreviewed. Choose “View Source” again to retry.</p>';
   } finally {
     if (panel.dataset.candidateId === candidateId) panel.setAttribute('aria-busy', 'false');
   }
@@ -529,6 +533,11 @@ document.addEventListener('click', async e => {
   const t = e.target.closest?.('button');
   if (!t || !t.closest('.purchase-review') || typeof report === 'undefined' || !report) return;
   if (t.dataset.prJump) { document.getElementById(t.dataset.prJump)?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  if (t.dataset.prOpenDocument) {
+    const c = (report.review_only_candidates || []).find(x => x.candidate_id === t.dataset.prOpenDocument);
+    if (c?.evidence?.[0] && window.DealSpecEvidence?.open) window.DealSpecEvidence.open({...c.evidence[0], origin: 'purchase-review'});
+    return;
+  }
   if (t.dataset.sourceCandidate) { await inspectScheduleCandidate(t.dataset.sourceCandidate); $('#original-source-evidence')?.scrollIntoView({block: 'nearest'}); return; }
   if (t.dataset.scopeSearch) {
     const [row, key] = t.dataset.scopeSearch.split('|');

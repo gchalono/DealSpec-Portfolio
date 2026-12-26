@@ -351,9 +351,13 @@ class PublicProductStaticRegressions(unittest.TestCase):
         self.assertNotIn("fin-waterfall-json", app_js)
 
     def test_evidence_inspector_and_status_copy_are_implemented(self):
-        app_js = (
-            ROOT / "dealspec" / "vertical" / "static" / "app.js"
-        ).read_text(encoding="utf-8")
+        # The purchase review (including the source inspector) ships as its own
+        # static module alongside app.js; check the served front-end code.
+        static = ROOT / "dealspec" / "vertical" / "static"
+        app_js = "\n".join(
+            (static / name).read_text(encoding="utf-8")
+            for name in ("app.js", "purchase_review.js")
+        )
         self.assertIn("original-source-evidence", app_js)
         self.assertIn("Original source evidence", app_js)
         self.assertIn("Provisional", app_js)
@@ -375,7 +379,7 @@ class PublicProductStaticRegressions(unittest.TestCase):
 
     def test_live_public_routes_and_static_assets_are_served(self):
         with public_demo() as base:
-            for path in ("/", "/app.js", "/style.css", "/health"):
+            for path in ("/", "/app.js", "/style.css", "/purchase_review.js", "/purchase_review.css", "/health"):
                 with self.subTest(path=path):
                     with urlopen(base + path, timeout=5) as response:
                         self.assertEqual(response.status, 200)
