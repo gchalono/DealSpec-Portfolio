@@ -627,6 +627,41 @@ class PresentationViewTests(BaseCase):
         self.assertEqual(presentation_view(None)["status"], "unavailable")
 
 
+class EntityNameAttributionTests(unittest.TestCase):
+    """Entity names containing commas must not be truncated or duplicated."""
+    PACKET = {
+        "ira": ("ira", '[1.1] "Major Investor" means any Investor that, individually or together with its Affiliates, holds at least 1,600,000 shares of Series A Preferred Stock.\n'
+                       "[3.1] The Company shall deliver to each Major Investor quarterly unaudited financial statements within 45 days after the end of each fiscal quarter.\n"),
+        "voting": ("voting", "[1.1] Each Stockholder shall vote its shares to elect one individual designated by Cobalt Ridge Ventures III, L.P., for so long as "
+                             "Cobalt Ridge Ventures III, L.P. and its Affiliates hold at least 2,000,000 shares of Series A Preferred Stock.\n"),
+        "cap": ("spa", "[A-1] Cobalt Ridge Ventures III, L.P. holds 4,000,000 Series A Preferred shares.\n"
+                       "[A-2] Juniper Strategic Holdings, LLC holds 1,600,000 Series A Preferred shares.\n"
+                       "[A-3] Sycamore Angels 2025, LLC holds 160,000 Series A Preferred shares.\n"),
+        "side-juniper": ("side", "[1] This side letter is entered into between Larkspur Robotics, Inc. and Juniper Strategic Holdings, LLC in connection with the Series A financing.\n"
+                                 "[2] The Company shall permit Juniper Strategic Holdings, LLC to designate one non-voting observer to attend meetings of the Board.\n"),
+    }
+
+    def setUp(self):
+        self.out = L.analyze_documents([ingest_document(k, {"role": r, "format": "text", "content": c}) for k, (r, c) in self.PACKET.items()])
+
+    def test_no_truncated_or_phantom_investors(self):
+        self.assertEqual([i["name"] for i in self.out["investors"]],
+                         ["Cobalt Ridge Ventures III, L.P.", "Juniper Strategic Holdings, LLC", "Sycamore Angels 2025, LLC"])
+
+    def test_named_board_seat_and_exact_threshold(self):
+        self.assertEqual(cell(self.out, "Cobalt Ridge Ventures III, L.P.", "voting:1.1:board_designation")["applicability"], "applies")
+        self.assertEqual(cell(self.out, "Juniper Strategic Holdings, LLC", "voting:1.1:board_designation")["applicability"], "does_not_apply")
+        self.assertEqual(cell(self.out, "Juniper Strategic Holdings, LLC", "ira:3.1:information_rights")["applicability"], "applies")
+        self.assertNotEqual(cell(self.out, "Sycamore Angels 2025, LLC", "ira:3.1:information_rights")["applicability"], "applies")
+
+    def test_unmatched_named_party_is_flagged(self):
+        ds = [ingest_document(k, {"role": r, "format": "text", "content": c}) for k, (r, c) in self.PACKET.items() if k != "cap"]
+        out = L.analyze_documents(ds)
+        f = finding(out, "voting:1.1:board_designation")
+        self.assertEqual(f["status"], "ambiguous")
+        self.assertTrue(any("not matched to a stated holder" in u for u in f["uncertainty"]))
+
+
 class ServerRouteTests(unittest.TestCase):
     def test_workspace_analyzes_current_real_packet(self):
         from dealspec.vertical.server import Workspace

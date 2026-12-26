@@ -221,9 +221,22 @@ class _Packet:
         self.investors = set(self.holdings)
         for c in self.clauses:
             if c.doc.get("role") == "side":
-                m = re.search(r"between (?P<co>[A-Z][\w .,&-]{1,80}?) and (?P<inv>[A-Z][\w .,&’'-]{1,99}?)(?= in connection|,|\.)", c.text)
+                m = re.search(r"between (?P<co>[A-Z][\w .,&-]{1,80}?) and (?P<inv>[A-Z][\w .,&’'-]{1,99}?)(?= in connection with| dated |\.\s|\.$|$)", c.text)
                 if m:
-                    self.investors.add(m["inv"].strip())
+                    self.investors.add(self.entity_at(c.text, m.start("inv"), m.end("inv")))
+
+    def entity_at(self, text, start, end):
+        """Longest stated holder name beginning at ``start``; else the captured text.
+
+        Prevents truncating "Cobalt Ridge Ventures III, L.P." at its comma and
+        inventing a second investor from a partial name.
+        """
+        for name in sorted(self.holdings, key=len, reverse=True):
+            if text.startswith(name, start):
+                return name
+        name = text[start:end].strip().rstrip(",")
+        tail = re.match(r",? (?:L\.P\.|LP|LLC|L\.L\.C\.|Inc\.|Ltd\.|N\.V\.|GmbH)", text[start + len(name):])
+        return name + tail.group(0) if tail else name
 
     def known_investor_in(self, text):
         names = sorted(self.investors, key=len, reverse=True)
@@ -285,7 +298,7 @@ def _exceptions(c):
 def _conditions(c, packet):
     out = []
     for m in HOLDER_THRESHOLD.finditer(c.text):
-        out.append({"kind": "ownership_threshold", "scope": "holder", "holder": m["who"].strip(),
+        out.append({"kind": "ownership_threshold", "scope": "holder", "holder": packet.entity_at(c.text, m.start("who"), m.end("who")),
                     "min_shares": _num(m["n"]), "security_class": _class_key(m["cls"]),
                     "text": m.group(0), "evidence": c.match_span(m)})
     for m in CLASS_OUTSTANDING.finditer(c.text):
@@ -494,12 +507,13 @@ def _recognise_board(c, packet):
         f = _new(c, "board_governance", sub, "class_right", packet)
         seats = []
         for m in re.finditer(r"\(?(?P<k>[a-z])?\)?\s*(?:one|two|three|\d+) individual designated by (?P<who>[A-Z][A-Za-z0-9 &'’.,-]{1,99}?)(?=,| for | \(|$)", t):
-            seats.append({"designating_party": m["who"].strip(), "seats": 1, "kind": "named_investor", "evidence": c.match_span(m)})
+            seats.append({"designating_party": packet.entity_at(t, m.start("who"), m.end("who")), "seats": 1,
+                          "kind": "named_investor", "evidence": c.match_span(m)})
         for m in re.finditer(rf"the holders of (?P<cls>{CLASS}),?(?: voting as a separate class,)? shall be entitled to elect (?P<n>one|two|three|\d+) directors?", t):
             seats.append({"designating_party": _class_key(m["cls"]), "seats": int(WORD_NUM.get(m["n"], m["n"])),
                           "kind": "security_class", "evidence": c.match_span(m)})
         for m in re.finditer(r"permit (?P<who>[A-Z][A-Za-z0-9 &'’.,-]{1,99}?) to designate (?:one|a) non-voting observer", t):
-            seats.append({"designating_party": m["who"].strip(), "seats": 0, "kind": "named_investor",
+            seats.append({"designating_party": packet.entity_at(t, m.start("who"), m.end("who")), "seats": 0, "kind": "named_investor",
                           "observer": True, "evidence": c.match_span(m)})
         if seats:
             f["fields"]["designations"] = _f(seats, c.whole())
@@ -812,6 +826,10 @@ def _complete(f, packet):
         f["level"] = "investor_specific"
     missing = []
     flds = f["fields"]
+    for b in f["beneficiaries"]:
+        if b["kind"] == "named_investor" and b["party"] not in packet.investors:
+            f["uncertainty"].append(f"Named party '{b['party']}' is not matched to a stated holder or side-letter counterparty; attribution needs review.")
+            missing.append(f"identity of named party {b['party']}")
     for r in f["required"]:
         if r == "thresholds":
             if not f["thresholds"]:
