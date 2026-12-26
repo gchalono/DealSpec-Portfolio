@@ -47,7 +47,7 @@ def contract(key, mutate=None):
 MISSING = object()
 
 
-def inject(page, docs=None, legal=MISSING, history=MISSING, consent=MISSING, ask=MISSING):
+def inject(page, docs=None, legal=MISSING, history=MISSING, consent=MISSING, ask=MISSING, ai=MISSING):
     """Add fixture documents to the snapshot and serve fixture payloads; ``None`` means 404."""
     extra = copy.deepcopy(docs if docs is not None else FIXTURE["fixture_documents"])
 
@@ -59,7 +59,8 @@ def inject(page, docs=None, legal=MISSING, history=MISSING, consent=MISSING, ask
 
     page.route("**/api/snapshot", snapshot)
     for pattern, value in (("**/api/legal-rights", legal), ("**/api/rights-history", history),
-                           ("**/api/consent-analysis", consent), ("**/api/ask", ask)):
+                           ("**/api/consent-analysis", consent), ("**/api/ask", ask),
+                           ("**/api/ai-legal-analysis", ai)):
         if value is MISSING:
             continue
         if value is None:
@@ -317,6 +318,39 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             self.go(page, "rights")
             expect(page.locator(".rx-narrative")).to_be_visible()
             expect(page.locator('.rx-right[data-right-category="economic"]', has_text="Liquidation preference")).to_have_count(0)
+
+    def test_ai_analysis_is_labelled_provisional_and_evidence_checked(self):
+        with public_demo() as base, sync_playwright() as p:
+            page = self.open(p, base, legal=rights(), consent=contract("consent_analysis"), ai=contract("ai_analysis"),
+                             ask=contract("cached_answer"))
+            self.go(page, "rights")
+            issues = page.locator("#rx-ai-issues").locator("xpath=ancestor::section[1]")
+            expect(issues).to_contain_text("AI analysis · provisional · not legal advice")
+            expect(issues).to_contain_text("Which threshold governs is not established")
+            expect(page.locator('[data-ai-section="ai-rights-1"]')).to_be_visible()
+            expect(page.locator("#content")).not_to_contain_text("must be omitted")
+            expect(page.locator(".rx-dropped", has_text="AI explanation was left out")).to_be_visible()
+            shot(page, "10-ai-issues.png", issues)
+            self.go(page, "rights-compare")
+            expect(page.locator('[data-ai-section="ai-compare-1"]')).to_be_visible()
+            self.go(page, "consents")
+            page.locator('[data-rx-action="sale_of_company"]').click()
+            expect(page.locator('[data-ai-section="ai-consent-1"]')).to_be_visible()
+            self.go(page, "ask")
+            page.locator("[data-rx-ask-q]").fill("Who can block a sale?")
+            page.locator(".rx-ask-form button[type=submit]").click()
+            answer = page.locator(".rx-answer")
+            expect(answer).to_contain_text("Cached AI answer")
+            expect(answer).to_contain_text("no model was called for this question")
+            self.assertEqual(page.errors, [])
+
+    def test_stale_ai_analysis_is_not_shown(self):
+        stale = contract("ai_analysis", lambda a: a.update(status="stale"))
+        with public_demo() as base, sync_playwright() as p:
+            page = self.open(p, base, legal=rights(), ai=stale)
+            self.go(page, "rights")
+            expect(page.locator(".rx-ai-item")).to_have_count(0)
+            expect(page.locator('[data-ai-status="stale"]')).to_contain_text("different set of documents")
 
     @unittest.skipUnless(GOLDEN_PATH.exists(), "rights analyzer golden output is not on this branch")
     def test_renders_rights_analyzer_golden_output(self):
