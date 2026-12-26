@@ -375,6 +375,10 @@ class Workspace:
         from .legal_ai import cached_analysis
         return cached_analysis(self.current())
 
+    def ask_suggestions(self):
+        from .legal_ai import suggested_questions
+        return suggested_questions(self.current())
+
     def ask(self, body, public_demo=False):
         """Ask DealSpec: cached/live AI answer from the documents, else the rule-based answer."""
         from . import legal_ai
@@ -1005,7 +1009,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/health":
                 self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
             if public_demo:
-                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history","/api/ai-legal-analysis"}:
+                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history","/api/ai-legal-analysis","/api/ask-suggestions"}:
                     self.send_json({"error":"not found"},404);return
                 # Static page, script and stylesheet requests must not allocate scarce
                 # workspaces. Create the session when the application first asks for
@@ -1084,6 +1088,9 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                 self.send_json(result);return
             if path=="/api/ai-legal-analysis":
                 with workspace.lock:self.send_json(workspace.ai_legal_analysis())
+                return
+            if path=="/api/ask-suggestions":
+                with workspace.lock:self.send_json(workspace.ask_suggestions())
                 return
             if path=="/api/rights-history":
                 with workspace.lock:self.send_json(workspace.rights_history())

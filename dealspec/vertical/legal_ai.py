@@ -29,6 +29,7 @@ ANSWER_SCHEMA = "dealspec-legal-answer-0.1"
 CACHE_DIR = Path(__file__).with_name("ai_cache")
 ANALYSIS_CACHE = CACHE_DIR / "legal_analysis.json"
 ASK_CACHE = CACHE_DIR / "ask_answers.json"
+SUGGESTED_QUESTIONS = CACHE_DIR / "suggested_questions.json"
 HARD_CAP_USD = 10.0
 # USD per 1M tokens (input, output). Unknown models need DEALSPEC_OPENAI_PRICE_IN/OUT.
 PRICES = {"gpt-4.1": (2.00, 8.00), "gpt-4.1-mini": (0.40, 1.60), "gpt-4o": (2.50, 10.00), "gpt-4o-mini": (0.15, 0.60)}
@@ -495,6 +496,19 @@ def ask(report, question, *, transport=openai_transport, budget=None, model=None
     with _ask_lock:
         _ask_memory[key] = {"model": model, "data": data}
     return _envelope(question, report, documents, data, model, False)
+
+
+def suggested_questions(report, path=SUGGESTED_QUESTIONS, cache_path=ASK_CACHE):
+    """Suggested Ask questions that have a stored answer for exactly the current documents."""
+    documents = [d for d in (report or {}).get("documents", []) if d.get("projection_state") == "available" and d.get("text")]
+    try:
+        questions = json.loads(Path(path).read_text())
+        store = json.loads(Path(cache_path).read_text())
+    except (OSError, ValueError):
+        return {"questions": []}
+    if not documents or not isinstance(questions, list):
+        return {"questions": []}
+    return {"questions": [q for q in questions if isinstance(q, str) and _qkey(q, documents) in store]}
 
 
 def store_ask_answers(report, questions, path=ASK_CACHE, **kw):  # noqa: D401

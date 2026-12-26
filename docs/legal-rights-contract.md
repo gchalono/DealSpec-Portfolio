@@ -233,6 +233,7 @@ This is the primary narrative layer for the Larkspur demo. It was adopted under 
   * Answers come from a cached answer for the question and packet, then a live model call if enabled, then the rule-based answer.
   * The model sees the same documents plus the cached analysis as context, and must quote the documents.
   * Live calls need `OPENAI_API_KEY` on the server. In the public demo they also need `DEALSPEC_OPENAI_PUBLIC_ASK=1`.
+  * `GET /api/ask-suggestions` returns `{questions: [...]}`: the suggested questions in `ai_cache/suggested_questions.json` that have a stored answer for exactly the current documents. Use them as sample prompts so the public demo answers without a live call.
 * **Spend.** `ai_cache/spend_ledger.json` records every call. A call is refused if spend so far plus its worst-case cost would exceed `DEALSPEC_OPENAI_BUDGET_USD`, which is hard-capped at $10. A failed call is charged at its worst case. Models without a built-in price need `DEALSPEC_OPENAI_PRICE_IN/OUT`; the operator sets a deliberately high assumption, so the ledger over-counts rather than under-counts.
 * **Generation.** Run `python -m dealspec.vertical.legal_ai [--model M] [--max-tokens N] [--questions ai_cache/suggested_questions.json] [--skip-analysis]` against the public-demo packet.
 

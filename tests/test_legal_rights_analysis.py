@@ -1159,6 +1159,16 @@ class AILegalAnalysisTests(BaseCase):
         self.assertEqual(len(calls), 1)
         self.assertIsNone(A.ask(self.report, "A new question?", live=False, cache_path=self.tmp / "ask.json"))
 
+    def test_suggested_questions_are_only_those_with_stored_answers_for_these_documents(self):
+        from dealspec.vertical import legal_ai as A
+        docs = [d for d in self.docs if d.get("projection_state") == "available" and d.get("text")]
+        (self.tmp / "ask.json").write_text(json.dumps({A._qkey("Answered?", docs): {"model": "m", "data": {}}}))
+        (self.tmp / "q.json").write_text(json.dumps(["Answered?", "Not answered?"]))
+        kw = dict(path=self.tmp / "q.json", cache_path=self.tmp / "ask.json")
+        self.assertEqual(A.suggested_questions(self.report, **kw)["questions"], ["Answered?"])
+        changed = {"documents": [dict(docs[0], raw_sha256="0" * 64)] + docs[1:]}
+        self.assertEqual(A.suggested_questions(changed, **kw)["questions"], [])
+
     def test_ask_falls_back_to_rule_based_answer(self):
         from dealspec.vertical.legal_qa import workspace_answer
 
