@@ -91,7 +91,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                     )
                     page.get_by_role("button", name="Explore Example Deal").click()
                     expect(page.locator("h1")).to_contain_text(
-                        "Financing schedule review"
+                        "Review Purchase Terms"
                     )
                     expect(page.locator("#footer-scope")).to_contain_text(
                         "Fictional public demo"
@@ -110,13 +110,13 @@ class PublicProductRegressionTests(unittest.TestCase):
                     page.locator('#nav [data-page="packet-analysis"]').click()
                     expect(
                         page.locator("h2").filter(
-                            has_text="Fictional schedule candidates"
+                            has_text="Transaction Overview"
                         )
                     ).to_be_visible()
                     self.assertEqual(page.locator(".schedule-decision").count(), 5)
                     expect(page.locator(".schedule-assumptions").first).to_be_visible()
                     expect(page.locator(".schedule-review")).to_contain_text(
-                        "Review only"
+                        "Not yet verified"
                     )
                     expect(page.locator("#provisional-schedule-result")).to_be_empty()
                 finally:
@@ -171,7 +171,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                     page.locator("#run-provisional-schedule").click()
                     status = page.locator("#provisional-schedule-status")
                     expect(status).to_contain_text("Calculation not saved")
-                    expect(status).to_contain_text("Select a price candidate")
+                    expect(status).to_contain_text("Select a Price value")
                     expect(page.locator("#provisional-schedule-result")).to_be_empty()
                 finally:
                     browser.close()
@@ -252,7 +252,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                     )
                     expect(menu).to_have_attribute("aria-expanded", "false")
                     expect(page.locator("h1")).to_contain_text(
-                        "Financing schedule review"
+                        "Review Purchase Terms"
                     )
                 finally:
                     browser.close()

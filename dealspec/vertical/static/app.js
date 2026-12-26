@@ -67,18 +67,7 @@ function capitalizationReviewPanel(){
  return card('2 · Review capitalization table positions','<p>Inspect proposed cells, holder, class and exact source intervals. Select all supported cells from one document; incomplete or duplicate rows are refused by the server.</p><label>Capitalization source<select id="cap-document">'+docs.map(id=>'<option>'+esc(id)+'</option>').join('')+'</select></label>'+table(['Select','Holder','Class','Field','Value','Exact source cell'],rows)+'<label>Capitalization reviewer <input id="cap-reviewer" placeholder="Reviewer name"></label>'+['cells_match_source','headers_match_columns','row_alignment','table_rendered_visible','complete_capitalization_of_issuer','no_operative_terms_outside_table'].map(k=>'<label><input type="checkbox" class="cap-attest" data-key="'+k+'"> '+esc(k.replaceAll('_',' '))+'</label>').join('')+'<p class="smalltext">Attestations are operator judgments. They do not promote extraction or renderer output to assurance-eligible evidence.</p><div class="actionrow">'+btn('Validate reviewed capitalization','id="review-capitalization"')+'</div><div id="cap-review-result">'+(state.capitalizationReview?'<p>'+badge('reviewed capitalization ready')+' · '+esc(state.capitalizationReview.document_id)+' · '+esc(state.capitalizationReview.rows.length)+' holder/class rows</p>':'')+'</div>')
 }
 function candidateEvidence(mentions){const rows=mentions.filter(m=>['price','shares','cash'].includes(m.identity.key)).map(m=>[esc(m.identity.key),esc(m.identity.amount+' '+m.identity.units),esc(m.identity.document_id),esc(m.identity.security_class||'class unresolved'),(m.evidence||[]).map(e=>sourceLink(e.document_id,e.section_id)+'<p class="smalltext">“'+esc(e.quote)+'” ['+e.start+','+e.end+')</p>').join('')]);return rows.length?card('Source facts to review',table(['Input','Extracted amount','Document','Class','Evidence location and quoted text'],rows)) : ''}
-function provisionalSchedulePanel(){
- const cs=report.review_only_candidates||[];if(!cs.length)return '';
- const refs={};for(const c of cs){for(const group of ['evidence','header_evidence','provision_evidence','qualifier_evidence']){const value=c[group];const list=Array.isArray(value)?value:(value&&typeof value==='object'?Object.values(value).flat():[]);for(const r of list||[])if(r&&r.document_id)refs[c.candidate_id+'|'+group+'|'+Object.keys(refs).length]=r}}
- scheduleEvidenceRefs=refs;const refOptions='<option value="">Choose exact source evidence</option>'+Object.entries(refs).map(([id,r])=>'<option value="'+esc(id)+'">'+esc(r.document_id+' · '+r.quote.slice(0,100))+'</option>').join('');
- const termOptions=(key)=>'<option value="">Choose candidate</option>'+cs.filter(c=>c.key===key).map(c=>'<option value="'+esc(c.candidate_id)+'">'+esc(c.document_id+' · '+c.value+' · '+(c.identity?.security_class||'class unresolved')+' · '+(c.identity?.holder||''))+'</option>').join('');
- const candidateRows=cs.map(c=>{const identity=c.identity||{},hints=[identity.company,identity.financing_event,identity.security_class,identity.holder].filter(Boolean);const evidence=(c.evidence||[])[0];return [esc(label(c.key)),esc((identity.currency?identity.currency+' ':'')+c.value+' '+(identity.units||'')),esc(hints.join(' · ')||'Transaction scope unresolved'),evidence?'<div class="source-cell"><span>'+esc(evidence.document_id)+' · § '+esc(evidence.section_id)+'</span><span class="source-quote">“'+esc(evidence.quote)+'”</span><button class="button ghost" data-source-candidate="'+esc(c.candidate_id)+'" aria-pressed="false">Inspect evidence</button></div>':'No exact source excerpt available','<select class="schedule-decision" data-id="'+esc(c.candidate_id)+'" aria-label="Review decision for '+esc(label(c.key))+' candidate '+esc(c.value)+'"><option value="">Decision required</option><option value="accepted">Accept as a review candidate</option><option value="rejected">Reject candidate</option></select><code class="candidate-id">'+esc(c.candidate_id)+'</code>']});
- const scopeFields=(row)=>['issuer','investor','security_class','financing_round','closing_tranche'].map(k=>'<label>'+esc(label(k))+' value<input class="schedule-scope-value" data-row="'+row+'" data-key="'+k+'"></label><label>'+esc(label(k))+' source<select class="schedule-scope-ref" data-row="'+row+'" data-key="'+k+'">'+refOptions+'</select></label><button class="button ghost" data-scope-search="'+row+'|'+k+'">Find exact source text</button><div class="smalltext schedule-scope-matches" data-row="'+row+'" data-key="'+k+'"></div><label>'+esc(label(k))+' rationale<input class="schedule-scope-rationale" data-row="'+row+'" data-key="'+k+'"></label>').join('');
- const terms=(row)=>['price','shares','cash'].map(k=>'<label>'+esc(k)+' candidate<select class="schedule-term" data-row="'+row+'" data-key="'+k+'">'+termOptions(k)+'</select></label><label>'+esc(k)+' corrected value (optional)<input class="schedule-correction-value" data-row="'+row+'" data-key="'+k+'"></label><label>'+esc(k)+' correction source<select class="schedule-correction-ref" data-row="'+row+'" data-key="'+k+'">'+refOptions+'</select></label><label>'+esc(k)+' correction rationale<input class="schedule-correction-rationale" data-row="'+row+'" data-key="'+k+'"></label>').join('');
- const rows=[['Initial Closing','initial'],['Milestone Closing','milestone']].map(([name,key])=>'<details '+(key==='initial'?'open':'')+'><summary>'+name+' scheduled arithmetic</summary>'+terms(key)+scopeFields(key)+'<label>'+name+' assumptions<textarea class="schedule-assumptions" data-key="'+key+'" rows="3" placeholder="Explain price applicability, schedule meaning, layout limits, and unsettled assumptions."></textarea></label></details>').join('');
- const saved=state.provisionalSchedule?'<div class="saved-schedule"><div class="row-between"><div><strong>Saved schedule</strong><p class="smalltext">'+esc(state.provisionalSchedule.current?'Current for this source revision':'Historical after source revision')+' · '+esc(state.provisionalSchedule.id)+'</p></div>'+tag(state.provisionalSchedule.current?'Provisional · not verified':'Historical · not current',state.provisionalSchedule.current?'warn':'neutral')+'</div><p class="smalltext calculation-explainer">Each calculated amount is shares × price per share. Difference is calculated consideration − stated amount. Values retain the backend’s exact decimal strings.</p>'+table(['Closing','Calculation breakdown','Stated consideration','Difference (calculated − stated)'],(state.provisionalSchedule.result?.rows||[]).map(r=>{const shares=String(r.calculation.inputs.shares.amount),price=String(r.calculation.inputs.price.amount),calculated=String(r.calculation.calculated_consideration);return [esc(r.scope.closing_tranche),'<div class="calculation-breakdown"><strong>'+esc(shares)+' shares × '+esc(price)+' per share</strong><span>= '+esc(calculated)+'</span></div>',esc(r.calculation.stated_consideration),esc(r.calculation.difference_calculated_minus_stated)]}))+'<div class="actionrow">'+btn('View source-linked provisional report','id="provisional-schedule-report"','button primary')+'</div></div>':'';
- return '<section class="schedule-review"><div class="sectionhead"><div><h2>'+(publicDemo?'Fictional':'Authentic')+' schedule candidates</h2><p>Review each proposed value against its source. Candidate acceptance records an operator decision; it does not independently verify the term.</p></div>'+tag('Review only','warn')+'</div><div class="schedule-table-wrap">'+table(['Conclusion','Candidate value','Scope hints','Mapped source','Review decision'],candidateRows)+'</div><div class="review-workspace"><section class="schedule-map"><div class="sectionhead"><div><h2>Select conclusions and map the purchase schedule</h2><p>Choose source-linked price, share and cash candidates for each closing. The selected conclusion opens its evidence beside this form.</p></div></div>'+rows+'<div id="provisional-schedule-status" role="status" aria-live="polite"></div><div class="actionrow">'+btn('Calculate and save provisional schedule','id="run-provisional-schedule"','button primary')+'</div><div id="provisional-schedule-result">'+saved+'</div></section><aside id="original-source-evidence" class="evidence-inspector" aria-label="Candidate evidence inspector" aria-live="polite"><div class="inspector-empty">'+ico('documents')+'<strong>Evidence inspector</strong><p>Select a conclusion or “Inspect evidence” to see its mapped source excerpt and provenance.</p></div></aside></div></section>';
-}
+// provisionalSchedulePanel() — Review Purchase Terms — lives in purchase_review.js.
 function exactRational(value){
  const s=String(value??''),m=s.match(/^(-?\d+)\/(\d+)$/);if(!m)return s;
  let n=BigInt(m[1]),d=BigInt(m[2]);if(!d)return s;let a=0,b=0,x=d;
@@ -113,30 +102,9 @@ function financialAnalysisView(result){
  const scopeExclusions=result.source_scope_exclusions?.length?'<details><summary>Unavailable documents outside this calculation scope ('+result.source_scope_exclusions.length+')</summary>'+table(['Document','Why it was not used'],result.source_scope_exclusions.map(x=>[esc(x.document_id),esc(x.reason)]))+'<p class="smalltext">Review these documents separately where they may affect other conclusions. This list is not a packet-completeness determination.</p></details>':'';
  return '<section class="financial-result" aria-label="Financial conclusions"><h3>'+badge(result.status)+'</h3>'+summary+(result.reason?'<p>'+esc(result.reason)+'</p>':'')+(result.source_scope_note?'<p class="scope-note">'+esc(result.source_scope_note)+'</p>':'')+scopeExclusions+'<h4>Conclusion status and evidence</h4>'+table(['Conclusion','Status','Explanation','Source evidence'],rows)+'</section>';
 }
-async function inspectScheduleCandidate(candidateId){
- const panel=$('#original-source-evidence');if(!panel)return;
- document.querySelectorAll('[data-source-candidate]').forEach(button=>{
-  const selected=button.dataset.sourceCandidate===candidateId;
-  button.setAttribute('aria-pressed',String(selected));
-  button.closest('tr')?.classList.toggle('candidate-selected',selected);
- });
- panel.setAttribute('aria-busy','true');
- panel.dataset.candidateId=candidateId;
- panel.innerHTML='<p class="inspector-loading" role="status">Loading mapped source evidence…</p>';
- try{
-  const response=await fetch('/api/original-candidate-evidence?'+new URLSearchParams({candidate_id:candidateId}));
-  const data=await response.json();
-  if(!response.ok)throw Error(data.error||'Source evidence unavailable');
-  if(panel.dataset.candidateId!==candidateId)return;
-  const doc=report.documents.find(item=>item.id===data.document_id);
-  panel.innerHTML='<div class="inspector-head"><div><p class="eyebrow">Evidence inspector</p><h3>'+esc(label(report.review_only_candidates.find(c=>c.candidate_id===data.candidate_id)?.key||'Candidate'))+'</h3></div>'+tag('Review only','warn')+'</div><p class="inspector-doc">'+esc(doc?.title||data.document_id)+' · '+esc(data.document_id)+' · current source revision</p><p class="smalltext">Original source evidence · exact parser-mapped excerpts. The candidate does not confirm transaction scope, table alignment, operative effect, or source visibility.</p>'+data.source_intervals.map(interval=>'<blockquote class="source-excerpt">“'+esc(interval.quote)+'”</blockquote><p class="smalltext">Exact parser-mapped source excerpt · source code points '+esc(interval.start)+'–'+esc(interval.end)+'</p>').join('')+'<details class="provenance"><summary>Projection and source provenance</summary><p>Projection excerpt: “'+esc(data.projection_quote||'')+'”</p><p>Projection code points '+esc(data.projection_start)+'–'+esc(data.projection_end)+'</p><p>Source SHA-256 <code>'+esc(data.raw_sha256)+'</code></p><p>Projection SHA-256 <code>'+esc(data.projection_sha256||'')+'</code></p><p>Rendered table position is not established.</p></details>';
- }catch(error){
-  if(panel.dataset.candidateId!==candidateId)return;
-  panel.innerHTML='<div class="inspector-head"><div><p class="eyebrow">Evidence inspector</p><h3>Evidence unavailable</h3></div>'+tag('Review only','warn')+'</div><p class="calc-error" role="alert">'+esc(error.message)+'</p><p class="smalltext">The candidate remains review-only. Select it again to retry loading its mapped source.</p>';
- }finally{if(panel.dataset.candidateId===candidateId)panel.setAttribute('aria-busy','false')}
-}
+// inspectScheduleCandidate() lives in purchase_review.js.
 function packetAnalysis(){
- if(publicDemo)return heading('Example deal','Financing schedule review','Review the fictional Series A-2 schedule, inspect exact source excerpts, then save a provisional calculation and report.',tag('Fictional · review only','info'))+provisionalSchedulePanel();
+ if(publicDemo)return heading('Example deal','Review Purchase Terms','Check what each buyer is purchasing against the agreement, approve the values you can rely on, and see a preliminary purchase summary.',tag('Fictional sample · not verified','info'))+provisionalSchedulePanel();
  const mentions=report.resolution?.mentions||[];
  const byKey=k=>mentions.filter(m=>m.identity.key===k&&m.state==='source_statement');
  const options=key=>byKey(key).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.identity.document_id)+' · '+esc(m.identity.amount)+' '+esc(m.identity.units)+' · '+esc(m.identity.security_class||'class unresolved')+'</option>').join('');
@@ -195,7 +163,7 @@ function changePage(p){if(!pages.some(x=>x[0]===p)||publicDemo&&!['overview','pa
 function commandResults(){let q=$('#command-input').value.toLowerCase(),visible=publicDemo?pages.filter(([id])=>['overview','packet-analysis','documents'].includes(id)):pages;let entries=[...visible.map(([id,t])=>[t,'data-page="'+id+'"']),...report.documents.flatMap(d=>d.sections.map(s=>[d.title+' § '+s.id+' — '+s.text.slice(0,90),'data-doc="'+esc(d.id)+'" data-sec="'+esc(s.id)+'"']))];$('#command-results').innerHTML=entries.filter(x=>x[0].toLowerCase().includes(q)).slice(0,12).map(x=>btn(x[0],x[1],'command-item')).join('')||'No results'}
 function openCommand(){$('#command').showModal();$('#command-input').value='';commandResults();$('#command-input').focus()}
 document.addEventListener('change',e=>{if(e.target?.classList.contains('correction-source')){const o=e.target.selectedOptions[0],v=$('.correction-value[data-fact="'+CSS.escape(e.target.dataset.fact)+'"]');if(v&&o?.dataset.value)v.value=o.dataset.value}});
-document.addEventListener('change',e=>{if(e.target?.classList.contains('schedule-decision')&&e.target.value)inspectScheduleCandidate(e.target.dataset.id);if(e.target?.classList.contains('schedule-term')&&e.target.value)inspectScheduleCandidate(e.target.value)});
+// Purchase review change handlers (decisions, term selection) live in purchase_review.js.
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.id==='menu'){const open=$('.sidebar').classList.toggle('open');t.setAttribute('aria-expanded',String(open));return}
@@ -208,40 +176,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='revise-demo-source'){const next=await api('demo-revise-source',{snapshot_id:report.snapshot_id});replaceReport(next);const saved=await fetch('/api/provisional-schedule-analysis');state.provisionalSchedule=saved.ok?await saved.json():null;changePage('overview');toast('Synthetic source revised; prior schedule retained as historical');return}
   if(t.id==='financing-report'){window.open('/api/financing-analysis-report','_blank');return}
   if(t.id==='provisional-schedule-report'){window.open('/api/provisional-schedule-report','_blank');return}
-  if(t.dataset.scopeSearch){
-   const [row,key]=t.dataset.scopeSearch.split('|'),input=$('.schedule-scope-value[data-row="'+row+'"][data-key="'+key+'"]'),select=$('.schedule-scope-ref[data-row="'+row+'"][data-key="'+key+'"]'),target=$('.schedule-scope-matches[data-row="'+row+'"][data-key="'+key+'"]');
-   if(!input?.value.trim())throw Error('Enter the exact source text to find.');
-   t.disabled=true;try{
-    const found=await api('source-evidence-options',{snapshot_id:report.snapshot_id,query:input.value.trim()});
-    for(let i=0;i<found.matches.length;i++){
-     const match=found.matches[i],ref=match.reference,id='scope-search|'+row+'|'+key+'|'+i;
-     scheduleEvidenceRefs[id]=ref;
-     const interval=ref.source_intervals[0],labelText=ref.document_id+' · source ['+interval.start+','+interval.end+') · '+match.context.replaceAll('\n',' ').slice(0,220);
-     const option=new Option(labelText,id);select.add(option);
-    }
-    target.textContent=found.matches.length?'Found '+found.matches.length+' exact mapped source occurrence(s). Inspect the displayed source context and select one. '+(found.truncated?'Results truncated; narrow the exact phrase.':''):'No exact mapped source occurrence. Leave the binding unresolved.';
-    if(found.matches.length)select.focus();
-   }finally{t.disabled=false}return
-  }
-  if(t.dataset.sourceCandidate){await inspectScheduleCandidate(t.dataset.sourceCandidate);$('#original-source-evidence').scrollIntoView({block:'nearest'});return}
-  if(t.id==='run-provisional-schedule'){
-   $('#provisional-schedule-status').innerHTML='<p class="smalltext">Checking candidate decisions, exact source bindings and assumptions…</p>';
-   const rows=['initial','milestone'].map(row=>{
-    const terms={};for(const key of ['price','shares','cash']){
-     const candidate=$('.schedule-term[data-row="'+row+'"][data-key="'+key+'"]').value;
-     if(!candidate)throw Error('Select a '+key+' candidate for '+row+' closing.');
-     const corrected=$('.schedule-correction-value[data-row="'+row+'"][data-key="'+key+'"]').value.trim();
-     if(corrected){const refId=$('.schedule-correction-ref[data-row="'+row+'"][data-key="'+key+'"]').value,rationale=$('.schedule-correction-rationale[data-row="'+row+'"][data-key="'+key+'"]').value.trim();if(!refId||!rationale)throw Error('Corrected '+key+' needs exact source evidence and rationale.');const normalized=corrected.replace(/^\$?([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(\.[0-9]+)?$/,(_,whole,fraction='')=>whole.replaceAll(',','')+fraction);terms[key]={candidate_id:candidate,value:normalized,evidence:[scheduleEvidenceRefs[refId]],rationale}}
-     else terms[key]=candidate;
-    }
-    const scope={};for(const key of ['issuer','investor','security_class','financing_round','closing_tranche']){const value=$('.schedule-scope-value[data-row="'+row+'"][data-key="'+key+'"]').value.trim(),refId=$('.schedule-scope-ref[data-row="'+row+'"][data-key="'+key+'"]').value,rationale=$('.schedule-scope-rationale[data-row="'+row+'"][data-key="'+key+'"]').value.trim();if(!value||!refId||!rationale)throw Error('Resolve '+key+' with exact source evidence and rationale for '+row+'.');scope[key]={value,evidence:[scheduleEvidenceRefs[refId]],rationale}}
-    const assumptions=$('.schedule-assumptions[data-key="'+row+'"]').value.trim();if(!assumptions)throw Error('State explicit assumptions for '+row+'.');
-    return {terms,scope,assumptions:[assumptions]}
-   });
-   const candidate_decisions={};document.querySelectorAll('.schedule-decision').forEach(x=>{if(x.value)candidate_decisions[x.dataset.id]=x.value});for(const row of rows)for(const id of Object.values(row.terms).map(x=>typeof x==='string'?x:x.candidate_id))if(candidate_decisions[id]!=='accepted')throw Error('Accept each selected schedule candidate before calculation.');
-   t.disabled=true;state.provisionalSchedule=await api('provisional-schedule-analysis',{snapshot_id:report.snapshot_id,rows,candidate_decisions});
-   render();toast('Provisional schedule saved with source evidence.');return
-  }
+  // Scope search, source inspection and Calculate Purchase Summary are handled in purchase_review.js.
   if(t.id==='render-original'){t.disabled=true;const result=await api('render-original',{snapshot_id:report.snapshot_id,document_id:t.dataset.document});if(result.status==='unavailable'){t.disabled=false;toast(result.reason);return}replaceReport(result);toast('Review-only renderer projection attached');return}
   if(t.dataset.doc){state.doc=t.dataset.doc;state.section=t.dataset.sec;changePage('documents');document.getElementById('section-'+state.section)?.scrollIntoView({block:'center'});return}
   if(t.dataset.ack){state.ack.has(t.dataset.ack)?state.ack.delete(t.dataset.ack):state.ack.add(t.dataset.ack);return render()}
