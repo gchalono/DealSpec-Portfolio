@@ -245,6 +245,18 @@ class _Packet:
                 self.holdings.setdefault(name, []).append({
                     "security_class": m["cls"] + ("" if m["cls"] == "Common" else ""),
                     "shares": _num(m["shares"]), "evidence": c.match_span(m)})
+        # Statements in a later-supplied document (documents are supplied in chronological round order)
+        # replace earlier statements for the same holder/class or class total; they are not added together.
+        order = {d["id"]: i for i, d in enumerate(documents)}
+
+        def latest(rows, key):
+            last = {}
+            for r in rows:
+                k = key(r)
+                last[k] = max(last.get(k, -1), order.get(r["evidence"]["document_id"], -1))
+            return [r for r in rows if order.get(r["evidence"]["document_id"], -1) == last[key(r)]]
+        self.holdings = {n: latest(rows, lambda r: r["security_class"]) for n, rows in self.holdings.items()}
+        self.outstanding = {k: latest(rows, lambda r: k) for k, rows in self.outstanding.items()}
         self.investors = set(self.holdings)
         for c in self.clauses:
             if c.doc.get("role") == "side":

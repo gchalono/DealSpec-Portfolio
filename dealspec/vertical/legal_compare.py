@@ -168,6 +168,8 @@ def rights_history(rounds):
     for r in rounds:
         analysis = L.analyze_documents(r["documents"])
         date, state = _round_dates(analysis, r.get("effective_date"))
+        if r.get("effective_date") and r.get("date_source"):
+            state = r["date_source"]
         packet, clauses = _round_evidence(r["documents"])
         built.append({"round_id": r["round_id"], "label": r.get("label") or r["round_id"], "analysis": analysis,
                       "effective_date": date, "effective_date_state": state, "clauses": clauses, "packet": packet})

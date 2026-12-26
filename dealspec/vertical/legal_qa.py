@@ -14,7 +14,7 @@ review state.
 import re
 
 from . import legal_rights as L
-from .legal_api import history_payload
+from .legal_api import analysis_for, history_payload
 from .legal_compare import compare_investors
 from .legal_consent import analyze_action
 
@@ -334,7 +334,7 @@ def workspace_answer(report, body, interpreter=None):
     if rid is not None and not isinstance(rid, str):
         raise ValueError("invalid round")
     documents = report.get("documents") or []
-    analysis = L.analyze_report(report)
+    analysis = analysis_for(report, rid)
     history = history_payload(report) if documents else None
     return answer_question(analysis, documents, body["question"], investors, rid, history, interpreter)
 

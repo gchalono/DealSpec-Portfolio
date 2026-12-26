@@ -5,7 +5,10 @@ consumes (coordination ledger issue #9). No interpretation happens here: every
 value comes from ``legal_rights`` / ``legal_consent`` / ``legal_compare`` and
 keeps its evidence spans.
 """
-from .legal_compare import compare_investors, rights_history
+import re
+
+from . import legal_rights as L
+from .legal_compare import SUPERSEDE, _doc_targets, compare_investors, rights_history
 from .legal_consent import analyze_action
 
 CONSENT_SCHEMA = "dealspec-consent-analysis-0.1"
@@ -66,19 +69,35 @@ def compare_payload(analysis, investors):
 
 
 def rounds_from_report(report):
-    """Group report documents into rounds.
+    """Group report documents into chronological rounds.
 
-    Uses an explicit ``report["rounds"]`` manifest (``[{round_id, label,
-    effective_date?, document_ids[]}]``) or per-document ``round_id``
-    annotations. Without either, the packet is a single round and no
-    cross-round change is asserted.
+    Sources, in order: Claude 2's ``report.financing_history``
+    (``rounds[{round_id, name, closing_date}]`` + ``documents[{document_id,
+    round_id}]``), a report-level ``rounds[{round_id, label, effective_date?,
+    document_ids[]}]`` manifest, or per-document ``round_id``. Without any of
+    them the packet is one round and no cross-round change is asserted. Round
+    dates from these indexes are packet metadata, not extracted from the
+    agreement text, and are labelled as such.
     """
-    docs = (report or {}).get("documents") or []
-    manifest = (report or {}).get("rounds")
+    report = report or {}
+    docs = report.get("documents") or []
+    by_id = {d["id"]: d for d in docs}
+    fh = report.get("financing_history")
+    if isinstance(fh, dict) and isinstance(fh.get("rounds"), list) and isinstance(fh.get("documents"), list):
+        member = {}
+        for d in fh["documents"]:
+            if isinstance(d, dict) and d.get("document_id") in by_id and d.get("round_id"):
+                member.setdefault(d["round_id"], []).append(by_id[d["document_id"]])
+        rounds = [{"round_id": r["round_id"], "label": r.get("name") or r["round_id"], "effective_date": r.get("closing_date"),
+                   "date_source": "packet_index", "documents": member.get(r["round_id"], [])}
+                  for r in fh["rounds"] if isinstance(r, dict) and r.get("round_id")]
+        rounds = [r for r in rounds if r["documents"]]
+        if rounds:
+            return sorted(rounds, key=lambda r: (r["effective_date"] is None, r["effective_date"] or ""))
+    manifest = report.get("rounds")
     if isinstance(manifest, list) and manifest:
-        by_id = {d["id"]: d for d in docs}
         rounds = [{"round_id": r["round_id"], "label": r.get("label") or r["round_id"], "effective_date": r.get("effective_date"),
-                   "documents": [by_id[i] for i in r.get("document_ids", []) if i in by_id]} for r in manifest]
+                   "date_source": "packet_index", "documents": [by_id[i] for i in r.get("document_ids", []) if i in by_id]} for r in manifest]
         return [r for r in rounds if r["documents"]]
     if docs and all(d.get("round_id") for d in docs):
         order = []
@@ -87,6 +106,53 @@ def rounds_from_report(report):
                 order.append(d["round_id"])
         return [{"round_id": rid, "label": rid, "documents": [d for d in docs if d["round_id"] == rid]} for rid in order]
     return [{"round_id": "current", "label": "Supplied packet", "documents": docs}]
+
+
+def documents_in_effect(rounds, round_id=None):
+    """Documents of every round up to ``round_id`` (default: the latest), minus
+    earlier documents that a later round's document expressly supersedes.
+
+    Returns ``(documents, superseded[{document_id, by, evidence_text}])``.
+    Only express supersession language removes a document; omission never does.
+    """
+    if round_id is not None and round_id not in {r["round_id"] for r in rounds}:
+        raise ValueError("unknown round")
+    current, superseded = [], []
+    for r in rounds:
+        earlier = list(current)
+        investors = L._Packet(earlier + r["documents"]).investors if earlier else []
+        for d in r["documents"]:
+            for line in d["text"].splitlines():
+                for m in SUPERSEDE.finditer(line):
+                    roles, side, _ = _doc_targets(m["what"], investors)
+                    for e in earlier:
+                        if e in current and ((e["role"] in roles and e["role"] != "side") or
+                                             (e["role"] == "side" and side and any(n in e["text"] for n in side))):
+                            current.remove(e)
+                            superseded.append({"document_id": e["id"], "by": d["id"], "evidence_text": line.strip()[:400]})
+        current += r["documents"]
+        if r["round_id"] == round_id:
+            break
+    return current, superseded
+
+
+def analysis_for(report, round_id=None, reviews=None):
+    """Rights analysis of the documents in effect as of ``round_id`` (default latest)."""
+    rounds = rounds_from_report(report)
+    docs, superseded = documents_in_effect(rounds, round_id)
+    a = L.analyze_documents(docs, reviews=reviews, snapshot_id=(report or {}).get("snapshot_id"))
+    scope_id = round_id or rounds[-1]["round_id"]
+    origin = {d["id"]: r for r in rounds for d in r["documents"]}
+    for f in a["findings"]:
+        r = origin.get((f.get("governing_document") or {}).get("document_id"))
+        if len(rounds) > 1 and r and r["round_id"] != scope_id and f["status"] != "missing":
+            f["uncertainty"].append(f"Stated in an earlier-round document ({r['label']}) that no later supplied document expressly "
+                                    "supersedes; whether it remains in effect is not established.")
+    a["round_scope"] = {"round_id": scope_id, "rounds": [r["round_id"] for r in rounds],
+                        "superseded_documents": superseded,
+                        "note": ("Analysis covers the documents in effect as of this round: earlier documents are excluded only where a "
+                                 "later document expressly supersedes them.") if len(rounds) > 1 else "Single round."}
+    return a
 
 
 def history_payload(report=None, rounds=None):

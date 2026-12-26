@@ -353,18 +353,18 @@ class Workspace:
             self._ensure_current_policy()
             return self.store.current().report
 
-    def legal_rights(self):
-        """Read-only structured rights analysis of the current packet (review-only)."""
-        from .legal_rights import analyze_report
-        return analyze_report(self.current())
+    def legal_rights(self, round_id=None):
+        """Read-only structured rights analysis of the documents in effect as of a round (default latest; review-only)."""
+        from .legal_api import analysis_for
+        return analysis_for(self.current(), round_id)
 
-    def legal_consent(self, investor=None):
+    def legal_consent(self, investor=None, round_id=None):
         from .legal_api import consent_payload
-        return consent_payload(self.legal_rights(), investor)
+        return consent_payload(self.legal_rights(round_id), investor)
 
-    def legal_compare(self, investors):
+    def legal_compare(self, investors, round_id=None):
         from .legal_compare import compare_investors
-        return compare_investors(self.legal_rights(), investors)
+        return compare_investors(self.legal_rights(round_id), investors)
 
     def rights_history(self):
         from .legal_api import history_payload
@@ -1055,22 +1055,23 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/api/snapshot":
                 with workspace.lock:self.send_json(workspace.current())
                 return
-            if path=="/api/legal-rights":
-                with workspace.lock:self.send_json(workspace.legal_rights())
-                return
-            if path in ("/api/consent-analysis","/api/legal-compare"):
+            if path in ("/api/legal-rights","/api/consent-analysis","/api/legal-compare"):
                 try:
                     query=parse_qs(urlparse(self.path).query,strict_parsing=False)
-                    if set(query)-{"investor"}:raise ValueError("unsupported query")
+                    if set(query)-{"investor","round_id"} or len(query.get("round_id",[]))>1:raise ValueError("unsupported query")
                     names=query.get("investor",[])
-                    if len(names)>4 or any(len(n)>200 for n in names):raise ValueError("too many investors")
+                    rid=query.get("round_id",[None])[0]
+                    if len(names)>4 or any(len(n)>200 for n in names) or (rid is not None and len(rid)>100):raise ValueError("invalid query")
                     with workspace.lock:
-                        if path=="/api/consent-analysis":
+                        if path=="/api/legal-rights":
+                            if names:raise ValueError("unsupported query")
+                            result=workspace.legal_rights(rid)
+                        elif path=="/api/consent-analysis":
                             if len(names)>1:raise ValueError("one investor at most")
-                            result=workspace.legal_consent(names[0] if names else None)
+                            result=workspace.legal_consent(names[0] if names else None,rid)
                         else:
                             if len(names)<2:raise ValueError("select two to four investors")
-                            result=workspace.legal_compare(names)
+                            result=workspace.legal_compare(names,rid)
                 except ValueError as exc:
                     self.send_json({"error":str(exc)},400);return
                 self.send_json(result);return

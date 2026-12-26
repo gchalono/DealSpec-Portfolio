@@ -1025,5 +1025,50 @@ class LegalRouteTests(unittest.TestCase):
             router.close()
 
 
+class RoundScopedAnalysisTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        prior_dir = FIXTURES / "prior_round"
+        cls.prior = [ingest_document("prior-" + k.replace("_", "-"), {"role": r, "format": "text", "content": (prior_dir / f"{k}.txt").read_text()})
+                     for k, r in (("ira", "ira"), ("side_harbor", "side"), ("spa", "spa"))]
+        cls.current = docs()
+        cls.report = {"snapshot_id": "s1", "documents": cls.prior + cls.current, "financing_history": {
+            "rounds": [{"round_id": "series-b", "name": "Series B", "closing_date": "2026-06-30"},
+                       {"round_id": "series-a", "name": "Series A", "closing_date": "2024-06-21"}],
+            "documents": [{"document_id": d["id"], "round_id": "series-a"} for d in cls.prior]
+                         + [{"document_id": d["id"], "round_id": "series-b"} for d in cls.current]}}
+
+    def test_rounds_from_financing_history_are_chronological_and_labelled(self):
+        from dealspec.vertical.legal_api import rounds_from_report
+        rounds = rounds_from_report(self.report)
+        self.assertEqual([(r["round_id"], r["date_source"]) for r in rounds], [("series-a", "packet_index"), ("series-b", "packet_index")])
+
+    def test_only_expressly_superseded_documents_drop_out(self):
+        from dealspec.vertical.legal_api import analysis_for
+        a = analysis_for(self.report)
+        self.assertEqual([s["document_id"] for s in a["round_scope"]["superseded_documents"]], ["prior-ira"])
+        kept = finding(a, "prior-side-harbor:SL-2:side_letter_consent")
+        self.assertTrue(any("not established" in u for u in kept["uncertainty"]))
+        early = analysis_for(self.report, "series-a")
+        self.assertIn("prior-ira:3.3:observer", {f["id"] for f in early["findings"]})
+
+    def test_later_holdings_replace_earlier_statements(self):
+        from dealspec.vertical.legal_api import analysis_for
+        harbor = next(i for i in analysis_for(self.report)["investors"] if i["name"] == HARBOR)
+        self.assertEqual(sorted((h["security_class"], h["shares"], h["evidence"]["document_id"]) for h in harbor["holdings"]),
+                         [("Series A Preferred", 1500000, "spa"), ("Series B Preferred", 400000, "spa")])
+
+    def test_history_and_ask_use_the_rounds(self):
+        from dealspec.vertical.legal_api import history_payload
+        from dealspec.vertical.legal_qa import workspace_answer
+        h = history_payload(self.report)
+        self.assertEqual(h["status"], "analysis_review_only")
+        self.assertEqual([r["effective_date_state"] for r in h["rounds"]], ["packet_index", "packet_index"])
+        r = workspace_answer(self.report, {"question": "What changed for Harbor since the prior round?", "snapshot_id": "s1"})
+        self.assertEqual((r["intent"], r["status"]), ("history", "answered"))
+        with self.assertRaises(ValueError):
+            workspace_answer(self.report, {"question": "Drag-along?", "snapshot_id": "s1", "round_id": "nope"})
+
+
 if __name__ == "__main__":
     unittest.main()
