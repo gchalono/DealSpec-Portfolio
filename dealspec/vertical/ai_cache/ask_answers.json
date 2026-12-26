@@ -1,0 +1,528 @@
+{
+ "87f8702d6cacae569357bfd2b430e9538745d0fc5cf84b17e4042eb1a8e9e0f8": {
+  "question": "Which investors receive financial information, and how does Juniper qualify?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "Major Investors receive financial information rights under the Amended and Restated Investors’ Rights Agreement, which requires the Company to provide audited annual financial statements, unaudited quarterly financial statements, and an annual budget and business plan to each Major Investor, defined as any Investor holding at least 2,000,000 shares of Registrable Securities (as adjusted).",
+     "references": [
+      {
+       "document_id": "ira",
+       "quote": "The Company shall provide to each Major Investor: (a) as soon as practicable, but in any event within one hundred twenty (120) days after the end of each fiscal year of the Company, (i) a balance sheet as of the end of such year, (ii) statements of income and of cash flows for such year, and (iii) a statement of stockholders’ equity as of the end of such year, all such financial statements audited and certified by independent public accountants of regionally recognized standing selected by the Company;"
+      },
+      {
+       "document_id": "ira",
+       "quote": "Major Investor means any Investor that, individually or together with such Investor’s Affiliates, holds at least 2,000,000 shares of Registrable Securities, as adjusted for any stock split, stock dividend, combination or other recapitalization."
+      }
+     ]
+    },
+    {
+     "text": "Juniper Strategic Holdings, LLC does not meet the Major Investor threshold based on its 1,600,000 Series A Preferred shares, but receives equivalent financial information rights by virtue of its side letter, which provides that for so long as Juniper holds at least 800,000 shares of Series A Preferred Stock, the Company shall deliver to Juniper the financial statements and other information required to be delivered to Major Investors under Section 2.1 of the Investors’ Rights Agreement.",
+     "references": [
+      {
+       "document_id": "side-letter-juniper",
+       "quote": "Notwithstanding that the Investor does not hold the number of shares required to qualify as a Major Investor, for so long as the Investor holds at least 800,000 shares of Series A Preferred Stock, the Company shall deliver to the Investor the financial statements and other information that the Company is required to deliver to Major Investors under Section 2.1 of the Investors’ Rights Agreement, at the same time such information is delivered to the Major Investors, subject to Section 3 of this Letter."
+      }
+     ]
+    },
+    {
+     "text": "Juniper’s right to receive financial information is subject to termination if it falls below 800,000 Series A shares, upon an IPO, a Deemed Liquidation Event, or if Juniper or any of its Affiliates becomes a Competitor, and the Company may withhold information if disclosure could adversely affect privilege, trade secrets, or create a conflict of interest.",
+     "references": [
+      {
+       "document_id": "side-letter-juniper",
+       "quote": "The rights granted under this Letter shall terminate and be of no further force or effect upon the earliest to occur of (a) the consummation of the IPO, (b) the closing of a Deemed Liquidation Event, as defined in the Restated Certificate, (c) the date on which the Investor holds fewer than 800,000 shares of Series A Preferred Stock, or (d) the date on which the Investor or any of its Affiliates becomes a Competitor."
+      },
+      {
+       "document_id": "side-letter-juniper",
+       "quote": "Notwithstanding Sections 1 and 2 of this Letter, the Company may withhold any information and exclude the Investor’s representative from any meeting or portion thereof if access to such information or attendance at such meeting could, in the reasonable good-faith judgment of the Board of Directors, adversely affect the attorney-client privilege between the Company and its counsel, result in disclosure of trade secrets or a conflict of interest, or if the Investor or any of its Affiliates is or becomes a Competitor, as defined in the Investors’ Rights Agreement."
+      }
+     ]
+    }
+   ],
+   "uncertainty": null,
+   "answerable": true
+  }
+ },
+ "51df66489b38d65f3da63a10c9c74187c5ccc6764270b93628c3f81a700dfb8f": {
+  "question": "What happened to Pell Street's Seed side-letter rights after the Series A?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "Pell Street Seed Fund I, L.P.'s Seed side-letter rights were not amended, terminated, or waived by the Series A financing documents, and thus remain governed by the terms of the side letter itself, with some rights terminated and others potentially still in effect depending on compliance or waiver.",
+     "references": [
+      {
+       "document_id": "spa",
+       "quote": "Nothing in this Agreement amends or terminates the side letter dated March 12th, 2025 between the Company and Pell Street Seed Fund I, L.P."
+      },
+      {
+       "document_id": "ira",
+       "quote": "This Agreement does not amend, terminate or waive any side letter between the Company and any Investor, each of which remains governed by its own terms."
+      },
+      {
+       "document_id": "seed-side-letter-pell",
+       "quote": "Section 2 of this Letter shall terminate upon the closing of the Next Financing."
+      },
+      {
+       "document_id": "seed-side-letter-pell",
+       "quote": "Section 1 of this Letter shall terminate upon the earlier of (a) the closing of the Next Financing, provided the Company has complied with Section 1, and (b) the Investor’s written waiver of its rights under Section 1 of this Letter."
+      }
+     ]
+    },
+    {
+     "text": "Specifically, Pell Street's right to a quarterly update call with the CEO (Section 2) terminated upon the closing of the Series A financing, which qualifies as the Next Financing, while its right to participate in the Next Financing (Section 1) only terminates if the Company complied with that right or Pell waived it in writing, and the documents do not state whether either condition has been met.",
+     "references": [
+      {
+       "document_id": "seed-side-letter-pell",
+       "quote": "Section 2 of this Letter shall terminate upon the closing of the Next Financing."
+      },
+      {
+       "document_id": "seed-side-letter-pell",
+       "quote": "Section 1 of this Letter shall terminate upon the earlier of (a) the closing of the Next Financing, provided the Company has complied with Section 1, and (b) the Investor’s written waiver of its rights under Section 1 of this Letter."
+      }
+     ]
+    }
+   ],
+   "uncertainty": "The documents do not state whether Pell Street's Next Financing participation right was complied with or waived, so its current status is unresolved.",
+   "answerable": true
+  }
+ },
+ "901516f839fa04f907846db0fb5a7a624b9087a2eb61d21da9169b88be9e0b52": {
+  "question": "What approvals are required to issue a new series of preferred stock?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "To issue a new series of preferred stock, the Company must obtain the written consent or affirmative vote of the Requisite Holders of Preferred Stock, voting separately as a class, in addition to any other vote required by law or the charter, unless the new series ranks junior to the existing Preferred Stock with respect to liquidation, dividends, and redemption.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "The Corporation shall not, either directly or indirectly by amendment, merger, consolidation, recapitalization, reclassification, or otherwise, do any of the following without, in addition to any other vote required by law or this Second Amended and Restated Certificate of Incorporation, the written consent or affirmative vote of the Requisite Holders, given in writing or by vote at a meeting, consenting or voting separately as a class, and any such act or transaction entered into without such consent or vote shall be null and void ab initio: (c) create, or authorize the creation of, or issue or obligate itself to issue shares of, any additional class or series of capital stock unless the same ranks junior to the Preferred Stock with respect to the distribution of assets on the liquidation, dissolution or winding up of the Corporation, the payment of dividends and rights of redemption;"
+      }
+     ]
+    },
+    {
+     "text": "The charter defines 'Requisite Holders' as the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis, but the Investors’ Rights Agreement contains a conflicting definition stating it means holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis."
+      },
+      {
+       "document_id": "ira",
+       "quote": "“Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock."
+      }
+     ]
+    }
+   ],
+   "uncertainty": "There is an unresolved conflict between the charter and the Investors’ Rights Agreement as to whether Requisite Holders means a majority or 60% of the outstanding Preferred Stock.",
+   "answerable": true
+  }
+ },
+ "ccba02122bda7068d5fa63823cf2056c1f18fb5706b0a626b2f38261d1551834": {
+  "question": "Who must approve a drag-along sale, and what must the other stockholders do?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "A drag-along sale (a \"Sale of the Company\") must be approved in writing by (i) the Requisite Holders, (ii) the Board of Directors, and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, with the approval specifying that the drag-along applies; once these approvals are obtained, each Stockholder is required to vote all their shares in favor of the sale, sell their shares on the same terms as the Selling Investors in a stock sale, refrain from exercising dissenters’ or appraisal rights, and execute and deliver all related documentation and take such other action in support of the Sale of the Company as reasonably requested, subject to certain conditions on representations, covenants, indemnification, and allocation of consideration.",
+     "references": [
+      {
+       "document_id": "voting",
+       "quote": "In the event that (i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, approve a Sale of the Company in writing, specifying that this Section 3 shall apply to such transaction, then, subject to satisfaction of each of the conditions set forth in Section 3.3, each Stockholder and the Company hereby agree:"
+      },
+      {
+       "document_id": "voting",
+       "quote": "if such transaction requires stockholder approval, with respect to all Shares that such Stockholder owns or over which such Stockholder otherwise exercises voting power, to vote, in person, by proxy or by action by written consent, as applicable, all Shares in favor of, and adopt, such Sale of the Company, together with any related amendment or restatement to the Restated Certificate required to implement such Sale of the Company, and to vote in opposition to any and all other proposals that could delay or impair the ability of the Company to consummate such Sale of the Company;"
+      },
+      {
+       "document_id": "voting",
+       "quote": "if such transaction is a Stock Sale, to sell the same proportion of shares of capital stock of the Company beneficially held by such Stockholder as is being sold by the Selling Investors to the Person to whom the Selling Investors propose to sell their Shares, and on the same terms and conditions as the other stockholders of the Company;"
+      },
+      {
+       "document_id": "voting",
+       "quote": "to refrain from exercising any dissenters’ rights or rights of appraisal under applicable law at any time with respect to such Sale of the Company;"
+      },
+      {
+       "document_id": "voting",
+       "quote": "to execute and deliver all related documentation and take such other action in support of the Sale of the Company as shall reasonably be requested by the Company or the Selling Investors in order to carry out the terms and provisions of Section 3 of this Agreement."
+      },
+      {
+       "document_id": "voting",
+       "quote": "Notwithstanding anything to the contrary set forth in Section 3.2, a Stockholder will not be required to comply with Section 3.2 in connection with any proposed Sale of the Company unless: (a) any representations and warranties to be made by such Stockholder in connection with the Proposed Sale are limited to representations and warranties related to authority, ownership and the ability to convey title to such Shares; (b) the Stockholder is not required to agree, unless such Stockholder is a Company officer or employee, to any restrictive covenant in connection with the Proposed Sale, including any covenant not to compete or covenant not to solicit customers, employees or suppliers of any party to the Proposed Sale; (c) the liability for indemnification, if any, of such Stockholder in the Proposed Sale and for the inaccuracy of any representations and warranties made by the Company or its stockholders in connection with such Proposed Sale is several and not joint with any other Person, and is pro rata in proportion to, and does not exceed, the amount of consideration paid to such Stockholder in connection with such Proposed Sale; and (d) upon the consummation of the Proposed Sale, each holder of each class or series of the capital stock of the Company will receive the same form of consideration for their shares of such class or series as is received by other holders in respect of their shares of such same class or series of stock, and the aggregate consideration is allocated in accordance with Part B, Section 2 of Article Fourth of the Restated Certificate."
+      }
+     ]
+    }
+   ],
+   "uncertainty": null,
+   "answerable": true
+  }
+ },
+ "c2173185d90e29278329f7515fa376f86343895a1233f23555515d3a4546548b": {
+  "question": "What liquidation preference does the Series A Preferred have, and is it participating?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "The Series A Preferred Stock has a non-participating liquidation preference that entitles holders, in the event of any voluntary or involuntary liquidation, dissolution, winding up, or Deemed Liquidation Event, to receive the greater of (i) one times (1x) the Series A Original Issue Price plus any declared but unpaid dividends, or (ii) the amount that would have been payable had all shares been converted into Common Stock, before any payment to Common Stock holders; after payment of this preference, Series A does not participate further in remaining assets except through conversion.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "In the event of any voluntary or involuntary liquidation, dissolution or winding up of the Corporation or Deemed Liquidation Event, the holders of shares of Series A Preferred Stock and Series Seed Preferred Stock then outstanding shall be entitled to be paid out of the assets of the Corporation available for distribution to its stockholders, on a pari passu basis among the series of Preferred Stock and before any payment shall be made to the holders of Common Stock by reason of their ownership thereof, an amount per share equal to the greater of (i) one times (1x) the applicable Original Issue Price, plus any dividends declared but unpaid thereon, or (ii) such amount per share as would have been payable had all shares of such series been converted into Common Stock pursuant to Section 4 immediately prior to such liquidation, dissolution, winding up or Deemed Liquidation Event (the amount payable pursuant to this sentence is hereinafter referred to as the “Series A Liquidation Amount” or the “Series Seed Liquidation Amount,” as applicable)."
+      },
+      {
+       "document_id": "charter",
+       "quote": "In the event of any voluntary or involuntary liquidation, dissolution or winding up of the Corporation or Deemed Liquidation Event, after the payment in full of all Series A Liquidation Amounts and Series Seed Liquidation Amounts required to be paid to the holders of shares of Preferred Stock, the remaining assets of the Corporation available for distribution to its stockholders shall be distributed among the holders of shares of Common Stock, pro rata based on the number of shares held by each such holder. The Preferred Stock does not participate in the distribution of remaining assets except through conversion under Section 4 of this Part B."
+      }
+     ]
+    }
+   ],
+   "uncertainty": null,
+   "answerable": true
+  }
+ },
+ "759ebd91c6d833b76b354eeaa1deb99ba2597e013dcaed36faf3dc0b47fd556e": {
+  "question": "What anti-dilution protection applies, and which issuances are excluded?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "The current charter provides broad-based weighted average anti-dilution protection for both Series A and Series Seed Preferred Stock, adjusting the applicable conversion price if the Company issues Additional Shares of Common Stock (other than Exempted Securities) for less than the then-effective conversion price, but excludes certain issuances from this adjustment.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "In the event the Corporation shall at any time after the Series A Original Issue Date issue Additional Shares of Common Stock, other than Exempted Securities, without consideration or for a consideration per share less than the Series A Conversion Price or the Series Seed Conversion Price in effect immediately prior to such issuance, then each such Conversion Price shall be reduced, concurrently with such issue, to a price determined on a broad-based weighted average basis in accordance with the formula CP2 = CP1 multiplied by (A + B) divided by (A + C)."
+      },
+      {
+       "document_id": "charter",
+       "quote": "“Exempted Securities” includes, among other things, up to 1,800,000 shares of Common Stock, or options with respect thereto, issued to employees or directors of, or consultants or advisors to, the Corporation pursuant to a plan, agreement or arrangement approved by the Board of Directors, including the Series A Director."
+      }
+     ]
+    }
+   ],
+   "uncertainty": null,
+   "answerable": true
+  }
+ },
+ "94f5d4b97130bf1c908c5c48f060f6a9500360b0efbdf99064dcaabd983dd9d9": {
+  "question": "Are there inconsistencies between the financing documents that a reviewer should check?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "There are several inconsistencies between the financing documents that a reviewer should check, including: (1) the definition of \"Requisite Holders\" differs between the charter and the Investors’ Rights Agreement, (2) the Juniper side letter cross-references the wrong section of the IRA for Major Investor information rights, (3) the name of Fernhill Capital Partners is inconsistent between the IRA Schedule A and other documents, (4) the Stock Plan reserve is stated as 1,800,000 shares in the SPA but 2,000,000 shares in the Disclosure Schedule, (5) the aggregate cash purchase price for Sycamore Angels 2025, LLC’s Series A shares does not match the stated per-share price, (6) the status of Pell Street Seed Fund I, L.P.’s Next Financing participation right is unresolved, and (7) the list of Existing Investors executing the Series A IRA may not include Pell Street, raising questions about whether Pell is a party to the current IRA and related agreements.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis."
+      },
+      {
+       "document_id": "ira",
+       "quote": "“Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock."
+      },
+      {
+       "document_id": "side-letter-juniper",
+       "quote": "the Company shall deliver to the Investor the financial statements and other information that the Company is required to deliver to Major Investors under Section 2.1 of the Investors’ Rights Agreement"
+      },
+      {
+       "document_id": "ira",
+       "quote": "The Company shall provide to each Major Investor: (a) as soon as practicable, but in any event within one hundred twenty (120) days after the end of each fiscal year of the Company, (i) a balance sheet as of the end of such year, (ii) statements of income and of cash flows for such year, and (iii) a statement of stockholders’ equity as of the end of such year, all such financial statements audited and certified by independent public accountants of regionally recognized standing selected by the Company;"
+      },
+      {
+       "document_id": "ira",
+       "quote": "Fernhill Capital Partners II, L.P."
+      },
+      {
+       "document_id": "spa",
+       "quote": "Fernhill Capital Partners Fund II, L.P."
+      },
+      {
+       "document_id": "spa",
+       "quote": "The Company has reserved 1,800,000 shares of Common Stock for issuance to officers, directors, employees and consultants of the Company pursuant to its 2025 Equity Incentive Plan duly adopted by the Board of Directors and approved by the Company stockholders (the “Stock Plan”), which reserve the Board of Directors increased from 1,000,000 shares on November 10th, 2026."
+      },
+      {
+       "document_id": "disclosure-schedule",
+       "quote": "The Company has reserved 2,000,000 shares of Common Stock for issuance pursuant to the Stock Plan."
+      },
+      {
+       "document_id": "disclosure-schedule",
+       "quote": "Sycamore Angels 2025, LLC holds 160,000 Series A Preferred shares."
+      },
+      {
+       "document_id": "spa",
+       "quote": "at a purchase price of $1.25 per share"
+      },
+      {
+       "document_id": "seed-side-letter-pell",
+       "quote": "Section 1 of this Letter shall terminate upon the earlier of (a) the closing of the Next Financing, provided the Company has complied with Section 1, and (b) the Investor’s written waiver of its rights under Section 1 of this Letter."
+      },
+      {
+       "document_id": "spa",
+       "quote": "Nothing in this Agreement amends or terminates the side letter dated March 12th, 2025 between the Company and Pell Street Seed Fund I, L.P."
+      },
+      {
+       "document_id": "ira",
+       "quote": "EXISTING INVESTORS: Cobalt Ridge Ventures III, L.P.; Sycamore Angels 2025, LLC."
+      },
+      {
+       "document_id": "ira",
+       "quote": "Schedule A — Investors ... Existing Investors: Cobalt Ridge Ventures III, L.P.; Pell Street Seed Fund I, L.P.; Sycamore Angels 2025, LLC"
+      }
+     ]
+    }
+   ],
+   "uncertainty": null,
+   "answerable": true
+  }
+ },
+ "6cdac00b621055855cd82ccf046814ef63e013c8a47730898b8ea6b3e2b8670a": {
+  "question": "Can Cobalt Ridge block a sale of the company?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "Cobalt Ridge Ventures III, L.P. may have the ability to block a sale of the company, depending on the type of sale and the interpretation of the \"Requisite Holders\" threshold, because both the charter and the Voting Agreement require approval by the Requisite Holders for a Deemed Liquidation Event or a Sale of the Company, and Cobalt Ridge holds a significant portion of the outstanding Preferred Stock.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "The Corporation shall not, either directly or indirectly by amendment, merger, consolidation, recapitalization, reclassification, or otherwise, do any of the following without, in addition to any other vote required by law or this Second Amended and Restated Certificate of Incorporation, the written consent or affirmative vote of the Requisite Holders, given in writing or by vote at a meeting, consenting or voting separately as a class, and any such act or transaction entered into without such consent or vote shall be null and void ab initio: (a) liquidate, dissolve or wind-up the business and affairs of the Corporation, effect any Deemed Liquidation Event, or consent to any of the foregoing;"
+      },
+      {
+       "document_id": "voting",
+       "quote": "In the event that (i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, approve a Sale of the Company in writing, specifying that this Section 3 shall apply to such transaction, then, subject to satisfaction of each of the conditions set forth in Section 3.3, each Stockholder and the Company hereby agree: (a) if such transaction requires stockholder approval, with respect to all Shares that such Stockholder owns or over which such Stockholder otherwise exercises voting power, to vote, in person, by proxy or by action by written consent, as applicable, all Shares in favor of, and adopt, such Sale of the Company, together with any related amendment or restatement to the Restated Certificate required to implement such Sale of the Company, and to vote in opposition to any and all other proposals that could delay or impair the ability of the Company to consummate such Sale of the Company;"
+      },
+      {
+       "document_id": "charter",
+       "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis."
+      },
+      {
+       "document_id": "ira",
+       "quote": "“Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock."
+      }
+     ]
+    },
+    {
+     "text": "The ability of Cobalt Ridge to block a sale depends on whether \"Requisite Holders\" means a majority (as defined in the charter) or 60% (as stated in the IRA), and on Cobalt Ridge's actual Preferred Stock holdings at the relevant time compared to the total outstanding Preferred Stock.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis."
+      },
+      {
+       "document_id": "ira",
+       "quote": "“Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock."
+      }
+     ]
+    },
+    {
+     "text": "If Cobalt Ridge holds enough Preferred Stock to prevent the formation of a majority (or 60%, if that threshold applies) of the outstanding Preferred Stock without its consent, it could block the required Requisite Holder approval for a Deemed Liquidation Event or a Sale of the Company.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "The Corporation shall not, either directly or indirectly by amendment, merger, consolidation, recapitalization, reclassification, or otherwise, do any of the following without, in addition to any other vote required by law or this Second Amended and Restated Certificate of Incorporation, the written consent or affirmative vote of the Requisite Holders, given in writing or by vote at a meeting, consenting or voting separately as a class, and any such act or transaction entered into without such consent or vote shall be null and void ab initio: (a) liquidate, dissolve or wind-up the business and affairs of the Corporation, effect any Deemed Liquidation Event, or consent to any of the foregoing;"
+      },
+      {
+       "document_id": "voting",
+       "quote": "In the event that (i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, approve a Sale of the Company in writing, specifying that this Section 3 shall apply to such transaction, then, subject to satisfaction of each of the conditions set forth in Section 3.3, each Stockholder and the Company hereby agree: (a) if such transaction requires stockholder approval, with respect to all Shares that such Stockholder owns or over which such Stockholder otherwise exercises voting power, to vote, in person, by proxy or by action by written consent, as applicable, all Shares in favor of, and adopt, such Sale of the Company, together with any related amendment or restatement to the Restated Certificate required to implement such Sale of the Company, and to vote in opposition to any and all other proposals that could delay or impair the ability of the Company to consummate such Sale of the Company;"
+      }
+     ]
+    },
+    {
+     "text": "No individual investor, including Cobalt Ridge, is expressly granted a unilateral veto over a sale of the company, but Cobalt Ridge's ability to block depends on its shareholdings relative to the Requisite Holder threshold and the resolution of the majority versus 60% definition.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "As used in this Part B, “Requisite Holders” means the holders of a majority of the outstanding shares of Preferred Stock, voting together as a single class on an as-converted basis."
+      },
+      {
+       "document_id": "ira",
+       "quote": "“Requisite Holders” has the meaning given in the Restated Certificate, being the holders of at least sixty percent (60%) of the outstanding shares of Preferred Stock."
+      }
+     ]
+    }
+   ],
+   "uncertainty": "It is uncertain whether the Requisite Holder threshold is a majority or 60%, and whether Cobalt Ridge's holdings are sufficient to block depends on that threshold and its actual share count at the time of the proposed sale.",
+   "answerable": true
+  }
+ },
+ "02acd035b6d322d28688d54debeca2124a53e6724456aabeca69639669fde993": {
+  "question": "How do Cobalt Ridge's rights compare with Fernhill's?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "Cobalt Ridge Ventures III, L.P. and Fernhill Capital Partners Fund II, L.P. both hold Series A Preferred Stock and are Major Investors under the Amended and Restated Investors’ Rights Agreement, but Cobalt Ridge has additional governance and management rights not available to Fernhill.",
+     "references": [
+      {
+       "document_id": "ira",
+       "quote": "“Major Investor” means any Investor that, individually or together with such Investor’s Affiliates, holds at least 2,000,000 shares of Registrable Securities, as adjusted for any stock split, stock dividend, combination or other recapitalization."
+      },
+      {
+       "document_id": "disclosure-schedule",
+       "quote": "Cobalt Ridge Ventures III, L.P. holds 4,000,000 Series A Preferred shares... Fernhill Capital Partners Fund II, L.P. holds 2,400,000 Series A Preferred shares."
+      }
+     ]
+    },
+    {
+     "text": "Both investors receive audited annual financial statements, quarterly unaudited financials, annual budgets, and inspection rights as Major Investors, and both have rights to participate pro rata in future equity offerings through the right of first offer, subject to stated exceptions.",
+     "references": [
+      {
+       "document_id": "ira",
+       "quote": "The Company shall provide to each Major Investor: (a) as soon as practicable, but in any event within one hundred twenty (120) days after the end of each fiscal year of the Company, (i) a balance sheet as of the end of such year, (ii) statements of income and of cash flows for such year, and (iii) a statement of stockholders’ equity as of the end of such year, all such financial statements audited and certified by independent public accountants of regionally recognized standing selected by the Company;"
+      },
+      {
+       "document_id": "ira",
+       "quote": "The Company shall permit each Major Investor, at such Major Investor’s expense, to visit and inspect the Company’s properties; examine its books of account and records; and discuss the Company’s affairs, finances and accounts with its officers, during normal business hours of the Company as may be reasonably requested by the Major Investor; provided, however, that the Company shall not be obligated pursuant to this Section 3.2 to provide access to any information that it reasonably and in good faith considers to be a trade secret or confidential information, unless covered by an enforceable confidentiality agreement."
+      },
+      {
+       "document_id": "ira",
+       "quote": "if the Company proposes to offer or sell any New Securities, the Company shall first offer such New Securities to each Major Investor."
+      }
+     ]
+    },
+    {
+     "text": "Cobalt Ridge, but not Fernhill, has the right to designate the Series A Director on the Board of Directors for so long as it and its Affiliates continue to own at least 2,000,000 shares of Series A Preferred Stock, and this right cannot be amended, terminated, or waived without Cobalt Ridge’s written consent.",
+     "references": [
+      {
+       "document_id": "voting",
+       "quote": "For so long as Cobalt Ridge Ventures III, L.P. and its Affiliates continue to own beneficially at least 2,000,000 shares of Series A Preferred Stock, one person designated from time to time by Cobalt Ridge Ventures III, L.P. (the “Series A Director”), who shall initially be Priya Natarajan;"
+      },
+      {
+       "document_id": "voting",
+       "quote": "provided that Section 1.2(a) may not be amended, terminated or waived without the written consent of Cobalt Ridge Ventures III, L.P."
+      }
+     ]
+    },
+    {
+     "text": "Cobalt Ridge also has a separate management rights letter granting it consultation rights with management, inspection rights, and a board observer right if it is not represented on the Board, which are not provided to Fernhill.",
+     "references": [
+      {
+       "document_id": "management-rights-cobalt",
+       "quote": "The Investor shall be entitled to consult with and advise management of the Company on significant business issues, including management’s proposed annual operating plans, and management will meet with the Investor regularly during each year at the Company’s facilities at mutually agreeable times for such consultation and advice and to review progress in achieving said plans."
+      },
+      {
+       "document_id": "management-rights-cobalt",
+       "quote": "If the Investor is not represented on the Company’s Board of Directors, the Company shall give a representative of the Investor copies of all notices, minutes, consents and other material that the Company provides to its directors, except that the representative may be excluded from access to any material or meeting or portion thereof if the Company believes upon advice of counsel that such exclusion is reasonably necessary to preserve the attorney-client privilege, to protect highly confidential proprietary information or for other similar reasons."
+      }
+     ]
+    },
+    {
+     "text": "Both Cobalt Ridge and Fernhill participate equally in the economic rights of Series A Preferred Stock, including pari passu non-participating liquidation preference, broad-based weighted average anti-dilution protection, and as-converted voting rights, and both are subject to the same Preferred Stock protective provisions and drag-along obligations.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "the holders of shares of Series A Preferred Stock and Series Seed Preferred Stock then outstanding shall be entitled to be paid out of the assets of the Corporation available for distribution to its stockholders, on a pari passu basis among the series of Preferred Stock and before any payment shall be made to the holders of Common Stock by reason of their ownership thereof, an amount per share equal to the greater of (i) one times (1x) the applicable Original Issue Price, plus any dividends declared but unpaid thereon, or (ii) such amount per share as would have been payable had all shares of such series been converted into Common Stock"
+      },
+      {
+       "document_id": "charter",
+       "quote": "In the event the Corporation shall at any time after the Series A Original Issue Date issue Additional Shares of Common Stock, other than Exempted Securities, without consideration or for a consideration per share less than the Series A Conversion Price or the Series Seed Conversion Price in effect immediately prior to such issuance, then each such Conversion Price shall be reduced, concurrently with such issue, to a price determined on a broad-based weighted average basis in accordance with the formula CP2 = CP1 multiplied by (A + B) divided by (A + C)."
+      },
+      {
+       "document_id": "charter",
+       "quote": "On any matter presented to the stockholders of the Corporation for their action or consideration, each holder of outstanding shares of Preferred Stock shall be entitled to cast the number of votes equal to the number of whole shares of Common Stock into which the shares of Preferred Stock held by such holder are convertible as of the record date for determining stockholders entitled to vote on such matter."
+      },
+      {
+       "document_id": "charter",
+       "quote": "the Corporation shall not, either directly or indirectly by amendment, merger, consolidation, recapitalization, reclassification, or otherwise, do any of the following without, in addition to any other vote required by law or this Second Amended and Restated Certificate of Incorporation, the written consent or affirmative vote of the Requisite Holders, given in writing or by vote at a meeting, consenting or voting separately as a class, and any such act or transaction entered into without such consent or vote shall be null and void ab initio"
+      },
+      {
+       "document_id": "voting",
+       "quote": "In the event that (i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, approve a Sale of the Company in writing, specifying that this Section 3 shall apply to such transaction, then, subject to satisfaction of each of the conditions set forth in Section 3.3, each Stockholder and the Company hereby agree: (a) if such transaction requires stockholder approval, with respect to all Shares that such Stockholder owns or over which such Stockholder otherwise exercises voting power, to vote, in person, by proxy or by action by written consent, as applicable, all Shares in favor of, and adopt, such Sale of the Company, together with any related amendment or restatement to the Restated Certificate required to implement such Sale of the Company, and to vote in opposition to any and all other proposals that could delay or impair the ability of the Company to consummate such Sale of the Company;"
+      }
+     ]
+    },
+    {
+     "text": "Fernhill does not have any investor-specific side letter, board seat designation, or management rights letter in the provided documents, so its rights are limited to those available to all Major Investors and Series A Preferred holders.",
+     "references": [
+      {
+       "document_id": "ira",
+       "quote": "This Agreement does not amend, terminate or waive any side letter between the Company and any Investor, each of which remains governed by its own terms."
+      },
+      {
+       "document_id": "spa",
+       "quote": "The parties acknowledge that the Company has entered into a side letter with Juniper Strategic Holdings, LLC and a management rights letter with Cobalt Ridge Ventures III, L.P., each dated as of the date of the Initial Closing."
+      }
+     ]
+    }
+   ],
+   "uncertainty": null,
+   "answerable": true
+  }
+ },
+ "963b238e7df4a48f7f215ce11fcdbfb4462748b8003cb1275806b579f2624999": {
+  "question": "What changed between the Series Seed and the Series A?",
+  "model": "gpt-4.1",
+  "data": {
+   "paragraphs": [
+    {
+     "text": "The Series A financing introduced significant changes to the company's charter, investor rights, and governance compared to the Series Seed round, including the addition of Series A Preferred Stock, new liquidation preference terms, revised board composition, updated protective provisions, and new or amended investor rights agreements and side letters.",
+     "references": [
+      {
+       "document_id": "charter",
+       "quote": "The total number of shares of all classes of stock which the Corporation shall have authority to issue is 44,360,000 shares, consisting of (i) 30,000,000 shares of Common Stock, $0.00001 par value per share (“Common Stock”), and (ii) 14,360,000 shares of Preferred Stock, $0.00001 par value per share (“Preferred Stock”), of which 3,000,000 shares are hereby designated “Series Seed Preferred Stock” and 11,360,000 shares are hereby designated “Series A Preferred Stock.”"
+      },
+      {
+       "document_id": "charter",
+       "quote": "In the event of any voluntary or involuntary liquidation, dissolution or winding up of the Corporation or Deemed Liquidation Event, the holders of shares of Series A Preferred Stock and Series Seed Preferred Stock then outstanding shall be entitled to be paid out of the assets of the Corporation available for distribution to its stockholders, on a pari passu basis among the series of Preferred Stock and before any payment shall be made to the holders of Common Stock by reason of their ownership thereof, an amount per share equal to the greater of (i) one times (1x) the applicable Original Issue Price, plus any dividends declared but unpaid thereon, or (ii) such amount per share as would have been payable had all shares of such series been converted into Common Stock pursuant to Section 4 immediately prior to such liquidation, dissolution, winding up or Deemed Liquidation Event (the amount payable pursuant to this sentence is hereinafter referred to as the “Series A Liquidation Amount” or the “Series Seed Liquidation Amount,” as applicable)."
+      },
+      {
+       "document_id": "charter",
+       "quote": "The holders of record of the shares of Series A Preferred Stock, exclusively and as a separate class, shall be entitled to elect one (1) director of the Corporation (the “Series A Director”)."
+      },
+      {
+       "document_id": "charter",
+       "quote": "At any time when any shares of Preferred Stock are outstanding, the Corporation shall not, either directly or indirectly by amendment, merger, consolidation, recapitalization, reclassification, or otherwise, do any of the following without, in addition to any other vote required by law or this Second Amended and Restated Certificate of Incorporation, the written consent or affirmative vote of the Requisite Holders, given in writing or by vote at a meeting, consenting or voting separately as a class, and any such act or transaction entered into without such consent or vote shall be null and void ab initio:"
+      },
+      {
+       "document_id": "ira",
+       "quote": "The Existing Investors executing this Agreement hold at least a majority of the Registrable Securities, as defined in the Prior Agreement, and desire to amend and restate the Prior Agreement in its entirety and to accept the rights created pursuant to this Agreement in lieu of the rights granted to them under the Prior Agreement."
+      },
+      {
+       "document_id": "ira",
+       "quote": "The Company shall provide to each Major Investor: (a) as soon as practicable, but in any event within one hundred twenty (120) days after the end of each fiscal year of the Company, (i) a balance sheet as of the end of such year, (ii) statements of income and of cash flows for such year, and (iii) a statement of stockholders’ equity as of the end of such year, all such financial statements audited and certified by independent public accountants of regionally recognized standing selected by the Company;"
+      },
+      {
+       "document_id": "ira",
+       "quote": "Subject to the terms and conditions of this Section 4.1 and applicable securities laws, if the Company proposes to offer or sell any New Securities, the Company shall first offer such New Securities to each Major Investor."
+      },
+      {
+       "document_id": "ira",
+       "quote": "This Agreement constitutes the full and entire understanding and agreement between the parties with respect to the subject matter hereof. Upon the effectiveness of this Agreement, the Prior Agreement shall be amended and restated in its entirety and superseded by this Agreement, and shall be of no further force or effect, pursuant to Section 5.1 of the Prior Agreement. This Agreement does not amend, terminate or waive any side letter between the Company and any Investor, each of which remains governed by its own terms."
+      },
+      {
+       "document_id": "voting",
+       "quote": "Each Stockholder agrees to vote, or cause to be voted, all Shares owned by such Stockholder, or over which such Stockholder has voting control, from time to time and at all times, in whatever manner as shall be necessary to ensure that the size of the Board shall be set and remain at five (5) directors and may not be increased or decreased without the written consent of the Company and the Requisite Holders, as defined in the Restated Certificate."
+      },
+      {
+       "document_id": "voting",
+       "quote": "In the event that (i) the Requisite Holders (the “Selling Investors”), (ii) the Board and (iii) the holders of a majority of the then-outstanding shares of Common Stock held by the Key Holders who are then providing services to the Company as officers, employees or consultants, approve a Sale of the Company in writing, specifying that this Section 3 shall apply to such transaction, then, subject to satisfaction of each of the conditions set forth in Section 3.3, each Stockholder and the Company hereby agree: (a) if such transaction requires stockholder approval, with respect to all Shares that such Stockholder owns or over which such Stockholder otherwise exercises voting power, to vote, in person, by proxy or by action by written consent, as applicable, all Shares in favor of, and adopt, such Sale of the Company, together with any related amendment or restatement to the Restated Certificate required to implement such Sale of the Company, and to vote in opposition to any and all other proposals that could delay or impair the ability of the Company to consummate such Sale of the Company;"
+      },
+      {
+       "document_id": "side-letter-juniper",
+       "quote": "Notwithstanding that the Investor does not hold the number of shares required to qualify as a Major Investor, for so long as the Investor holds at least 800,000 shares of Series A Preferred Stock, the Company shall deliver to the Investor the financial statements and other information that the Company is required to deliver to Major Investors under Section 2.1 of the Investors’ Rights Agreement, at the same time such information is delivered to the Major Investors, subject to Section 3 of this Letter."
+      },
+      {
+       "document_id": "management-rights-cobalt",
+       "quote": "This letter will confirm our agreement that, pursuant to and effective as of your purchase of 4,000,000 shares of Series A Preferred Stock of Larkspur Robotics, Inc. (the “Company”) at the Initial Closing under the Series A Preferred Stock Purchase Agreement dated as of November 18th, 2026, Cobalt Ridge Ventures III, L.P. (the “Investor”) shall be entitled to the following contractual management rights, in addition to rights to non-public financial information, inspection rights and other rights specifically provided to all investors in the current financing:"
+      },
+      {
+       "document_id": "seed-charter",
+       "quote": "The total number of shares of all classes of stock which the Corporation shall have authority to issue is 33,000,000 shares, consisting of (i) 30,000,000 shares of Common Stock, $0.00001 par value per share (“Common Stock”), and (ii) 3,000,000 shares of Preferred Stock, $0.00001 par value per share (“Preferred Stock”), all of which are hereby designated “Series Seed Preferred Stock.”"
+      },
+      {
+       "document_id": "seed-charter",
+       "quote": "The holders of record of the shares of Series Seed Preferred Stock, exclusively and as a separate class, shall be entitled to elect one (1) director of the Corporation (the “Series Seed Director”)."
+      },
+      {
+       "document_id": "seed-ira",
+       "quote": "The Company shall provide to each Major Investor (a) within one hundred fifty (150) days after the end of each fiscal year of the Company, an unaudited balance sheet and statements of income and cash flows for such year, and (b) within forty-five (45) days after the end of each of the first three (3) quarters of each fiscal year, unaudited quarterly financial statements."
+      }
+     ]
+    }
+   ],
+   "uncertainty": null,
+   "answerable": true
+  }
+ }
+}

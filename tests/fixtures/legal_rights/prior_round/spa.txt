@@ -1,0 +1,2 @@
+TEST FIXTURE ONLY. Fictional Series A Schedule of Investors of Example Co.
+[S-1] Harbor Seed Partners LP holds 1,500,000 Series A Preferred shares.

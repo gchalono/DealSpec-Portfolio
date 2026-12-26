@@ -1,0 +1,7 @@
+TEST FIXTURE ONLY. Fictional Series B Schedule of Investors of Example Co.
+[S-1] Northstar Ventures Fund I LP holds 2,000,000 Series B Preferred shares.
+[S-2] Harbor Seed Partners LP holds 400,000 Series B Preferred shares.
+[S-3] Harbor Seed Partners LP holds 1,500,000 Series A Preferred shares.
+[S-4] Cedar Angel Fund LLC holds 250,000 Series B Preferred shares.
+[S-5] 2,650,000 shares of Series B Preferred Stock are issued and outstanding.
+[S-6] 1,500,000 shares of Series A Preferred Stock are issued and outstanding.
