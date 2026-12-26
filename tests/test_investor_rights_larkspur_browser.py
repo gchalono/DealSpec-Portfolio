@@ -75,6 +75,8 @@ class LarkspurLegalViewsTests(unittest.TestCase):
                     answer = page.locator(".rx-answer").inner_text()
                     self.assertIn("Cached AI answer", answer)
                     self.assertIn("no model was called", answer)
+                    # Cached citations whose quote runs past its starting section resolve by exact span.
+                    self.assertNotIn("omitted", answer)
                     self.assertGreater(page.locator(".rx-answer .rx-source").count(), 0)
 
                     go("rights")
