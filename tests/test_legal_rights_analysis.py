@@ -662,6 +662,23 @@ class EntityNameAttributionTests(unittest.TestCase):
         self.assertTrue(any("not matched to a stated holder" in u for u in f["uncertainty"]))
 
 
+class GoldenContractTests(unittest.TestCase):
+    """Locks the full output for the labelled fixtures; regenerate deliberately with
+    DEALSPEC_REGENERATE_RIGHTS_GOLDEN=1 after an intended contract change."""
+    GOLDEN = FIXTURES / "analysis_golden.json"
+
+    def test_golden_output(self):
+        import os
+        ds = docs()
+        out = {"documents": [{k: d[k] for k in ("id", "role", "format", "raw_sha256", "projection_sha256", "projection_state", "text", "sections")}
+                             for d in ds],
+               "analysis": L.analyze_documents(ds, snapshot_id="test-fixture-snapshot")}
+        rendered = json.dumps(out, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+        if os.environ.get("DEALSPEC_REGENERATE_RIGHTS_GOLDEN") == "1":
+            self.GOLDEN.write_text(rendered, encoding="utf-8")
+        self.assertEqual(self.GOLDEN.read_text(encoding="utf-8"), rendered)
+
+
 class ServerRouteTests(unittest.TestCase):
     def test_workspace_analyzes_current_real_packet(self):
         from dealspec.vertical.server import Workspace
