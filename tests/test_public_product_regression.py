@@ -83,13 +83,14 @@ class PublicProductRegressionTests(unittest.TestCase):
                 try:
                     page.goto(base + "/")
                     expect(page.locator("#mode-label")).to_have_text("Fictional source")
-                    expect(page.locator("h1")).to_contain_text(
-                        "Trace financing terms from source to calculation"
+                    expect(page.locator("h1")).to_contain_text("Example Co")
+                    expect(page.locator(".welcome-lede")).to_contain_text(
+                        "One financing round appears in the supplied documents"
                     )
                     expect(page.locator(".welcome-note")).to_contain_text(
                         "Nothing here establishes payment, issuance, closing, or legal advice"
                     )
-                    page.get_by_role("button", name="Explore Example Deal").click()
+                    page.get_by_role("button", name="Review Purchase Terms").click()
                     expect(page.locator("h1")).to_contain_text(
                         "Review Purchase Terms"
                     )
@@ -287,7 +288,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                 page = context.new_page()
                 try:
                     page.goto(base + "/")
-                    page.get_by_role("button", name="Explore Example Deal").click()
+                    page.get_by_role("button", name="Review Purchase Terms").click()
                     from scripts.demo_synthetic_financing import scope_binding, select_candidate
                     for decision in page.locator(".schedule-decision").all():
                         decision.select_option("accepted")
@@ -379,7 +380,7 @@ class PublicProductStaticRegressions(unittest.TestCase):
 
     def test_live_public_routes_and_static_assets_are_served(self):
         with public_demo() as base:
-            for path in ("/", "/app.js", "/style.css", "/purchase_review.js", "/purchase_review.css", "/health"):
+            for path in ("/", "/app.js", "/style.css", "/purchase_review.js", "/purchase_review.css", "/shell.js", "/shell.css", "/health"):
                 with self.subTest(path=path):
                     with urlopen(base + path, timeout=5) as response:
                         self.assertEqual(response.status, 200)

@@ -141,3 +141,11 @@
  .purchase-review .pr-value{white-space:normal}
 }
 .purchase-review .pr-table tbody tr:last-child>*{border-bottom:0}
+/* Discrepancies and buyer switching */
+.purchase-review .pr-issues-head{margin-top:16px}
+.purchase-review .pr-issues{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.purchase-review .pr-issues li{font-size:14px;line-height:1.45}
+.purchase-review .pr-issues .button.ghost{padding:0 0 0 4px;font-size:12px}
+.purchase-review .pr-switch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.purchase-review .pr-switch-btn{padding:6px 10px;border:1px solid var(--ds-line-strong,#d6d6d1);border-radius:999px;background:#fff;font-size:12px;font-weight:600;color:var(--ds-text,#1b1b1a)}
+.purchase-review .pr-switch-btn[aria-pressed=true]{background:var(--ds-action,#176c68);border-color:var(--ds-action,#176c68);color:#fff}

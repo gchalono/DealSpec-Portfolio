@@ -122,7 +122,7 @@ function prClosingOf(candidate) {
 // Canonical buyer identities. Prefers report.investors from the source-evidence
 // workstream (contract C1); otherwise numbers buyers by first appearance.
 function prBuyers(candidates) {
-  const canonical = Array.isArray(report.investors) ? report.investors : [];
+  const canonical = Array.isArray(report.investors) && report.investors.length ? report.investors : (prHistory()?.investors || []);
   const buyers = new Map();
   for (const inv of canonical) {
     if (inv?.investor_id) buyers.set(inv.investor_id, {key: inv.investor_id, name: inv.display_name || inv.investor_id, number: inv.buyer_number || null});
@@ -131,7 +131,7 @@ function prBuyers(candidates) {
     const id = c.identity?.investor_id, holder = c.identity?.holder;
     if (id) return id;
     if (!holder) return '';
-    const match = canonical.find(inv => inv.display_name === holder);
+    const match = canonical.find(inv => inv.display_name === holder) || canonical.find(inv => (inv.name_variants || []).some(v => v?.text === holder));
     return match ? match.investor_id : 'holder:' + holder;
   };
   for (const c of candidates) {
@@ -150,17 +150,56 @@ function prSlug(text) {
   return String(text || '').toLowerCase().replace(/\s*closing$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-// Build a review model from the report's review-only candidates.
-function prModel() {
-  const candidates = report.review_only_candidates || [];
-  const buyers = prBuyers(candidates);
+// A candidate's financing round: the source's round name if stated, otherwise its
+// security class. Values that name neither appear with every round.
+// Financing history supplied by the documents module (Claude 2, `report.financing_history`,
+// packet schema dealspec-sample-packet-0.2): company, rounds, securities, investors with
+// stable IDs, and documents with their round. These are fixture facts about the packet,
+// labelled as such; nothing here is inferred from absence.
+function prHistory() {
+  const h = typeof report !== 'undefined' && report?.financing_history;
+  if (!h || !Array.isArray(h.rounds) || !h.rounds.length) return null;
+  if (h.__normalized) return h.__normalized;
+  const securities = new Map((h.securities || []).map(x => [x.security_class_id, x]));
+  const docRound = new Map((h.documents || []).filter(d => d.document_id && d.round_id).map(d => [d.document_id, d.round_id]));
+  const rounds = h.rounds.map(r => {
+    const sec = securities.get(r.security_class_id);
+    return {key: r.round_id, name: r.name || r.round_id, security: sec?.name || '', securityId: r.security_class_id || '',
+      originalIssuePrice: sec?.original_issue_price || '', date: r.closing_date || r.closings?.find(x => x.date)?.date || '',
+      closings: r.closings || [], documents: (h.documents || []).filter(d => d.round_id === r.round_id)};
+  });
+  const investors = (h.investors || []).filter(i => i.investor_id).map((i, n) => ({investor_id: i.investor_id, display_name: i.display_name || i.investor_id,
+    buyer_number: i.buyer_number || null, rounds: i.rounds || [], name_variants: i.name_variants || []}));
+  const out = {company: h.company || null, rounds, investors, docRound, securities, holdings: h.holdings || [], designedIssues: h.designed_issues || []};
+  Object.defineProperty(h, '__normalized', {value: out, enumerable: false, configurable: true});
+  return out;
+}
+function prRoundKeyOf(c) {
+  const h = prHistory();
+  if (h) {
+    const byDoc = h.docRound.get(c?.document_id);
+    if (byDoc) return byDoc;
+    const sec = c?.identity?.security_class;
+    const bySec = sec && h.rounds.find(r => r.security === sec || r.name === c?.identity?.financing_round);
+    if (bySec) return bySec.key;
+  }
+  return c?.identity?.financing_round || c?.identity?.security_class || '';
+}
+function prSelectedRound() { return typeof DealSpecShell !== 'undefined' ? DealSpecShell.selectedRound() : null; }
+
+// Build a review model from the report's review-only candidates, limited to one
+// financing round when a round is selected. Buyer numbers stay stable across rounds.
+function prModel(roundKey = prSelectedRound()) {
+  const all = report.review_only_candidates || [];
+  const buyers = prBuyers(all);
+  const candidates = all.filter(c => !roundKey || !prRoundKeyOf(c) || prRoundKeyOf(c) === roundKey);
   const items = candidates.map((c, index) => {
     const buyer = buyers.byKey.get(buyers.keyOf(c)) || null;
     return {c, index, key: c.key, buyer, closing: prClosingOf(c), currency: prCurrency(c)};
   });
   const roundLevel = items.filter(i => !i.buyer);
   // Each reviewable purchase line is one buyer in one closing.
-  const lines = [];
+  let lines = [];
   for (const item of items) {
     if (!item.buyer || !['shares', 'cash'].includes(item.key)) continue;
     let line = lines.find(l => l.buyer.key === item.buyer.key && l.closing === item.closing);
@@ -182,7 +221,118 @@ function prModel() {
   const security = [...new Set(items.map(i => i.c.identity?.security_class).filter(Boolean))];
   const round = [...new Set(items.map(i => i.c.identity?.financing_round).filter(Boolean))];
   const documents = [...new Set(items.map(i => i.c.document_id))];
-  return {items, roundLevel, lines, buyers: buyers.list, company: first?.company || '', security, round, documents};
+  const inRound = new Set(items.map(i => i.buyer?.key).filter(Boolean));
+  return {items, roundLevel, lines, buyers: buyers.list.filter(b => inRound.has(b.key)), company: first?.company || '', security, round, documents, roundKey};
+}
+
+// Exact sum of decimal strings (no floating point). Null if any value is not a plain decimal.
+function prSum(values) {
+  const ds = values.map(prDecimal);
+  if (!ds.length || ds.some(d => !d)) return null;
+  const scale = Math.max(0, ...ds.map(d => d.fraction.length));
+  let total = 0n;
+  for (const d of ds) { const v = BigInt(d.whole + d.fraction.padEnd(scale, '0')); total += d.negative ? -v : v; }
+  const negative = total < 0n, digits = (negative ? -total : total).toString().padStart(scale + 1, '0');
+  return (negative ? '-' : '') + (scale ? digits.slice(0, -scale) + '.' + digits.slice(-scale) : digits);
+}
+
+// Current decisions: live selects when the page is open, otherwise the values the
+// app last saved for this page (cleared by app.js whenever the source revision changes).
+function prDecisions() {
+  const out = {}, selects = document.querySelectorAll('.purchase-review .schedule-decision');
+  if (selects.length) { selects.forEach(s => { if (s.value) out[s.dataset.id] = s.value; }); return out; }
+  const cache = (typeof state !== 'undefined' && state.formCache?.['packet-analysis']) || {};
+  for (const [id, v] of Object.entries(cache)) if (id.startsWith('pr-decision-') && v?.value) out[id.slice('pr-decision-'.length)] = v.value;
+  return out;
+}
+
+function prDescribe(item) {
+  return (PR_TERMS[item.key]?.label || label(item.key)) + ' ' + prFormat(item.key, item.c.value, item.currency) +
+    (item.buyer ? ' — ' + item.buyer.name : '') + (item.closing ? ', ' + item.closing : '');
+}
+
+// Facts for one round, taken only from source candidates and the saved backend
+// result. Stated totals are exact sums of the agreement's own amounts, labelled as such.
+function prRoundSummary(model = prModel()) {
+  const decisions = prDecisions();
+  const prices = [...new Map(model.items.filter(i => i.key === 'price').map(i => [i.c.value, i])).values()];
+  const cash = model.items.filter(i => i.buyer && i.key === 'cash'), shares = model.items.filter(i => i.buyer && i.key === 'shares');
+  const issues = [];
+  if (prices.length > 1) issues.push({kind: 'conflict', text: 'The agreement states different prices per share: ' + prices.map(i => prFormat('price', i.c.value, i.currency)).join(' and ') + '.', items: prices});
+  if (!prices.length && model.items.length) issues.push({kind: 'missing', text: 'No price per share is stated for this round.'});
+  for (const line of model.lines) {
+    if (!line.buyer) continue;
+    for (const key of ['shares', 'cash']) {
+      const found = [...new Set(line.items.filter(i => i.key === key).map(i => i.c.value))];
+      const who = line.buyer.name + (line.closing ? ' (' + line.closing + ')' : '');
+      if (!found.length) issues.push({kind: 'missing', text: PR_TERMS[key].label + ' not stated for ' + who + '.'});
+      if (found.length > 1) issues.push({kind: 'conflict', text: 'More than one ' + PR_TERMS[key].label + ' value is stated for ' + who + '.', items: line.items.filter(i => i.key === key)});
+    }
+  }
+  const saved = typeof state !== 'undefined' ? state.provisionalSchedule : null;
+  const savedRows = (saved?.result?.rows || []).filter(r => !model.roundKey || r.scope?.financing_round === model.roundKey || r.scope?.security_class === model.roundKey);
+  if (saved?.current) for (const r of savedRows) {
+    const d = prDecimal(r.calculation?.difference_calculated_minus_stated);
+    if (d && !prIsZero(d)) issues.push({kind: 'difference', text: 'For ' + (r.scope?.investor || 'a buyer') + (r.scope?.closing_tranche ? ' (' + r.scope.closing_tranche + ')' : '') + ', shares × price is ' + prMoney(r.calculation.calculated_consideration) + ' but the agreement states ' + prMoney(r.calculation.stated_consideration) + ' (difference ' + prMoney(r.calculation.difference_calculated_minus_stated, {signed: true}) + ').'});
+  }
+  const counts = {accepted: 0, rejected: 0, needs_more_information: 0};
+  for (const i of model.items) if (decisions[i.c.candidate_id] in counts) counts[decisions[i.c.candidate_id]]++;
+  const reviewed = counts.accepted + counts.rejected + counts.needs_more_information;
+  return {
+    model, prices, issues, counts, reviewed, total: model.items.length, decisions,
+    investors: model.buyers,
+    totalStated: cash.length ? prSum(cash.map(i => i.c.value)) : null,
+    sharesStated: shares.length ? prSum(shares.map(i => i.c.value)) : null,
+    currency: cash[0]?.currency || 'USD',
+    summaryState: !saved ? 'not_calculated' : saved.current ? 'current' : 'historical',
+    pending: model.items.filter(i => !decisions[i.c.candidate_id]),
+    flagged: model.items.filter(i => decisions[i.c.candidate_id] === 'needs_more_information'),
+    rejected: model.items.filter(i => decisions[i.c.candidate_id] === 'rejected'),
+  };
+}
+
+function prReviewStatusText(sum) {
+  const calc = {not_calculated: 'Purchase Summary not yet calculated', current: 'Purchase Summary calculated (preliminary · not verified)', historical: 'Purchase Summary is historical — the source changed'}[sum.summaryState];
+  return sum.reviewed + ' of ' + sum.total + ' values reviewed · ' + calc;
+}
+
+function prIssueList(issues, emptyText) {
+  if (!issues.length) return '<p class="pr-help">' + esc(emptyText) + '</p>';
+  const chip = {conflict: ['Conflicting values', 'block'], missing: ['Missing', 'warn'], difference: ['Stated total differs', 'warn']};
+  return '<ul class="pr-issues">' + issues.map(i => '<li>' + tag(chip[i.kind][0], chip[i.kind][1]) + ' <span>' + esc(i.text) + '</span>' +
+    (i.items?.length ? ' ' + i.items.map(x => '<button class="button ghost" data-pr-goto-source="' + esc(x.c.candidate_id) + '">View Source</button>').join(' ') : '') + '</li>').join('') + '</ul>';
+}
+
+// ISO date (YYYY-MM-DD) → "March 12, 2025". Anything else is shown as given.
+function prDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return String(iso || '');
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  return months[Number(m[2]) - 1] + ' ' + Number(m[3]) + ', ' + m[1];
+}
+
+// Round facts shared by Company Overview, Financing Rounds and Purchase Terms.
+function prRoundFacts(sum) {
+  const m = sum.model, missing = t => '<span class="pr-missing">' + esc(t) + '</span>';
+  const closings = [...new Set(m.lines.map(l => l.closing).filter(Boolean))];
+  const hr = prHistory()?.rounds.find(r => r.key === m.roundKey) || null;
+  const roundName = m.round.length ? m.round.join(', ') : '';
+  const fixture = 'From the sample packet\u2019s index of rounds, not extracted from the agreement text';
+  const dateText = hr?.date ? prDate(hr.date) : '';
+  return [
+    prFact('Company', m.company ? esc(m.company) : missing('Not identified in the documents')),
+    hr && !roundName ? prFact('Financing round', esc(hr.name), fixture)
+      : prFact('Financing round', roundName ? esc(roundName) : m.security.length ? esc(m.security.join(', ')) : missing('Not identified'), roundName ? '' : m.security.length ? 'Named by the security sold; the documents do not name the round separately' : ''),
+    prFact('Financing date', dateText ? esc(dateText) : missing('Not stated in the supplied documents'), dateText ? 'Closing date ' + (hr.closings.length > 1 ? 'of the first closing ' : '') + '· ' + fixture.charAt(0).toLowerCase() + fixture.slice(1) : ''),
+    prFact('Security', m.security.length ? esc(m.security.join(', ')) : missing('Not identified in the documents')),
+    prFact('Investors', m.buyers.length ? m.buyers.map(b => esc('Buyer ' + b.number + ' — ' + b.name)).join('<br>') : missing('None identified')),
+    prFact('Total amount invested (as scheduled)', sum.totalStated !== null ? prValue(prMoney(sum.totalStated, {currency: sum.currency})) : missing('Not stated'), sum.totalStated !== null ? 'Sum of every purchase amount the agreement states, across all closings' + (closings.length > 1 ? ' (including any conditional closing)' : '') + '. Not evidence of payment · not yet reviewed' : ''),
+    prFact('Price per share', sum.prices.length ? sum.prices.map(i => prValue(prFormat('price', i.c.value, i.currency))).join(' · ') : missing('Not found'), sum.prices.length > 1 ? 'Conflicting values — see discrepancies' : sum.prices.length ? 'Stated once in the agreement, not tied to a specific buyer' : ''),
+    prFact('Aggregate shares', sum.sharesStated !== null ? prValue(prShares(sum.sharesStated)) : missing('Not stated'), sum.sharesStated !== null ? 'Sum of the share numbers the agreement states · not yet reviewed' : ''),
+    prFact('Closings', closings.length ? esc(closings.join(', ')) : missing('Not identified')),
+    prFact('Source document', esc(m.documents.map(prDocumentName).join(', ') || 'None')),
+    prFact('Review status', esc(prReviewStatusText(sum))),
+  ].join('');
 }
 
 // ---------- rendering ----------
@@ -202,20 +352,11 @@ function prFact(labelText, value, note = '') {
 }
 
 function prOverview(model) {
-  const price = model.roundLevel.filter(i => i.key === 'price');
-  const closings = [...new Set(model.lines.map(l => l.closing).filter(Boolean))];
-  const facts = [
-    prFact('Company', model.company ? esc(model.company) : '<span class="pr-missing">Not identified in the document</span>'),
-    prFact('Security', model.security.length ? esc(model.security.join(', ')) : '<span class="pr-missing">Not identified in the document</span>'),
-    prFact('Price per share', price.length ? price.map(i => prValue(prFormat('price', i.c.value, i.currency))).join(' · ') : '<span class="pr-missing">Not found</span>', price.length ? 'Stated once in the agreement, not tied to a specific buyer' : ''),
-    prFact('Buyers', model.buyers.length ? esc(String(model.buyers.length)) : '<span class="pr-missing">None identified</span>'),
-    prFact('Closings', closings.length ? esc(closings.join(', ')) : '<span class="pr-missing">Not identified</span>'),
-    prFact('Source document', esc(model.documents.map(prDocumentName).join(', ') || 'None')),
-  ];
-  if (model.round.length) facts.splice(2, 0, prFact('Financing round', esc(model.round.join(', '))));
+  const sum = prRoundSummary(model);
   return prSection('pr-overview', 1, 'Transaction Overview',
     'The deal at a glance, as written in the agreement. These details are shown once here instead of on every row below.',
-    '<dl class="pr-facts">' + facts.join('') + '</dl>',
+    '<dl class="pr-facts">' + prRoundFacts(sum) + '</dl><h3 class="pr-subhead pr-issues-head">Important discrepancies</h3>' +
+    prIssueList(sum.issues, sum.summaryState === 'current' ? 'No conflicting or missing purchase terms were found, and the stated totals match shares × price.' : 'No conflicting or missing purchase terms were found. Stated totals are checked against shares × price when you calculate the Purchase Summary.'),
     tag('Not yet verified', 'warn'));
 }
 
@@ -241,14 +382,18 @@ function prBuyerDetails(model) {
       (oneSecurity ? '' : '<td>' + esc([...new Set(line.items.map(i => i.c.identity?.security_class).filter(Boolean))].join(', ') || 'Not stated') + '</td>') +
       '<td class="pr-num">' + value(line, 'shares') + '</td><td class="pr-num">' + priceCell + '</td><td class="pr-num">' + value(line, 'cash') + '</td></tr>');
     const headers = ['Closing', ...(oneSecurity ? [] : ['Security']), 'Shares', 'Price per share', 'Total purchase amount'];
-    return '<article class="pr-buyer"><header><span class="pr-buyer-number">Buyer ' + esc(buyer.number) + '</span><h3>' + esc(buyer.name) + '</h3>' +
+    return '<article class="pr-buyer" data-buyer="' + esc(buyer.key) + '"><header><span class="pr-buyer-number">Buyer ' + esc(buyer.number) + '</span><h3>' + esc(buyer.name) + '</h3>' +
       (oneSecurity && securities.length ? '<p>Purchasing ' + esc(securities[0]) + '</p>' : '') + '</header>' +
       prTable(headers, rows, 'pr-buyer-table') + '</article>';
   }).join('');
+  const chosen = typeof DealSpecShell !== 'undefined' ? DealSpecShell.selection().investor_id : null;
+  const switcher = model.buyers.length > 1 ? '<div class="pr-switch" role="group" aria-label="Show buyer">' +
+    [['', 'All buyers'], ...model.buyers.map(b => [b.key, 'Buyer ' + b.number + ' — ' + b.name])].map(([key, text]) =>
+      '<button class="pr-switch-btn" data-pr-buyer="' + esc(key) + '" aria-pressed="' + String((chosen || '') === key) + '">' + esc(text) + '</button>').join('') + '</div>' : '';
   const note = price.length === 1 ? '<p class="pr-footnote">* The agreement states one price per share for the round. Whether it applies to every closing is part of your review.</p>' : '';
   return prSection('pr-buyers', 2, 'Buyer Purchase Details',
     'What each buyer is purchasing, closing by closing. Totals are the amounts the agreement states; DealSpec recalculates them only after you approve the values.',
-    '<div class="pr-buyers">' + cards + '</div>' + note);
+    switcher + '<div class="pr-buyers">' + cards + '</div>' + note);
 }
 
 function prDecisionSelect(item) {
@@ -407,6 +552,14 @@ function provisionalSchedulePanel() {
 
 // ---------- live review state ----------
 
+function prApplyBuyerFilter() {
+  const chosen = typeof DealSpecShell !== 'undefined' ? DealSpecShell.selection().investor_id : null;
+  const cards = document.querySelectorAll('.purchase-review .pr-buyer');
+  const valid = chosen && [...cards].some(c => c.dataset.buyer === chosen);
+  cards.forEach(c => { c.hidden = !!valid && c.dataset.buyer !== chosen; });
+  document.querySelectorAll('.purchase-review .pr-switch-btn').forEach(b => b.setAttribute('aria-pressed', String((valid ? chosen : '') === b.dataset.prBuyer)));
+}
+
 function prRefreshDecisions() {
   const selects = [...document.querySelectorAll('.purchase-review .schedule-decision')];
   if (!selects.length) return;
@@ -420,6 +573,7 @@ function prRefreshDecisions() {
     });
   }
   const reviewed = counts.accepted + counts.rejected + counts.needs_more_information;
+  if (typeof DealSpecShell !== 'undefined' && typeof state !== 'undefined') $('#nav').innerHTML = DealSpecShell.navHtml(state.page);
   const progress = $('#pr-progress');
   if (progress) progress.textContent = reviewed + ' of ' + selects.length + ' values reviewed · ' + counts.accepted + ' approved · ' + counts.rejected + ' rejected · ' + counts.needs_more_information + ' need more information';
 }
@@ -529,10 +683,25 @@ document.addEventListener('change', e => {
   if (t.classList.contains('schedule-term') && t.value) inspectScheduleCandidate(t.value);
 });
 
+// "View Source" from any page: open Purchase Terms and show that value's source excerpt.
+document.addEventListener('click', async e => {
+  const t = e.target.closest?.('button[data-pr-goto-source]');
+  if (!t || typeof report === 'undefined' || !report) return;
+  const id = t.dataset.prGotoSource;
+  if (state.page !== 'packet-analysis') changePage('packet-analysis');
+  await inspectScheduleCandidate(id);
+  document.getElementById('original-source-evidence')?.scrollIntoView({block: 'center'});
+});
+
 document.addEventListener('click', async e => {
   const t = e.target.closest?.('button');
   if (!t || !t.closest('.purchase-review') || typeof report === 'undefined' || !report) return;
   if (t.dataset.prJump) { document.getElementById(t.dataset.prJump)?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  if (t.dataset.prBuyer !== undefined) {
+    if (typeof DealSpecShell !== 'undefined') DealSpecShell.select({investor_id: t.dataset.prBuyer || null});
+    prApplyBuyerFilter();
+    return;
+  }
   if (t.dataset.prOpenDocument) {
     const c = (report.review_only_candidates || []).find(x => x.candidate_id === t.dataset.prOpenDocument);
     if (c?.evidence?.[0] && window.DealSpecEvidence?.open) window.DealSpecEvidence.open({...c.evidence[0], origin: 'purchase-review'});
@@ -590,5 +759,5 @@ document.addEventListener('click', async e => {
 // restored decisions. Only direct children are observed, so status updates made
 // here cannot re-trigger the observer.
 const prContent = document.getElementById('content');
-if (prContent) new MutationObserver(() => { if (prContent.querySelector('.purchase-review')) { prLabelCells(); prRefreshDecisions(); } })
+if (prContent) new MutationObserver(() => { if (prContent.querySelector('.purchase-review')) { prLabelCells(); prRefreshDecisions(); prApplyBuyerFilter(); } })
   .observe(prContent, {childList: true});
