@@ -976,7 +976,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/health":
                 self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
             if public_demo:
-                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report"}:
+                if path not in {"/","/app.js","/style.css","/purchase_review.js","/purchase_review.css","/shell.js","/shell.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report"}:
                     self.send_json({"error":"not found"},404);return
                 # Static page, script and stylesheet requests must not allocate scarce
                 # workspaces. Create the session when the application first asks for
@@ -1038,7 +1038,9 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                 with workspace.lock:raw=render_html(workspace.current()).encode("utf-8")
                 self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.send_header("Content-Disposition","inline; filename=dealspec-transaction-review.html");self.send_header("Cache-Control","no-store");self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'");self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(raw)
                 return
-            files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css")}
+            files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css"),
+                   "/purchase_review.js":("purchase_review.js","text/javascript"),"/purchase_review.css":("purchase_review.css","text/css"),
+                   "/shell.js":("shell.js","text/javascript"),"/shell.css":("shell.css","text/css")}
             if path not in files:self.send_json({"error":"not found"},404);return
             file,mime=files[path];raw=(root/file).read_bytes()
             if public_demo and path=="/":raw=raw.replace(b"<meta name=\"color-scheme\" content=\"light\">",b"<meta name=\"color-scheme\" content=\"light\"><meta name=\"dealspec-public-demo\" content=\"true\">")

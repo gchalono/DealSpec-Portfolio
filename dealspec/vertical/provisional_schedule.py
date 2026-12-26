@@ -9,6 +9,10 @@ import re
 SCHEMA = "dealspec-provisional-scheduled-financing-analysis-0.3"
 TERM_KEYS = ("price", "shares", "cash")
 SCOPE_KEYS = ("issuer", "investor", "security_class", "financing_round", "closing_tranche")
+# Reviewer decisions. "needs_more_information" is a distinct, stored state: the
+# reviewer could not yet approve or reject the value, so it can never contribute
+# to arithmetic. It is not an alias for "rejected" or for an absent decision.
+DECISIONS = ("accepted", "rejected", "needs_more_information")
 
 
 def _ref(doc, projection, value):
@@ -45,7 +49,7 @@ def analyze_provisional_schedule(report, mapping):
     if not isinstance(mapping["snapshot_id"], str) or mapping["snapshot_id"] != report.get("snapshot_id"):
         raise ValueError("stale document snapshot")
     decisions = mapping["candidate_decisions"]
-    if type(decisions) is not dict or any(value not in ("accepted", "rejected") for value in decisions.values()):
+    if type(decisions) is not dict or any(value not in DECISIONS for value in decisions.values()):
         raise ValueError("invalid candidate decisions")
     candidates = {c.get("candidate_id"): c for c in report.get("review_only_candidates") or []}
     documents = {d.get("id"): d for d in report.get("documents") or []}
@@ -72,6 +76,8 @@ def analyze_provisional_schedule(report, mapping):
                 candidate_id = term["candidate_id"]
                 if decisions.get(candidate_id) == "rejected":
                     raise ValueError("rejected candidate cannot be corrected or selected")
+                if decisions.get(candidate_id) == "needs_more_information":
+                    raise ValueError("candidate marked as needing more information cannot be corrected or selected")
                 if (not isinstance(term["value"], str) or not term["value"].strip() or len(term["value"]) > 100 or
                         not isinstance(term["rationale"], str) or not term["rationale"].strip() or len(term["rationale"]) > 2000 or
                         type(term["evidence"]) is not list or not term["evidence"]):
@@ -84,6 +90,8 @@ def analyze_provisional_schedule(report, mapping):
                 raise ValueError("candidate key mismatch or unknown candidate")
             if decisions.get(candidate_id) == "rejected":
                 raise ValueError("rejected candidate cannot contribute")
+            if decisions.get(candidate_id) == "needs_more_information":
+                raise ValueError("candidate marked as needing more information cannot contribute")
             if decisions.get(candidate_id) != "accepted":
                 raise ValueError("selected candidate must be explicitly accepted")
             doc = documents.get(candidate.get("document_id"))
@@ -185,4 +193,6 @@ def analyze_provisional_schedule(report, mapping):
                        "source_document_id": source_document["id"]})
     return {"schema": SCHEMA, "status": "provisional", "rows": output,
             "used_candidate_ids": sorted(used),
+            "needs_more_information_candidate_ids": sorted(
+                cid for cid, value in decisions.items() if value == "needs_more_information"),
             "assurance_state": "not_verified"}

@@ -83,15 +83,16 @@ class PublicProductRegressionTests(unittest.TestCase):
                 try:
                     page.goto(base + "/")
                     expect(page.locator("#mode-label")).to_have_text("Fictional source")
-                    expect(page.locator("h1")).to_contain_text(
-                        "Trace financing terms from source to calculation"
+                    expect(page.locator("h1")).to_contain_text("Example Co")
+                    expect(page.locator(".welcome-lede")).to_contain_text(
+                        "One financing round appears in the supplied documents"
                     )
                     expect(page.locator(".welcome-note")).to_contain_text(
                         "Nothing here establishes payment, issuance, closing, or legal advice"
                     )
-                    page.get_by_role("button", name="Explore Example Deal").click()
+                    page.get_by_role("button", name="Review Purchase Terms").click()
                     expect(page.locator("h1")).to_contain_text(
-                        "Financing schedule review"
+                        "Review Purchase Terms"
                     )
                     expect(page.locator("#footer-scope")).to_contain_text(
                         "Fictional public demo"
@@ -110,13 +111,13 @@ class PublicProductRegressionTests(unittest.TestCase):
                     page.locator('#nav [data-page="packet-analysis"]').click()
                     expect(
                         page.locator("h2").filter(
-                            has_text="Fictional schedule candidates"
+                            has_text="Transaction Overview"
                         )
                     ).to_be_visible()
                     self.assertEqual(page.locator(".schedule-decision").count(), 5)
                     expect(page.locator(".schedule-assumptions").first).to_be_visible()
                     expect(page.locator(".schedule-review")).to_contain_text(
-                        "Review only"
+                        "Not yet verified"
                     )
                     expect(page.locator("#provisional-schedule-result")).to_be_empty()
                 finally:
@@ -171,7 +172,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                     page.locator("#run-provisional-schedule").click()
                     status = page.locator("#provisional-schedule-status")
                     expect(status).to_contain_text("Calculation not saved")
-                    expect(status).to_contain_text("Select a price candidate")
+                    expect(status).to_contain_text("Select a Price value")
                     expect(page.locator("#provisional-schedule-result")).to_be_empty()
                 finally:
                     browser.close()
@@ -252,7 +253,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                     )
                     expect(menu).to_have_attribute("aria-expanded", "false")
                     expect(page.locator("h1")).to_contain_text(
-                        "Financing schedule review"
+                        "Review Purchase Terms"
                     )
                 finally:
                     browser.close()
@@ -287,7 +288,7 @@ class PublicProductRegressionTests(unittest.TestCase):
                 page = context.new_page()
                 try:
                     page.goto(base + "/")
-                    page.get_by_role("button", name="Explore Example Deal").click()
+                    page.get_by_role("button", name="Review Purchase Terms").click()
                     from scripts.demo_synthetic_financing import scope_binding, select_candidate
                     for decision in page.locator(".schedule-decision").all():
                         decision.select_option("accepted")
@@ -351,9 +352,13 @@ class PublicProductStaticRegressions(unittest.TestCase):
         self.assertNotIn("fin-waterfall-json", app_js)
 
     def test_evidence_inspector_and_status_copy_are_implemented(self):
-        app_js = (
-            ROOT / "dealspec" / "vertical" / "static" / "app.js"
-        ).read_text(encoding="utf-8")
+        # The purchase review (including the source inspector) ships as its own
+        # static module alongside app.js; check the served front-end code.
+        static = ROOT / "dealspec" / "vertical" / "static"
+        app_js = "\n".join(
+            (static / name).read_text(encoding="utf-8")
+            for name in ("app.js", "purchase_review.js")
+        )
         self.assertIn("original-source-evidence", app_js)
         self.assertIn("Original source evidence", app_js)
         self.assertIn("Provisional", app_js)
@@ -375,7 +380,7 @@ class PublicProductStaticRegressions(unittest.TestCase):
 
     def test_live_public_routes_and_static_assets_are_served(self):
         with public_demo() as base:
-            for path in ("/", "/app.js", "/style.css", "/health"):
+            for path in ("/", "/app.js", "/style.css", "/purchase_review.js", "/purchase_review.css", "/shell.js", "/shell.css", "/health"):
                 with self.subTest(path=path):
                     with urlopen(base + path, timeout=5) as response:
                         self.assertEqual(response.status, 200)
