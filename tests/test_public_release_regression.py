@@ -7,8 +7,6 @@ import json
 import threading
 import unittest
 
-from unittest.mock import patch
-
 from dealspec.vertical.server import DealSpecHTTPServer, PublicDemoWorkspaceRouter, handler
 
 
@@ -62,7 +60,7 @@ class PublicReleaseRegressionTests(unittest.TestCase):
         snapshot = json.loads(body)
         return self.cookie(set_cookie), snapshot
 
-    def test_static_landing_and_assets_do_not_consume_the_only_session(self):
+    def test_static_landing_and_assets_do_not_consume_available_sessions(self):
         for path in ("/", "/app.js", "/style.css"):
             status, set_cookie, _ = self.request("GET", path)
             self.assertEqual(status, 200)
