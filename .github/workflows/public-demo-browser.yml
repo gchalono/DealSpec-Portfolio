@@ -1,0 +1,41 @@
+name: Public demo browser journey
+
+on:
+  pull_request:
+    paths:
+      - "dealspec/vertical/**"
+      - "tests/**"
+      - "requirements-public.lock"
+      - ".github/workflows/public-demo-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-public.lock
+      - name: Install locked public demo dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-public.lock
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Run complete public demo journey
+        env:
+          DEALSPEC_SCREENSHOT_DIR: artifacts/browser-journey
+        run: python -m unittest tests.test_public_sandbox_browser -v
+      - name: Upload journey screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dealspec-public-demo-browser-journey
+          path: artifacts/browser-journey/
+          if-no-files-found: ignore
+          retention-days: 14

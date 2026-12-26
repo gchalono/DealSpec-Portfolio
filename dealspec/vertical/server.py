@@ -898,6 +898,7 @@ class PublicDemoWorkspaceRouter:
             else:
                 ws,_=self._sessions[token]
                 self._sessions[token]=(ws,now)
+                request.new_demo_cookie=token
             started,count=self._request_windows.get(token,(now,0))
             if now-started>=60:started,count=now,0
             if count>=120:raise PublicDemoRateLimited("Too many requests for this demo session.")
@@ -947,17 +948,19 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             super().send_response(code,message)
             token=getattr(self,"new_demo_cookie",None)
             if token:
-                secure="; Secure" if os.environ.get("RENDER_EXTERNAL_HOSTNAME") else ""
-                self.send_header("Set-Cookie",f"dealspec_demo={token}; Path=/; HttpOnly{secure}; SameSite=Lax; Max-Age=1800")
+                secure="; Secure" if (os.environ.get("DEALSPEC_PUBLIC_HOSTNAME") or os.environ.get("RENDER_EXTERNAL_HOSTNAME")) else ""
+                self.send_header("Set-Cookie",f"dealspec_demo={token}; Path=/; HttpOnly{secure}; SameSite=Lax; Max-Age={workspace.idle_seconds}")
         def send_json(self,result,code=200):
             raw=json.dumps(result,ensure_ascii=False,allow_nan=False).encode()
             self.send_response(code);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(raw)
         def allowed(self):
             host=self.headers.get("Host","")
             if public_demo:
-                expected=os.environ.get("RENDER_EXTERNAL_HOSTNAME","").lower()
-                if expected:
-                    if host.lower()!=expected:return False
+                configured=os.environ.get("DEALSPEC_PUBLIC_HOSTNAME","")
+                expected=configured or os.environ.get("RENDER_EXTERNAL_HOSTNAME","")
+                expected_hosts={value.strip().lower() for value in expected.split(",") if value.strip()}
+                if expected_hosts:
+                    if host.lower() not in expected_hosts:return False
                     proto=self.headers.get("X-Forwarded-Proto","https").split(",",1)[0].strip()
                 else:
                     if not (host=="127.0.0.1" or host.startswith("127.0.0.1:") or host=="localhost" or host.startswith("localhost:")):return False
@@ -975,13 +978,17 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if public_demo:
                 if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report"}:
                     self.send_json({"error":"not found"},404);return
-                try:workspace.bind(self,create=path=="/")
-                except PermissionError:
-                    self.send_json({"error":"Open the demo page to create a browser session."},403);return
-                except PublicDemoRateLimited:
-                    self.send_json({"error":"This demo session reached its request limit. Wait one minute or refresh the demo."},429);return
-                except RuntimeError:
-                    self.send_json({"error":"Public demo is busy. Please try again later."},503);return
+                # Static page, script and stylesheet requests must not allocate scarce
+                # workspaces. Create the session when the application first asks for
+                # its snapshot, which requires JavaScript to have run in a browser.
+                if path.startswith("/api/"):
+                    try:workspace.bind(self,create=path=="/api/snapshot")
+                    except PermissionError:
+                        self.send_json({"error":"Open the demo page to create a browser session."},403);return
+                    except PublicDemoRateLimited:
+                        self.send_json({"error":"This demo session reached its request limit. Wait one minute or refresh the demo."},429);return
+                    except RuntimeError:
+                        self.send_json({"error":"Public demo is busy. Please try again later."},503);return
             if path=="/api/financing-analysis-report":
                 with workspace.lock:record=workspace.financing_analysis_report()
                 if not record:self.send_json({"error":"No reviewed uploaded-packet analysis is available"},404);return
