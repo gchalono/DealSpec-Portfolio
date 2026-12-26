@@ -47,7 +47,12 @@ def consent_payload(analysis, investor=None):
                     and (investor is None or m["investor"] == investor)]
         actions.append({
             "action_key": key, "label": r["action_label"], "completeness": _completeness(r),
-            "approval_groups": [{**g, "threshold_row": {"value": g["threshold"], "comparator": g["comparator"],
+            "approval_groups": [{**g, "value": g["threshold"],
+                                 # Display fields: "a majority" already means more than half, and the vote is counted on the class.
+                                 **({"comparator": "at_least"} if g["threshold"] == "majority" else {}),
+                                 **({"measure": f"the outstanding {g['security_class']} Stock"}
+                                    if g.get("security_class") in ("Preferred", "Common") or str(g.get("security_class") or "").startswith("Series ") else {}),
+                                 "threshold_row": {"value": g["threshold"], "comparator": g["comparator"],
                                                         "security_class": g["security_class"], "basis": g["basis"]}}
                                 for g in groups],
             "approval_combination": ("all_of" if len(groups) > 1 else "single" if groups else "none_identified"),
@@ -94,7 +99,12 @@ def rounds_from_report(report):
                     member.setdefault(r.get("round_id"), []).append(by_id[d["document_id"]])
         rounds = [{"round_id": r["round_id"], "label": r.get("name") or r["round_id"],
                    "effective_date": r.get("closing_date") or r.get("agreement_date"),
-                   "date_source": "packet_index", "documents": member.get(r["round_id"], [])}
+                   "date_source": "packet_index", "documents": member.get(r["round_id"], []),
+                   # The packet index may state that a document supersedes an earlier one (e.g. a restated charter,
+                   # whose text replaces the prior charter without saying so). Recorded as packet metadata.
+                   "supersedes": {d["document_id"]: [x for x in ([d["supersedes"]] if isinstance(d.get("supersedes"), str)
+                                                                 else d.get("supersedes") or []) if x in by_id]
+                                  for d in (r.get("documents") or []) if isinstance(d, dict) and d.get("document_id") in by_id}}
                   for r in fh["rounds"] if isinstance(r, dict) and r.get("round_id")]
         rounds = [r for r in rounds if r["documents"]]
         if rounds:
@@ -113,6 +123,18 @@ def rounds_from_report(report):
     return [{"round_id": "current", "label": "Supplied packet", "documents": docs}]
 
 
+# "the Prior Agreement shall be amended and restated in its entirety and superseded by this Agreement"
+PASSIVE_SUPERSEDE = re.compile(r"(?P<what>the [A-Z][A-Za-z’' -]{2,60}?) shall be (?:amended and restated in its entirety and )?superseded by this")
+
+
+def _prior_name(what, doc):
+    """Resolve a defined short name ("the Prior Agreement") to the agreement it is defined as, in the same document."""
+    term = re.sub(r"^the\s+", "", what.strip())
+    m = re.search(r"(?P<full>[A-Z][A-Za-z’' -]{2,80}?(?:Agreement|Certificate of Incorporation))[^.(]{0,120}\(the [“\"]" + re.escape(term) + r"[”\"]\)",
+                  doc.get("text") or "")
+    return m["full"] if m else what
+
+
 def documents_in_effect(rounds, round_id=None):
     """Documents of every round up to ``round_id`` (default: the latest), minus
     earlier documents that a later round's document expressly supersedes.
@@ -127,14 +149,21 @@ def documents_in_effect(rounds, round_id=None):
         earlier = list(current)
         investors = L._Packet(earlier + r["documents"]).investors if earlier else []
         for d in r["documents"]:
-            for line in d["text"].splitlines():
-                for m in SUPERSEDE.finditer(line):
-                    roles, side, _ = _doc_targets(m["what"], investors)
+            for eid in (r.get("supersedes") or {}).get(d["id"], []):
+                e = next((x for x in earlier if x["id"] == eid), None)
+                if e is not None and e in current:
+                    current.remove(e)
+                    superseded.append({"document_id": eid, "by": d["id"], "basis": "packet_metadata",
+                                       "evidence_text": f"Packet index: {d['id']} supersedes {eid}."})
+            for line in (d.get("text") or "").splitlines():
+                for m in list(SUPERSEDE.finditer(line)) + list(PASSIVE_SUPERSEDE.finditer(line)):
+                    roles, side, _ = _doc_targets(_prior_name(m["what"], d) if m.re is PASSIVE_SUPERSEDE else m["what"], investors)
                     for e in earlier:
                         if e in current and ((e["role"] in roles and e["role"] != "side") or
                                              (e["role"] == "side" and side and any(n in e["text"] for n in side))):
                             current.remove(e)
-                            superseded.append({"document_id": e["id"], "by": d["id"], "evidence_text": line.strip()[:400]})
+                            superseded.append({"document_id": e["id"], "by": d["id"], "basis": "document_text",
+                                               "evidence_text": line.strip()[:400]})
         current += r["documents"]
         if r["round_id"] == round_id:
             break

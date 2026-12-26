@@ -67,36 +67,46 @@ INTERACTION_KINDS = ("side_letter_override", "amendment", "supplement", "conflic
 
 MAX_CLAUSE = 4000
 NUMBER = r"[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+"
-CLASS = r"(?:Series [A-Z][A-Z0-9-]{0,6} Preferred Stock|Preferred Stock|Common Stock|Registrable Securities)"
+CLASS = r"(?:Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock|Preferred Stock|Common Stock|Registrable Securities)"
 WORD_NUM = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "one and one-half": "1.5"}
 
 LABEL = re.compile(r"^\s*(?:\[(?P<b>[A-Za-z0-9][A-Za-z0-9.\-]{0,19})\]|(?:Section\s+)?(?P<n>[A-Z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)\.?)\s+")
 DEFINITION = re.compile(r'[“"](?P<term>[A-Z][^“”"\n]{1,60})[”"]\s+(?:shall\s+mean|means)\s+(?P<body>[^\n]{1,600}?)(?=\.(?:\s|$)|$)')
 PAREN_DEFINITION = re.compile(r'\((?:together,\s+|each,\s+|collectively,\s+)?the\s+[“"](?P<term>[A-Z][^“”"\n]{1,60})[”"]\)')
-HOLDING = re.compile(rf"(?P<holder>[A-Z][A-Za-z0-9 &'’.,-]{{1,99}}?) holds (?P<shares>{NUMBER}) (?P<cls>Common|Series [A-Z][A-Z0-9-]{{0,6}} Preferred) shares\b")
-DRAFT = re.compile(r"\b(?:draft|form of|not (?:yet )?executed|unexecuted|not evidence of (?:execution|closing))\b", re.I)
+HOLDING = re.compile(rf"(?P<holder>[A-Z][A-Za-z0-9 &'’.,-]{{1,99}}?) holds (?P<shares>{NUMBER}) (?P<cls>Common|Series (?:Seed|[A-Z][A-Z0-9-]{{0,6}}) Preferred) shares\b")
+ITEM_LINE = re.compile(r"^\s*\((?P<k>[a-z]|[ivx]{1,4})\)\s+(?P<body>.+?)\s*$")
+DRAFT = re.compile(r"\b(?:draft|not (?:yet )?executed|unexecuted|not evidence of (?:execution|closing))\b|^\s*form of\b", re.I | re.M)
 SECTION_REF = re.compile(r"\bSections?\s+(?P<labels>(?:[A-Z]\.)?\d+(?:\.\d+)*(?:\s*(?:,|and|or)\s*(?:[A-Z]\.)?\d+(?:\.\d+)*)*)(?:\s+of\s+(?:the|this)\s+(?P<doc>[A-Z][A-Za-z’' -]{2,60}?(?:Agreement|Certificate of Incorporation|Charter)))?")
 DOC_ALIASES = {"investors’ rights agreement": "ira", "investors' rights agreement": "ira",
                "investor rights agreement": "ira", "voting agreement": "voting",
                "certificate of incorporation": "charter", "charter": "charter",
-               "right of first refusal and co-sale agreement": "rofr", "stock purchase agreement": "spa"}
+               "right of first refusal and co-sale agreement": "rofr", "stock purchase agreement": "spa",
+               "purchase agreement": "spa"}
 
 THRESHOLD = re.compile(
-    rf"holders of (?:at least )?(?P<value>a majority|two-thirds|\d+(?:\.\d+)?%) of the (?:then )?(?:outstanding )?(?:shares of )?"
+    rf"holders of (?:at least )?(?P<value>a majority|two-thirds|\d+(?:\.\d+)?%) of the (?:then[- ])?(?:outstanding )?(?:shares of )?"
     rf"(?P<cls>{CLASS})(?: then outstanding)?(?P<basis>,? voting (?:together as a single class|as a separate class)(?: on an as-converted basis)?)?")
 BOARD_APPROVAL = re.compile(r"\b(?:the Board(?: of Directors)?)(?P<incl> including the [A-Z][A-Za-z ]{2,40}? Director)?\b")
 CLASS_OUTSTANDING = re.compile(rf"[Ss]o long as (?:(?:at least (?P<n>{NUMBER}))|(?P<any>any)) shares of (?P<cls>{CLASS}) remain outstanding")
-HOLDER_THRESHOLD = re.compile(rf"(?:for )?so long as (?P<who>[A-Z][A-Za-z0-9 &'’.,-]{{1,99}}?)(?: and its Affiliates)? holds? at least (?P<n>{NUMBER}) shares of (?P<cls>{CLASS})")
+HOLDER_THRESHOLD = re.compile(rf"(?:for )?so long as (?P<who>[A-Z][A-Za-z0-9 &'’.,-]{{1,99}}?)(?: and its Affiliates)? (?:holds?|continues? to (?:hold|own beneficially)) at least (?P<n>{NUMBER}) shares of (?P<cls>{CLASS})")
+# "holds at least 2,000,000 shares of Capital Stock that are shares of, or are issued or issuable upon conversion of, Series A
+# Preferred Stock": the preferred shares themselves count, so holdings of that series are measured directly.
+AS_CONVERTED_THRESHOLD = re.compile(rf"holds at least (?P<n>{NUMBER}) shares of Capital Stock that are shares of, or are issued or issuable "
+                                    rf"upon conversion of, (?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{{0,6}}) Preferred Stock)")
 DEF_THRESHOLD = re.compile(rf"holds at least (?P<n>{NUMBER}) shares of (?P<cls>{CLASS})")
-MULTIPLE = re.compile(rf"(?P<m>\d+(?:\.\d+)?|one and one-half|one|two|three|four|five) times the (?P<cls>Series [A-Z][A-Z0-9-]{{0,6}}) Original Issue Price")
+MULTIPLE = re.compile(rf"(?P<m>\d+(?:\.\d+)?|one and one-half|one|two|three|four|five) times(?: \(\d+(?:\.\d+)?x\))? the (?:(?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{{0,6}})) |applicable )?Original Issue Price")
 TIMING = re.compile(r"within (?P<days>\d+) (?:calendar )?days after the end of each (?P<period>fiscal year|fiscal quarter|quarter|month)")
 EFFECTIVE_DATE = re.compile(r"\b(?:dated|effective|entered into) as of (?P<d>(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?:st|nd|rd|th)?, \d{4})")
+OUTSTANDING_AFTER = re.compile(r"\s*Total outstanding immediately following the (?:Initial )?Closing:")
 OUTSTANDING = re.compile(rf"(?P<n>{NUMBER}) shares of (?P<cls>{CLASS}) (?:are|were) issued and outstanding")
 MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August",
                                       "September", "October", "November", "December"), 1)}
+ITEM_DEADLINE = re.compile(r"(?:within |in any event )?(?:[a-z]+(?:[ -][a-z]+)* )?\((?P<days>\d+)\) days (?P<rel>after|before) the end of each "
+                           r"(?:of the first three \(3\) )?(?P<period>fiscal year|fiscal quarter|quarters?)")
 DELIVERABLE = re.compile(r"(?P<item>(?:annual|quarterly|monthly)(?: audited| unaudited)? (?:financial statements|management accounts|budget))\s+within (?P<days>\d+) (?:calendar )?days after the end of each (?P<period>fiscal year|fiscal quarter|quarter|month)")
 OPERATIVE_LANGUAGE = re.compile(r"\b(?:shall|means|will|entitled|is non-participating|convertible|receive|may not|must|hereby|agrees?|grants?|may be)\b")
 SUBJECT_TO_REF = re.compile(r"subject to the (?P<kind>exclusions|exceptions|conditions|limitations) (?:in|set forth in|of) (?=Sections? )")
+REFERENCE_DEFINITION = re.compile(r'[“"](?P<term>[A-Z][^“”"\n]{1,60})[”"] (?:has|shall have) the meaning (?:given|set forth|ascribed to (?:it|such term)) in the (?P<doc>[A-Z][A-Za-z’\' -]{2,80}?(?:Certificate(?: of Incorporation)?|Agreement))\b')
 DEFINED_ELSEWHERE = re.compile(r"(?P<term>[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,4}) as defined in the (?P<doc>Certificate of Incorporation|Investors[’'] Rights Agreement|Voting Agreement|Right of First Refusal and Co-Sale Agreement)")
 EXCEPTION = re.compile(r"(?:provided,? however,? that|provided that|except(?:ing)?(?: for| that)?|excluding|other than|shall not apply to|subject to)\s+[^.;]{3,400}", re.I)
 ENUMERATED = re.compile(r"\((?P<k>[a-z]|[ivx]{1,4})\)\s+(?P<body>[^;()]*(?:\([^)]{0,80}\)[^;()]*)*?)(?=,?\s*(?:and|or)?\s*\((?:[a-z]|[ivx]{1,4})\)\s|;|\.\s*$|$)")
@@ -107,13 +117,16 @@ def _sha(value):
 
 
 class _Clause:
-    __slots__ = ("doc", "section", "label", "text", "base", "body_start")
+    __slots__ = ("doc", "section", "label", "text", "base", "body_start", "items", "heading", "lead")
 
     def __init__(self, doc, section, label, text, base, body_start):
         self.doc, self.section, self.label = doc, section, label
         self.text = text
         self.base = base
         self.body_start = body_start
+        self.items = []     # "(a) ..." lines projected after a lead-in ending in ":"; each cited from its own line
+        self.heading = ""   # nearest preceding title lines (e.g. "3. Drag-Along Right. 3.2 Actions to be Taken.")
+        self.lead = None    # for an item line, the lead-in clause it belongs to
 
     def span(self, a, b):
         a, b = self.base + a, self.base + b
@@ -135,6 +148,13 @@ class _Clause:
         return f"{self.doc['id']}:{self.label}"
 
 
+def _capitalization_source(doc):
+    """A disclosure schedule is the company's stated capitalization for the purchase agreement; unlike memos or notes
+    it may establish stated holdings and outstanding share counts."""
+    name = " ".join(str(doc.get(k) or "") for k in ("display_name", "title", "short_title"))
+    return doc.get("role") == "other" and re.search(r"\bDisclosure Schedule\b", name) is not None
+
+
 def _clauses(doc):
     out = []
     """One clause per projected line. Offsets stay in document coordinates.
@@ -145,6 +165,7 @@ def _clauses(doc):
     project headings and bodies as separate lines.
     """
     heading = None
+    titles = []  # [top-level title, sub-title]
     for sec in doc.get("sections") or []:
         stext = sec.get("text") or ""
         if doc["text"][sec["start"]:sec["end"]] != stext:
@@ -155,6 +176,7 @@ def _clauses(doc):
             if not text.strip() or len(text) > MAX_CLAUSE:
                 continue
             m = LABEL.match(text)
+            title = not OPERATIVE_LANGUAGE.search(text) and len(text) <= 120 and not ITEM_LINE.match(text)
             if m:
                 label = m.group("b") or m.group("n")
                 if not OPERATIVE_LANGUAGE.search(text[m.end():]):
@@ -163,8 +185,21 @@ def _clauses(doc):
                 label = heading
             else:
                 label = sec["id"] if len(lines) == 1 else f"{sec['id']}.L{i}"
-            out.append(_Clause(doc, sec, label, text, sec["start"] + lm.start(),
-                               m.end() if m else len(text) - len(text.lstrip())))
+            if title:
+                # A top-level title ("3. Drag-Along Right.") replaces both; a sub-title ("3.2 Actions") replaces the second.
+                titles = [text.strip()] if re.match(r"\s*(?:Article\s+\w+|\d+\.)\s", text) else titles[:1] + [text.strip()]
+            clause = _Clause(doc, sec, label, text, sec["start"] + lm.start(),
+                             m.end() if m else len(text) - len(text.lstrip()))
+            clause.heading = " ".join(titles)
+            out.append(clause)
+    # Enumerated items projected as their own lines belong to the lead-in that introduces them.
+    for i, c in enumerate(out):
+        if c.text.rstrip().endswith(":"):
+            j = i + 1
+            while j < len(out) and ITEM_LINE.match(out[j].text):
+                c.items.append(out[j])
+                out[j].lead = c
+                j += 1
     return out
 
 
@@ -204,8 +239,14 @@ class _Packet:
                 self.clauses.extend(_clauses(d))
         self.by_key = {c.key: c for c in self.clauses}
         self.definitions = {}
+        self.definition_refs = {}  # (document id, term) -> role of the agreement the term's meaning is taken from
         self.draft_docs = {}
         for c in self.clauses:
+            for m in REFERENCE_DEFINITION.finditer(c.text):
+                name = m["doc"].replace("’", "'").casefold()
+                role = "charter" if "certificate" in name else next((r for k, r in DOC_ALIASES.items() if k in name), None)
+                if role:
+                    self.definition_refs[(c.doc["id"], m["term"])] = role
             for m in DEFINITION.finditer(c.text):
                 self.definitions.setdefault(m["term"], []).append((c, m))
             for m in PAREN_DEFINITION.finditer(c.text):
@@ -233,12 +274,26 @@ class _Packet:
             row["effective_date_evidence"] = [d["evidence"] for d in dates]
         self.outstanding = {}
         for c in self.clauses:
-            if c.doc.get("role") in OPERATIVE_ROLES:
+            if c.doc.get("role") in OPERATIVE_ROLES or _capitalization_source(c.doc):
+                timing = "prior" if re.search(r"\b[Ii]mmediately prior to the (?:Initial )?Closing\b", c.text) else None
                 for m in OUTSTANDING.finditer(c.text):
-                    self.outstanding.setdefault(_class_key(m["cls"]), []).append({"shares": _num(m["n"]), "evidence": c.match_span(m)})
+                    self.outstanding.setdefault(_class_key(m["cls"]), []).append(
+                        {"shares": _num(m["n"]), "evidence": c.match_span(m), "timing": timing})
+                tm = OUTSTANDING_AFTER.match(c.text)
+                for m in (re.compile(rf"(?P<n>{NUMBER}) shares of (?P<cls>{CLASS})").finditer(c.text, tm.end()) if tm else ()):
+                    self.outstanding.setdefault(_class_key(m["cls"]), []).append(
+                        {"shares": _num(m["n"]), "evidence": c.match_span(m), "timing": "following"})
+        # A count stated as of immediately after the closing describes the current capitalization; a count stated as of
+        # immediately before it does not, so it is dropped wherever a post-closing count exists for the same class.
+        for k, rows in self.outstanding.items():
+            if any(r["timing"] == "following" for r in rows):
+                self.outstanding[k] = [r for r in rows if r["timing"] != "prior"]
+        for rows in self.outstanding.values():
+            for r in rows:
+                r.pop("timing", None)  # internal only; the output contract is unchanged
         self.holdings = {}
         for c in self.clauses:
-            if c.doc.get("role") not in OPERATIVE_ROLES:
+            if c.doc.get("role") not in OPERATIVE_ROLES and not _capitalization_source(c.doc):
                 continue  # IC memos and other non-operative notes never establish holdings
             for m in HOLDING.finditer(c.text):
                 name = m["holder"].strip()
@@ -257,7 +312,17 @@ class _Packet:
             return [r for r in rows if order.get(r["evidence"]["document_id"], -1) == last[key(r)]]
         self.holdings = {n: latest(rows, lambda r: r["security_class"]) for n, rows in self.holdings.items()}
         self.outstanding = {k: latest(rows, lambda r: k) for k, rows in self.outstanding.items()}
-        self.investors = set(self.holdings)
+        # Investors are holders of preferred stock; stated common holdings (founders, Key Holders) are kept for
+        # approval thresholds but do not make the holder an investor.
+        self.investors = {n for n, rows in self.holdings.items() if any(r["security_class"] != "Common" for r in rows)}
+        self.side_counterparty = {}  # side letter id -> the investor its text defines as "the Investor"
+        for c in self.clauses:
+            if c.doc.get("role") == "side":
+                for dm in re.finditer(r"\(the [“\"]Investor[”\"]\)", c.text):
+                    before = c.text[:dm.start()].rstrip()
+                    name = next((n for n in sorted(self.holdings, key=len, reverse=True) if before.endswith(n)), None)
+                    if name and c.doc["id"] not in self.side_counterparty:
+                        self.side_counterparty[c.doc["id"]] = name
         for c in self.clauses:
             if c.doc.get("role") == "side":
                 m = re.search(r"between (?P<co>[A-Z][\w .,&-]{1,80}?) and (?P<inv>[A-Z][\w .,&’'-]{1,99}?)(?= in connection with| dated |\.\s|\.$|$)", c.text)
@@ -293,6 +358,9 @@ class _Packet:
             local = [r for r in rows if r[0].doc["id"] == doc_id]
             if local:
                 return local
+            role = self.definition_refs.get((doc_id, term))  # "“X” has the meaning given in the Restated Certificate"
+            if role:
+                return [r for r in rows if r[0].doc.get("role") == role]
         texts = {re.sub(r"\s+", " ", m.group(0)) for _, m in rows}
         return rows[:1] if len(texts) == 1 else rows
 
@@ -371,7 +439,7 @@ def _beneficiaries(c, packet, text=None):
         out.append({"party": name, "kind": "named_investor", "evidence": c.span(i, i + len(name))})
     for pat, kind in ((r"\b[Ee]ach Major Investor\b|\bMajor Investors\b", "defined_class"),
                       (r"\b[Ee]ach Holder\b|(?<!Requisite )(?<!Majority )\bHolders\b", "defined_class"),
-                      (rf"\bholders? of (?P<cls>Series [A-Z][A-Z0-9-]{{0,6}} Preferred Stock|Preferred Stock|Common Stock)\b", "security_class"),
+                      (rf"\bholders? of (?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{{0,6}}) Preferred Stock|Preferred Stock|Common Stock)\b", "security_class"),
                       (r"\beach Stockholder\b", "all_holders"),
                       (r"\bthe Company\b", "company")):
         for m in re.finditer(pat, text):
@@ -408,12 +476,19 @@ def _recognise_liquidation(c, packet):
     if re.search(r"Liquidation Event|liquidation preference|prior and in preference", t, re.I) and (MULTIPLE.search(t) or re.search(r"prior and in preference", t)):
         f = _new(c, "liquidation_preference", "preference", "class_right", packet)
         m = MULTIPLE.search(t)
+        hm = re.search(r"holders of (?:shares of )?(?P<who>(?:Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock(?:,? and |, )?)+)", t)
         if m:
             f["fields"]["preference_multiple"] = _f(WORD_NUM.get(m["m"], m["m"]), c.match_span(m))
+        if m and m["cls"]:
             f["fields"]["security_class"] = _f(m["cls"] + " Preferred", c.match_span(m, "cls"))
             f["beneficiaries"].append({"party": m["cls"] + " Preferred", "kind": "security_class", "evidence": c.match_span(m, "cls")})
+        elif m and hm:  # "the applicable Original Issue Price" of each series named as holders
+            classes = [_class_key(x) for x in re.findall(r"Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock", hm["who"])]
+            f["fields"]["security_class"] = _f(", ".join(classes), c.match_span(hm, "who"))
+            for cls in classes:
+                f["beneficiaries"].append({"party": cls, "kind": "security_class", "evidence": c.match_span(hm, "who")})
         else:
-            hm = re.search(r"holders of (?P<cls>Series [A-Z][A-Z0-9-]{0,6} Preferred Stock)", t)
+            hm = re.search(r"holders of (?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock)", t)
             if hm:
                 f["beneficiaries"].append({"party": _class_key(hm["cls"]), "kind": "security_class", "evidence": c.match_span(hm, "cls")})
                 f["fields"]["security_class"] = _f(_class_key(hm["cls"]), c.match_span(hm, "cls"))
@@ -422,15 +497,23 @@ def _recognise_liquidation(c, packet):
         if m:
             juniors = [_class_key(x) for x in re.findall(CLASS, m["junior"])]
             f["fields"]["senior_to"] = _f(juniors, c.match_span(m))
-        m = re.search(r"[Aa]fter payment in full of the (?P<cls>Series [A-Z][A-Z0-9-]{0,6}) preference", t)
+        m = re.search(r"[Aa]fter payment in full of the (?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{0,6})) preference", t)
         if m:
             f["fields"]["junior_to"] = _f([m["cls"] + " Preferred"], c.match_span(m))
-        m = re.search(r"pari passu with (?:the )?(?P<cls>Series [A-Z][A-Z0-9-]{0,6} Preferred Stock)", t)
+        m = re.search(r"before any payment shall be made to the holders of (?P<junior>Common Stock)", t)
+        if m and "senior_to" not in f["fields"]:
+            f["fields"]["senior_to"] = _f([_class_key(m["junior"])], c.match_span(m))
+        m = re.search(r"pari passu with (?:the )?(?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock)", t)
         if m:
             f["fields"]["pari_passu_with"] = _f([_class_key(m["cls"])], c.match_span(m))
+        m = re.search(r"on a pari passu basis among the series of Preferred Stock", t)
+        if m and hm and "pari_passu_with" not in f["fields"]:
+            f["fields"]["pari_passu_with"] = _f([_class_key(x) for x in re.findall(r"Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock", hm["who"])],
+                                                c.match_span(m))
         if not any(k in f["fields"] for k in ("senior_to", "junior_to", "pari_passu_with")):
             f["uncertainty"].append("Seniority relative to other classes is not stated in this clause.")
-        m = re.search(r"plus (?:any )?(?P<d>declared but unpaid|accrued but unpaid|accruing) dividends", t)
+        m = re.search(r"plus (?:any )?(?P<d>declared but unpaid|accrued but unpaid|accruing) dividends", t) or \
+            re.search(r"plus (?:any )?dividends (?P<d>declared but unpaid|accrued but unpaid)", t)
         if m:
             f["fields"]["dividends_included"] = _f(m["d"], c.match_span(m))
         out.append(f)
@@ -438,9 +521,9 @@ def _recognise_liquidation(c, packet):
         f = _new(c, "liquidation_preference", "participation", "class_right", packet)
         m = re.search(rf"ratably among the holders of (?P<who>[^.]+?) on an as-converted basis", t)
         if m:
-            classes = [_class_key(x) for x in re.findall(r"Series [A-Z][A-Z0-9-]{0,6} Preferred Stock", m["who"])]
+            classes = [_class_key(x) for x in re.findall(r"Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock", m["who"])]
             f["fields"]["participating_classes"] = _f(classes, c.match_span(m))
-            cap = re.search(r"shall not exceed (?P<m>\d+(?:\.\d+)?|one|two|three|four|five) times the (?P<cls>Series [A-Z][A-Z0-9-]{0,6}) Original Issue Price", t)
+            cap = re.search(r"shall not exceed (?P<m>\d+(?:\.\d+)?|one|two|three|four|five) times the (?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{0,6})) Original Issue Price", t)
             if cap:
                 f["fields"]["participation_cap_multiple"] = _f(WORD_NUM.get(cap["m"], cap["m"]), c.match_span(cap))
                 f["fields"]["participation"] = _f("capped_participating", c.match_span(cap))
@@ -448,16 +531,19 @@ def _recognise_liquidation(c, packet):
                 f["fields"]["participation"] = _f("full_participating", c.match_span(m))
             for cls in classes:
                 f["beneficiaries"].append({"party": cls, "kind": "security_class", "evidence": c.match_span(m)})
-        for m in re.finditer(r"(?P<cls>Series [A-Z][A-Z0-9-]{0,6} Preferred Stock) is non-participating", t):
+        for m in re.finditer(r"(?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock) is non-participating", t):
             f["fields"].setdefault("non_participating_classes", _f([], c.match_span(m)))
             f["fields"]["non_participating_classes"]["value"].append(_class_key(m["cls"]))
         f["required"] += ["participation"] if "non_participating_classes" not in f["fields"] else []
         out.append(f)
-    if re.search(r"greater of .{0,80}(?:preference|amount).{0,120}converted", t, re.I):
+    if re.search(r"greater of .{0,160}?(?:preference|amount).{0,160}converted", t, re.I):
         f = _new(c, "liquidation_preference", "deemed_conversion", "class_right", packet)
         m = re.search(r"greater of[^.]+", t)
         f["fields"]["deemed_conversion"] = _f("greater_of_preference_or_as_converted", c.match_span(m))
-        f["beneficiaries"] = [b for b in _beneficiaries(c, packet) if b["kind"] == "security_class"] or \
+        hm = re.search(r"holders of (?:shares of )?(?P<who>(?:Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock(?:,? and |, )?)+)", t)
+        f["beneficiaries"] = [{"party": _class_key(x), "kind": "security_class", "evidence": c.match_span(hm, "who")}
+                              for x in re.findall(r"Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) Preferred Stock", hm["who"])] if hm else []
+        f["beneficiaries"] = f["beneficiaries"] or [b for b in _beneficiaries(c, packet) if b["kind"] == "security_class" and b["party"] != "Common"] or \
             [{"party": "Preferred", "kind": "security_class", "evidence": c.match_span(m)}]
         out.append(f)
     if re.search(r"convertible at the option of the holder|converts? into", t, re.I) and "Liquidation" not in t:
@@ -484,7 +570,7 @@ def _recognise_anti_dilution(c, packet):
         if m:
             f["fields"]["formula"] = _f(m.group(0).lower().replace(" ", "_").replace("-", "_"), c.match_span(m))
         f["required"].append("formula")
-        m = re.search(r"(?P<cls>Series [A-Z][A-Z0-9-]{0,6}) Conversion Price", t)
+        m = re.search(r"(?P<cls>Series (?:Seed|[A-Z][A-Z0-9-]{0,6})) Conversion Price", t)
         if m:
             f["beneficiaries"].append({"party": m["cls"] + " Preferred", "kind": "security_class", "evidence": c.match_span(m)})
             f["fields"]["security_class"] = _f(m["cls"] + " Preferred", c.match_span(m))
@@ -509,12 +595,24 @@ def _recognise_anti_dilution(c, packet):
 def _recognise_information(c, packet):
     t = c.text
     out = []
-    if re.search(r"financial statements|management accounts|budget", t) and re.search(r"\bdeliver\b|\bprovide\b", t):
+    listed = re.search(r"shall (?:provide|deliver) to each (?:Major )?Investor:\s*$", t) and c.items
+    if (re.search(r"financial statements|management accounts|budget", t) and re.search(r"\bdeliver\b|\bprovide\b", t)) or listed:
         f = _new(c, "information_inspection", "information_rights", "company_obligation", packet)
         f["bound_parties"].append({"party": "Company", "kind": "company", "evidence": c.match_span(re.search(r"Company", t))})
         items = []
         for m in DELIVERABLE.finditer(t):
             items.append({"item": m["item"].strip(), "days": int(m["days"]), "period": m["period"], "evidence": c.match_span(m)})
+        for item in (c.items if listed else []):  # "(a) ... within one hundred twenty (120) days after the end of each fiscal year ..."
+            m = ITEM_DEADLINE.search(item.text)
+            if not m:
+                continue
+            quarterly = "quarter" in m["period"]
+            what = ("budget and business plan" if re.search(r"\bbudget\b", item.text) else
+                    ("quarterly" if quarterly else "annual") + (" unaudited" if "unaudited" in item.text else
+                                                                " audited" if re.search(r"\baudited\b", item.text) else "")
+                    + " financial statements")
+            items.append({"item": what, "days": int(m["days"]), "period": "fiscal quarter" if quarterly else "fiscal year",
+                          "relation": m["rel"], "evidence": item.match_span(m)})
         if items:
             f["fields"]["deliverables"] = _f(items, c.whole())
         f["required"].append("deliverables")
@@ -530,8 +628,10 @@ def _recognise_information(c, packet):
 
 def _recognise_pro_rata(c, packet):
     t = c.text
-    if not re.search(r"pro rata share of (?:any )?New Securities|[Rr]ight of [Pp]articipation|preemptive right|pro rata share of New Securities", t):
-        if re.search(r"(?:right of participation|Right of Participation) shall not apply", t):
+    if not re.search(r"pro rata share of (?:any )?New Securities|[Rr]ight of [Pp]articipation|preemptive right|pro rata share of New Securities"
+                     r"|shall first offer (?:such |any )?New Securities to each (?:Major )?Investor", t):
+        if re.search(r"(?:right of participation|Right of Participation|right of first offer|Right of First Offer)(?: in this Section [\d.]+)?"
+                     r" shall not (?:apply|be applicable)", t):
             f = _new(c, "pro_rata", "participation_exclusions", "company_obligation", packet)
             f["no_beneficiary_expected"] = True
             return [f]
@@ -542,24 +642,88 @@ def _recognise_pro_rata(c, packet):
         return [f]
     f = _new(c, "pro_rata", "participation_right", "company_obligation", packet)
     m = re.search(r"(?:up to )?(?P<pct>\d+%) of its pro rata share", t)
-    f["fields"]["allocation"] = _f(m["pct"] + " of pro rata share", c.match_span(m)) if m else _f("pro rata share", c.whole())
+    if m:
+        f["fields"]["allocation"] = _f(m["pct"] + " of pro rata share", c.match_span(m))
+    else:
+        # The allocation may be stated in a following "(b) ... up to that portion ... which equals the proportion ..." line.
+        share = next(((x, pm) for x in packet.clauses if x.doc is c.doc and x.label == c.label and x.base > c.base
+                      for pm in [re.search(r"up to that portion of such New Securities which equals the proportion[^.;]+", x.text)] if pm), None)
+        if share:
+            f["fields"]["allocation"] = _f("proportionate share (as stated)", share[0].match_span(share[1]))
+        elif re.search(r"pro rata share", t):
+            f["fields"]["allocation"] = _f("pro rata share", c.whole())
+        else:
+            f["uncertainty"].append("The allocation each holder may purchase is not stated in this clause.")
     m = re.search(r"New Securities[^.,;]*", t)
     if m:
         f["fields"]["covered_securities"] = _f(m.group(0).strip(), c.match_span(m))
     return [f]
 
 
+BOARD_LEAD = re.compile(r"shall be elected to the Board(?: of Directors)?:\s*$")
+SEAT_ITEM = re.compile(r"(?:[Oo]ne|[Tt]wo|[Tt]hree|\d+)(?: \(\d+\))? (?:person|individual)s? designated (?:from time to time )?by "
+                       r"(?P<who>(?:the )?[A-Z][A-Za-z0-9 &'’.,-]{1,99}?)(?=,| \(| for |;| who |$)")
+
+
+def _board_from_items(c, packet):
+    """Seats listed as "(a) ...", "(b) ..." lines after "... the following persons shall be elected to the Board:"."""
+    f = _new(c, "board_governance", "board_designation", "class_right", packet)
+    seats = []
+    for item in c.items:
+        im = ITEM_LINE.match(item.text)
+        m = SEAT_ITEM.search(item.text)
+        if m:
+            who = packet.entity_at(item.text, m.start("who"), m.end("who"))
+            named = who in packet.investors
+            seat = {"designating_party": who if named else m["who"].strip(), "seats": 1,
+                    "kind": "named_investor" if named else "defined_class", "item": im["k"], "evidence": item.match_span(m)}
+            conds = _conditions(item, packet)
+            if conds:
+                seat["condition"] = conds[0]
+                if named:
+                    f["conditions"] += [x for x in conds if x.get("holder") == who]
+            seats.append(seat)
+        elif re.match(r"\s*\([a-z]\)\s+The Company[’']s Chief Executive Officer", item.text):
+            seats.append({"designating_party": "Chief Executive Officer (ex officio)", "seats": 1, "kind": "officer", "item": im["k"],
+                          "evidence": item.span(im.start("body"), im.start("body") + len("The Company’s Chief Executive Officer"))})
+        elif re.search(r"mutually acceptable to", item.text):
+            n = re.match(r"\s*\([a-z]\)\s+(?P<n>[A-Z][a-z]+)(?: \((?P<d>\d+)\))? individuals?", item.text)
+            seats.append({"designating_party": "mutually acceptable (see clause)", "seats": int(n["d"]) if n and n["d"] else 1,
+                          "kind": "mutual", "item": im["k"], "evidence": item.whole()})
+    if not seats:
+        return []
+    f["fields"]["designations"] = _f(seats, c.whole())
+    for st in seats:
+        if st["kind"] in ("named_investor", "defined_class"):
+            f["beneficiaries"].append({"party": st["designating_party"], "kind": st["kind"], "evidence": st["evidence"]})
+    if any(st["kind"] == "named_investor" for st in seats):
+        f["level"] = "investor_specific"
+    m = re.search(r"[Ee]ach Stockholder agrees to vote[^,(]*", c.text)
+    if m:
+        f["bound_parties"].append({"party": "Stockholder", "kind": "all_holders", "evidence": c.match_span(m)})
+    f["required"].append("designations")
+    return [f]
+
+
 def _recognise_board(c, packet):
     t = c.text
     out = []
-    if re.search(r"\belect\b.{0,80}\bdirectors?\b|\bdesignated by\b|\bobserver\b", t):
+    if c.items and BOARD_LEAD.search(t):
+        return _board_from_items(c, packet)
+    if c.lead is not None and BOARD_LEAD.search(c.lead.text):
+        return []  # a seat line: recognised as part of its lead-in
+    if re.match(r"\s*In the absence of any designation\b", c.body) or \
+            re.search(r"comprised of the persons designated in accordance with Section", t):
+        return []  # vacancy mechanics, or a pointer to the designation provision: neither grants a seat
+    if re.search(r"\belect\b.{0,80}\bdirectors?\b|\bobserver\b", t) or \
+            (re.search(r"\bdesignated by\b", t) and re.search(r"\b(?:[Dd]irectors?|Board|elect)\b", t)):
         sub = "observer" if re.search(r"\bobserver\b", t) else "board_designation"
         f = _new(c, "board_governance", sub, "class_right", packet)
         seats = []
         for m in re.finditer(r"\(?(?P<k>[a-z])?\)?\s*(?:one|two|three|\d+) individual designated by (?P<who>[A-Z][A-Za-z0-9 &'’.,-]{1,99}?)(?=,| for | \(|$)", t):
             seats.append({"designating_party": packet.entity_at(t, m.start("who"), m.end("who")), "seats": 1,
                           "kind": "named_investor", "evidence": c.match_span(m)})
-        for m in re.finditer(rf"the holders of (?P<cls>{CLASS}),?(?: voting as a separate class,)? shall be entitled to elect (?P<n>one|two|three|\d+) directors?", t):
+        for m in re.finditer(rf"[Tt]he holders of (?:record of )?(?:the )?(?:shares of )?(?P<cls>{CLASS}),?(?: (?:voting as a separate class|exclusively and as a separate class),)? shall be entitled to elect (?P<n>one|two|three|\d+)(?: \(\d+\))? directors?", t):
             seats.append({"designating_party": _class_key(m["cls"]), "seats": int(WORD_NUM.get(m["n"], m["n"])),
                           "kind": "security_class", "evidence": c.match_span(m)})
         for m in re.finditer(r"permit (?P<who>[A-Z][A-Za-z0-9 &'’.,-]{1,99}?) to designate (?:one|a) non-voting observer", t):
@@ -582,7 +746,8 @@ def _recognise_board(c, packet):
 
 def _recognise_protective(c, packet):
     t = c.text
-    m = re.search(r"shall not,? (?:either directly or indirectly[^,]*,? )?without the (?:prior )?(?:written consent or affirmative vote|affirmative vote or written consent|written consent|affirmative vote) of (?P<who>.+?),(?P<rest>.*)$", t)
+    m = re.search(r"shall not,? (?:either directly or indirectly[^,]*,? )?without the (?:prior )?(?:written consent or affirmative vote|affirmative vote or written consent|written consent|affirmative vote) of (?P<who>.+?),(?P<rest>.*)$", t) or \
+        re.search(r"shall not,? (?:either directly or indirectly.{0,200}?,? )?do any of the following without,? (?:in addition to [^,]{1,200},? )?the (?:prior )?(?:written consent or affirmative vote|affirmative vote or written consent|written consent|affirmative vote) of (?P<who>.+?),(?P<rest>.*)$", t)
     if not m:
         return []
     named = [n for n in packet.known_investor_in(m["who"])]
@@ -597,11 +762,18 @@ def _recognise_protective(c, packet):
     else:
         f = _new(c, "protective_provisions", "consent_right", "class_right", packet)
         f["thresholds"] = _thresholds(c, packet=packet)
-    f["bound_parties"].append({"party": "Company", "kind": "company", "evidence": c.match_span(re.search(r"Company", t))})
+    cm = re.search(r"\b(?:Company|Corporation)\b", t)
+    if cm:
+        f["bound_parties"].append({"party": "Company", "kind": "company", "evidence": c.match_span(cm)})
     for th in f["thresholds"]:
         if f["category"] == "protective_provisions":
             f["beneficiaries"].append({"party": th["approving_body"], "kind": "approval_holders", "evidence": th["evidence"]})
     actions = [{"key": a["k"], "text": a["body"].strip(" ,."), "evidence": c.match_span(a)} for a in ENUMERATED.finditer(t, m.start("rest"))]
+    if not actions and c.items:  # "(a) ...", "(b) ..." projected on the lines after the lead-in
+        for item in c.items:
+            im = ITEM_LINE.match(item.text)
+            body = re.sub(r"(?:;\s*(?:or|and)?|\.)$", "", im["body"]).strip()
+            actions.append({"key": im["k"], "text": body, "evidence": item.span(im.start("body"), im.start("body") + len(body))})
     if not actions:
         r = re.search(r"[a-z][^.]{5,300}", m["rest"])
         if r:
@@ -614,7 +786,21 @@ def _recognise_protective(c, packet):
 def _recognise_transfer(c, packet):
     t = c.text
     out = []
-    if re.search(r"right of first refusal", t, re.I):
+    grant = re.search(r"each (?P<who>Key Holder|Stockholder|Holder) hereby (?:unconditionally and irrevocably )?grants to the "
+                      r"(?P<to>Company|Major Investors|Investors) an? (?P<what>Right of First Refusal|Secondary Refusal Right)", t)
+    granted = (grant or re.search(r"If an? (?:Key Holder|Stockholder|Holder|[A-Z][A-Za-z ]{2,40}?) proposes to (?:transfer|sell)", t)
+               or re.search(r"the Company shall have a right of first refusal|secondary right of (?:first )?refusal", t))
+    if grant:
+        # "each Key Holder hereby ... grants to the Company a Right of First Refusal" / "... to the Major Investors a Secondary Refusal Right"
+        f = _new(c, "transfer_rofr_cosale", "rofr", "company_obligation", packet)
+        f["bound_parties"].append({"party": grant["who"], "kind": "defined_class", "evidence": c.match_span(grant, "who")})
+        to = "Major Investor" if grant["to"] == "Major Investors" else "Investor" if grant["to"] == "Investors" else "Company"
+        f["fields"]["refusal_holders"] = _f([{"party": to, "priority": 2 if grant["what"] == "Secondary Refusal Right" else 1,
+                                              "evidence": c.match_span(grant, "to")}], c.match_span(grant))
+        f["beneficiaries"].append({"party": to, "kind": "company" if to == "Company" else "defined_class", "evidence": c.match_span(grant, "to")})
+        f["required"].append("refusal_holders")
+        out.append(f)
+    elif granted and re.search(r"right of first refusal", t, re.I):
         f = _new(c, "transfer_rofr_cosale", "rofr", "company_obligation", packet)
         m = re.search(r"If an? (?P<who>Key Holder|Stockholder|Holder|[A-Z][A-Za-z ]{2,40}?) proposes to (?:transfer|sell)", t)
         if m:
@@ -721,21 +907,23 @@ def _approval_rows(c, segment, seg_offset, packet):
 
 def _recognise_drag(c, packet):
     t = c.text
-    if not (re.search(r"[Dd]rag-[Aa]long", t) or re.search(r"Sale of the Company.{0,200}shall vote|shall vote.{0,200}Sale of the Company", t)):
+    under_drag_heading = re.search(r"[Dd]rag-[Aa]long", c.heading) and re.search(r"approve (?:a |the )?Sale of the Company", t)
+    if not (re.search(r"[Dd]rag-[Aa]long", t) or re.search(r"Sale of the Company.{0,200}shall vote|shall vote.{0,200}Sale of the Company", t)
+            or under_drag_heading):
         return []
     if re.search(r'[“"]Sale of the Company[”"]\s+means', t):
         return []
     f = _new(c, "drag_along", "drag_along", "class_right", packet)
     drag = {"triggering_approvals": [], "approval_combination": "unclear", "covered_transactions": [],
             "bound_stockholders": [], "obligations": [], "conditions": [], "limitations": [], "exceptions": []}
-    m = re.search(r"If (?P<seg>.+?) approve(?:s)? (?:a |the )?(?P<txn>Sale of the Company|Deemed Liquidation Event|sale of the Company)(?: in writing)?", t)
+    m = re.search(r"(?:If|In the event that) (?P<seg>.+?) approve(?:s)? (?:a |the )?(?P<txn>Sale of the Company|Deemed Liquidation Event|sale of the Company)(?: in writing)?", t)
     if m:
         seg = m["seg"]
         drag["triggering_approvals"] = _approval_rows(c, seg, m.start("seg"), packet)
         tail = seg[seg.rfind(")") + 1:] if ")" in seg else ""
-        if re.search(r"\(\s*[a-z]\s*\)[^()]*\band\s*\(\s*[a-z]\s*\)", seg):
+        if re.search(r"\(\s*(?:[a-z]|[ivx]{1,4})\s*\)[^()]*\band\s*\(\s*(?:[a-z]|[ivx]{1,4})\s*\)", seg):
             drag["approval_combination"] = "all_required"
-        elif re.search(r"\(\s*[a-z]\s*\)[^()]*\bor\s*\(\s*[a-z]\s*\)", seg):
+        elif re.search(r"\(\s*(?:[a-z]|[ivx]{1,4})\s*\)[^()]*\bor\s*\(\s*(?:[a-z]|[ivx]{1,4})\s*\)", seg):
             drag["approval_combination"] = "any_sufficient"
         elif len(drag["triggering_approvals"]) == 1:
             drag["approval_combination"] = "single"
@@ -763,6 +951,16 @@ def _recognise_drag(c, packet):
                      (r"shall (?:not )?(?:deposit|transfer) [^,]+", "transfer_or_deposit")):
         for om in (re.compile(pat).finditer(t, shall.start()) if shall else ()):
             drag["obligations"].append({"kind": key, "text": om.group(0), "evidence": c.match_span(om)})
+    if not drag["obligations"] and re.search(r"hereby agrees?:\s*$", t):
+        # "each Stockholder ... hereby agree:" followed by "(a) ... to vote ...", "(b) ... to sell ..." lines
+        for item in c.items:
+            for pat, key in ((r"to vote\b.{0,200}?in favor of[^;]*?(?:Sale of the Company|transaction)", "vote_in_favor"),
+                             (r"to vote in opposition to [^;]+", "vote_against_competing"),
+                             (r"to sell the same proportion of [^;]+?(?= to the Person|,|;|$)", "sell_same_proportion"),
+                             (r"to refrain from exercising any dissenters[’'] rights or rights of appraisal", "waive_appraisal"),
+                             (r"to execute and deliver all related documentation[^;]*?(?= in order|;|$)", "execute_documents")):
+                for om in re.finditer(pat, item.text):
+                    drag["obligations"].append({"kind": key, "text": om.group(0), "evidence": item.match_span(om)})
     for e in f["exceptions"]:
         drag["exceptions"].append(e)
     # Definition of the covered transaction (exact definitional text, never paraphrased)
@@ -791,7 +989,11 @@ def _recognise_side_letter(c, packet):
     if re.search(r"Most Favou?red Nation|\bMFN\b|more favou?rable than those granted", t):
         f = _new(c, "side_letter_mfn", "mfn", "investor_specific", packet)
         f["beneficiaries"] = [b for b in _beneficiaries(c, packet) if b["kind"] == "named_investor"][:1]
-        m = re.search(r"any other (?P<scope>Series [A-Z][A-Z0-9-]{0,6} investor|investor|Investor|purchaser)", t)
+        who = packet.side_counterparty.get(c.doc["id"])
+        im = re.search(r"\bthe Investor\b", t) if who and not f["beneficiaries"] else None
+        if im:  # "the Investor" is the letter's defined counterparty
+            f["beneficiaries"] = [{"party": who, "kind": "named_investor", "evidence": c.match_span(im)}]
+        m = re.search(r"any other (?P<scope>Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) investor|investor|Investor|purchaser)", t)
         f["fields"]["mfn_scope"] = _f(m["scope"], c.match_span(m)) if m else _f(None, c.whole())
         m = re.search(r"(?:offer|grant|provide) (?:to [A-Z][\w ]+ )?the same rights|offer the same rights", t)
         if m:
@@ -800,12 +1002,16 @@ def _recognise_side_letter(c, packet):
             f["uncertainty"].append("MFN remedy (automatic grant vs. offer/election) not stated in a recognised form.")
         f["required"] += ["mfn_scope"]
         return [f]
-    if re.search(r"\bbetween\b.+\bin connection with\b", t):
+    if re.search(r"\bbetween\b.+\bin connection with\b", t) or re.search(r"\bis entered into in connection with\b", t):
         return []  # recital naming the parties; used for counterparty identification only
     named = [b for b in _beneficiaries(c, packet) if b["kind"] == "named_investor"]
+    who = packet.side_counterparty.get(c.doc["id"])
+    im = re.search(r"\bthe Investor\b", t) if who else None
+    if not named and im:  # "the Investor" is the letter's defined counterparty
+        named = [{"party": who, "kind": "named_investor", "evidence": c.match_span(im)}]
     affects = ("information_inspection" if re.search(r"financial statements|management accounts|inspect|[Ii]nformation [Rr]ights|information described in", t)
                else "board_governance" if re.search(r"observer|director|Board", t)
-               else "pro_rata" if re.search(r"pro rata|New Securities", t)
+               else "pro_rata" if re.search(r"pro rata|New Securities|right to purchase.{0,120}(?:Financing|securities)", t)
                else "registration" if re.search(r"registration", t, re.I)
                else "other")
     f = _new(c, "side_letter_mfn", "side_letter_right", "investor_specific", packet)
@@ -826,6 +1032,8 @@ def _recognise_side_letter(c, packet):
 def _recognise_amend_terminate(c, packet):
     t = c.text
     out = []
+    if c.doc.get("role") == "side" and re.search(r"\bshall (?:offer|grant|provide|deliver|permit)\b", t):
+        return []  # a side-letter grant that says who may waive it is a right, not an amendment clause
     m = re.search(r"may be amended(?:,? modified)?(?: or (?:terminated|waived))?(?:,? and the observance of any term [^,]+ may be waived[^,]*,?)? only (?:by|with) (?:a written instrument signed by |the written consent of )(?P<who>.+?)(?:\.|$)", t)
     if m or re.search(r"may be (?:amended|waived) only", t):
         f = _new(c, "amendment_waiver_termination", "amendment_waiver", "class_right", packet)
@@ -875,7 +1083,7 @@ RECOGNISERS = (_recognise_amend_terminate, _recognise_side_letter, _recognise_dr
 
 # ----------------------------------------------------------- attachments
 
-LIMIT_WORDS = re.compile(r"shall not be required to comply with|unless|only if|conditioned (?:up)?on")
+LIMIT_WORDS = re.compile(r"(?:shall|will) not be required to comply with|unless|only if|conditioned (?:up)?on")
 
 
 def _attach(raw, unrecognised, packet):
@@ -889,16 +1097,25 @@ def _attach(raw, unrecognised, packet):
     by_key = {}
     for f in raw:
         by_key.setdefault(f["clause"].key, []).append(f)
+    seen = set()
     for c in unrecognised:
         for m in SECTION_REF.finditer(c.text):
             for t in _resolve_ref(packet, c, m["labels"], m["doc"]):
                 if t.key == c.key:
                     continue
                 for f in by_key.get(t.key, []):
+                    if (id(f), c.key, c.base) in seen:
+                        continue  # "set forth in Section 3.2 ... comply with Section 3.2": one qualifying clause, attached once
+                    seen.add((id(f), c.key, c.base))
                     kind = ("exception" if re.search(r"shall not apply", c.text)
                             else "limitation" if LIMIT_WORDS.search(c.text) else "related")
                     items = [{"key": x["k"], "text": x["body"].strip(" ,."), "evidence": c.match_span(x)}
                              for x in ENUMERATED.finditer(c.text, m.end())]
+                    for item in ([] if items else c.items):  # conditions projected as "(a) ..." lines
+                        im = ITEM_LINE.match(item.text)
+                        body = re.sub(r"(?:;\s*(?:or|and)?|\.)$", "", im["body"]).strip()
+                        items.append({"key": im["k"], "text": body,
+                                      "evidence": item.span(im.start("body"), im.start("body") + len(body))})
                     entry = {"text": c.body.strip(), "kind": kind, "items": items, "via": c.key,
                              "evidence": c.whole(), "reference": c.match_span(m)}
                     f.setdefault("attached", []).append(entry)
@@ -1008,7 +1225,7 @@ def _complete(f, packet):
         missing.append("beneficiary")
     for b in f["beneficiaries"]:
         if b["kind"] == "defined_class" and b["party"] == "Major Investor":
-            d = _major_investor_definition(packet)
+            d = _major_investor_definition(packet, c.doc["id"])
             if d.get("unresolved"):
                 f["uncertainty"].append(d["unresolved"])
     for m in missing:
@@ -1022,14 +1239,20 @@ def _complete(f, packet):
     f["missing_fields"] = missing
 
 
-def _major_investor_definition(packet):
-    defs = packet.definition("Major Investor")
+def _fdoc(f):
+    c = f.get("clause")
+    return c.doc["id"] if c is not None else (f.get("governing_document") or {}).get("document_id")
+
+
+def _major_investor_definition(packet, doc_id=None):
+    """The Major Investor test of the agreement that grants the right (each agreement defines its own)."""
+    defs = packet.definition("Major Investor", doc_id)
     if not defs:
         return {"unresolved": "Major Investor is not defined in the supplied documents; eligibility cannot be determined."}
     if len(defs) > 1:
         return {"unresolved": f"{len(defs)} competing definitions of Major Investor."}
     dc, dm = defs[0]
-    m = DEF_THRESHOLD.search(dc.text, dm.start(), dm.end())
+    m = DEF_THRESHOLD.search(dc.text, dm.start(), dm.end()) or AS_CONVERTED_THRESHOLD.search(dc.text, dm.start(), dm.end())
     if not m:
         return {"unresolved": "Major Investor definition found but its ownership threshold is not in a recognised form.",
                 "evidence": dc.span(dm.start(), dm.end())}
@@ -1037,7 +1260,7 @@ def _major_investor_definition(packet):
             "aggregates_affiliates": "Affiliates" in dm.group(0)}
 
 
-def _registrable_basis(packet):
+def _registrable_basis(packet, doc_id=None):
     """Registrable Securities counted as-converted only on the packet's own words.
 
     Requires (1) a single definition tying Registrable Securities to Common
@@ -1045,27 +1268,60 @@ def _registrable_basis(packet):
     statement that the initial Conversion Price equals the Original Issue Price
     (one-for-one). Returns the supporting spans, or None (unmeasurable).
     """
-    defs = packet.definition("Registrable Securities")
+    defs = packet.definition("Registrable Securities", doc_id)
     if len(defs) != 1:
         return None
     dc, dm = defs[0]
-    if not re.search(r"issu(?:ed|able) (?:or issu(?:ed|able) )?upon (?:the )?conversion of (?:the |any )?(?:shares of )?(?:Series [A-Z][A-Z0-9-]{0,6} )?Preferred Stock", dm.group(0)):
+    if not re.search(r"issu(?:ed|able) (?:or issu(?:ed|able) )?upon (?:the )?conversion of (?:the |any )?(?:shares of )?(?:Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) )?Preferred Stock", dm.group(0)):
         return None
     for c in packet.clauses:
-        m = re.search(r"(?:initial )?(?:Series [A-Z][A-Z0-9-]{0,6} )?Conversion Price[^.]{0,80}?(?:shall (?:initially )?be|is|equals?) (?:equal to )?(?:the )?(?:applicable )?(?:Series [A-Z][A-Z0-9-]{0,6} )?Original Issue Price", c.text)
+        m = re.search(r"(?:initial )?(?:Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) )?Conversion Price[^.]{0,80}?(?:shall (?:initially )?be|is|equals?) (?:equal to )?(?:the )?(?:applicable )?(?:Series (?:Seed|[A-Z][A-Z0-9-]{0,6}) )?Original Issue Price", c.text)
         if m and c.doc.get("role") == "charter":
             return [dc.span(dm.start(), dm.end()), c.match_span(m)]
+    # Stated as prices: "“Series A Conversion Price” shall initially be equal to $1.25" and "“Series A Original Issue
+    # Price” shall mean $1.25 per share" for every series whose initial Conversion Price the charter states.
+    conv, oip = {}, {}
+    for c in packet.clauses:
+        if c.doc.get("role") != "charter":
+            continue
+        for m in re.finditer(r"[“\"](?P<s>Series (?:Seed|[A-Z][A-Z0-9-]{0,6})) Conversion Price[”\"] shall initially be equal to \$(?P<p>\d[\d,]*(?:\.\d+)?)", c.text):
+            conv.setdefault(m["s"], []).append((m["p"], c.match_span(m)))
+        for m in re.finditer(r"[“\"](?P<s>Series (?:Seed|[A-Z][A-Z0-9-]{0,6})) Original Issue Price[”\"] shall mean \$(?P<p>[\d,.]+?) per share", c.text):
+            oip.setdefault(m["s"], []).append((m["p"], c.match_span(m)))
+    if conv and all(len(conv[k]) == 1 and len(oip.get(k, [])) == 1 and conv[k][0][0] == oip[k][0][0] for k in conv):
+        return [dc.span(dm.start(), dm.end())] + [v[0][1] for k in sorted(conv) for v in (conv[k], oip[k])]
     return None
 
 
-def _held(packet, investor, security_class):
+def _complete_capitalization(packet):
+    """Evidence that the stated holdings are the whole capitalization, or None.
+
+    True only when every class with stated holdings has exactly one stated outstanding count and the holdings of that
+    class sum to it exactly, so there is no unlisted holder (an affiliate, for instance) whose shares could count.
+    """
+    totals = {}
+    for rows in packet.holdings.values():
+        for r in rows:
+            totals[r["security_class"]] = totals.get(r["security_class"], 0) + r["shares"]
+    if not totals:
+        return None
+    ev = []
+    for cls, held in totals.items():
+        out = packet.outstanding.get(cls) or []
+        if len(out) != 1 or out[0]["shares"] != held:
+            return None
+        ev.append(out[0]["evidence"])
+    return ev
+
+
+def _held(packet, investor, security_class, doc_id=None):
     rows = packet.holdings.get(investor)
     if not rows:
         return None, []
     if security_class == "Preferred":
         sel = [r for r in rows if r["security_class"].endswith("Preferred")]
     elif security_class in ("Registrable Securities",):
-        basis = _registrable_basis(packet)
+        basis = _registrable_basis(packet, doc_id)
         if basis is None:
             return "unmeasurable", rows
         sel = [r for r in rows if r["security_class"].endswith("Preferred")]
@@ -1099,10 +1355,10 @@ def _applicability(f, investor, packet):
         else:
             return "beneficiary", "does_not_apply", "Right is granted only to " + ", ".join(b["party"] for b in named) + " by name.", [b["evidence"] for b in named]
     if any(b["kind"] == "defined_class" and b["party"] == "Major Investor" for b in f["beneficiaries"]):
-        d = _major_investor_definition(packet)
+        d = _major_investor_definition(packet, _fdoc(f))
         if d.get("unresolved"):
             return "beneficiary", "conditional_unknown", d["unresolved"], [d["evidence"]] if d.get("evidence") else []
-        held, ev = _held(packet, investor, d["security_class"])
+        held, ev = _held(packet, investor, d["security_class"], _fdoc(f))
         if held is None:
             return "beneficiary", "conditional_unknown", f"Major Investor requires at least {d['min_shares']:,} {d['security_class']} shares; holdings for {investor} not stated.", [d["evidence"]]
         if held == "unmeasurable":
@@ -1113,8 +1369,14 @@ def _applicability(f, investor, packet):
                      " assumes no conversion-price adjustment has occurred.")
         if held >= d["min_shares"]:
             return "beneficiary", "applies", f"Stated holding {held:,} {d['security_class']} meets the Major Investor threshold of {d['min_shares']:,}.{note}", [d["evidence"], *ev]
-        return "beneficiary", "does_not_apply" if not d["aggregates_affiliates"] else "conditional_unknown", \
-            f"Stated holding {held:,} {d['security_class']} is below the Major Investor threshold of {d['min_shares']:,}.{note}", [d["evidence"], *ev]
+        complete = _complete_capitalization(packet) if d["aggregates_affiliates"] else None
+        if complete:
+            note = note.replace(" Affiliate holdings are aggregated by the definition but no affiliate holdings are stated.",
+                                " Affiliate holdings are aggregated by the definition; the stated holdings account for every stated outstanding "
+                                "share and no holder is identified as an affiliate, so no affiliate holding can add to it.")
+        return "beneficiary", "does_not_apply" if not d["aggregates_affiliates"] or complete else "conditional_unknown", \
+            f"Stated holding {held:,} {d['security_class']} is below the Major Investor threshold of {d['min_shares']:,}.{note}", \
+            [d["evidence"], *ev, *(complete or [])]
     classes = [b for b in f["beneficiaries"] if b["kind"] in ("security_class",)]
     approvals = [b for b in f["beneficiaries"] if b["kind"] == "approval_holders"]
     if approvals:
@@ -1261,7 +1523,9 @@ def _interactions(findings, raw, packet):
                     continue
                 dsts = by_clause.get(t.key, [])
                 src_cat = (pf["fields"].get("affects_category") or {}).get("value") or pf["category"]
-                if kind in ("side_letter_override", "amendment") and dsts and not any(
+                side_ref = (kind == "cross_reference" and pf["category"] == "side_letter_mfn"
+                            and src_cat not in (None, "other", "side_letter_mfn"))  # a side letter granting a right by reference
+                if (kind in ("side_letter_override", "amendment") or side_ref) and dsts and not any(
                         d["category"] in (src_cat, pf["category"]) for d in dsts):
                     for dst in dsts:
                         add("reference_mismatch", pf, dst, False,
@@ -1322,7 +1586,7 @@ def _interactions(findings, raw, packet):
     for mfn in mfns:
         holder = next((b["party"] for b in mfn["beneficiaries"] if b["kind"] == "named_investor"), None)
         scope = (mfn["fields"].get("mfn_scope") or {}).get("value") or ""
-        cm = re.match(r"(Series [A-Z][A-Z0-9-]{0,6}) investor", scope)
+        cm = re.match(r"(Series (?:Seed|[A-Z][A-Z0-9-]{0,6})) investor", scope)
         for other in findings:
             if other["subtype"] != "side_letter_right":
                 continue

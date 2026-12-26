@@ -728,7 +728,17 @@ class ConsentTerminationAndDefinitionTests(BaseCase):
         c = cell(both, NORTHSTAR, "ira:3.1:information_rights")
         self.assertEqual(c["applicability"], "applies")
         self.assertIn("assumes no conversion-price adjustment", c["reason"])
-        self.assertEqual(cell(both, CEDAR, "ira:3.1:information_rights")["applicability"], "conditional_unknown")
+        # Below the threshold: the definition aggregates affiliates, but the stated holdings account for every stated
+        # outstanding share, so no unlisted affiliate holding exists that could count.
+        c = cell(both, CEDAR, "ira:3.1:information_rights")
+        self.assertEqual(c["applicability"], "does_not_apply")
+        self.assertIn("account for every stated outstanding share", c["reason"])
+
+    def test_below_threshold_stays_conditional_when_holdings_do_not_cover_outstanding(self):
+        out = analyze(spa=lambda t: t.replace("2,650,000 shares of Series B Preferred Stock", "2,900,000 shares of Series B Preferred Stock"))
+        c = cell(out, CEDAR, "ira:3.1:information_rights")
+        self.assertEqual(c["applicability"], "conditional_unknown")
+        self.assertIn("no affiliate holdings are stated", c["reason"])
 
 
 class ServerRouteTests(unittest.TestCase):
@@ -769,16 +779,28 @@ class ServerRouteTests(unittest.TestCase):
             out = json.loads(body)
             self.assertEqual(out["schema"], "dealspec-legal-rights-0.1")
             self.assertIs(out["assurance_eligible"], False)
-            # The integrated public demo serves the fictional Larkspur packet, which contains
-            # rights agreements: some categories are supported, none is reviewed by a human,
-            # and the provenance stays synthetic.
-            self.assertGreater(out["counts"]["supported"], 0)
-            self.assertEqual(out["counts"]["human_reviewed"], 0)
+            if (Path(__file__).resolve().parents[1] / "examples" / "synthetic_financing" / "packet" / "expected_answers.json").exists():
+                # Claude 2's Larkspur packet: rights are found, none is reviewed by a human, and every one is grounded
+                # in a document span.
+                self.assertGreater(out["counts"]["supported"], 0)
+                self.assertEqual(out["counts"]["human_reviewed"], 0)
+                for f in out["findings"]:
+                    if f["status"] != "missing":
+                        self.assertEqual(f["operative_rule"]["evidence"]["quote"], next(
+                            d for d in json.loads(get("/api/snapshot", cookie.split(";", 1)[0])[2])["documents"]
+                            if d["id"] == f["operative_rule"]["evidence"]["document_id"])["text"][
+                            f["operative_rule"]["evidence"]["start"]:f["operative_rule"]["evidence"]["end"]])
+                larkspur = True
+            else:
+                # The baseline synthetic demo packet contains no rights agreements: everything is missing, nothing invented.
+                self.assertEqual(out["counts"]["supported"], 0)
+                self.assertEqual(out["counts"]["missing"], len(L.CATEGORIES))
+                larkspur = False
             status, _, body = get("/api/rights-analysis", cookie.split(";", 1)[0])
             self.assertEqual(status, 200)
             view = json.loads(body)
-            self.assertEqual((view["schema"], view["status"], view["provenance"]["synthetic"]),
-                             ("dealspec.rights_analysis.v1", "available", True))
+            self.assertEqual((view["schema"], view["provenance"]["synthetic"]), ("dealspec.rights_analysis.v1", True))
+            self.assertEqual(view["status"], "available" if larkspur else "insufficient_evidence")
         finally:
             server.shutdown()
             server.server_close()
@@ -1190,6 +1212,98 @@ class AILegalAnalysisTests(BaseCase):
             self.assertTrue(live_enabled(False))
         with mock.patch.dict("os.environ", {}, clear=True):
             self.assertFalse(live_enabled(False))
+
+
+LARKSPUR = Path(__file__).resolve().parents[1] / "examples" / "synthetic_financing" / "packet"
+
+
+@unittest.skipUnless((LARKSPUR / "expected_answers.json").exists(), "Larkspur packet (Claude 2) not on this branch")
+class LarkspurPacketTests(unittest.TestCase):
+    """The rule-based analysis of the canonical public-demo packet agrees with its reviewed expected answers."""
+
+    @classmethod
+    def setUpClass(cls):
+        from dealspec.vertical.legal_api import analysis_for, consent_payload, history_payload
+        from dealspec.vertical.server import PublicDemoWorkspaceRouter
+        cls.report = PublicDemoWorkspaceRouter()._new_workspace().current()
+        cls.expected = json.loads((LARKSPUR / "expected_answers.json").read_text(encoding="utf-8"))
+        packet = json.loads((LARKSPUR / "packet.json").read_text(encoding="utf-8"))
+        cls.name = {i["investor_id"]: i["display_name"] for i in packet["investors"]}
+        cls.a = analysis_for(cls.report)
+        cls.consent = staticmethod(consent_payload)
+        cls.history = history_payload(cls.report)
+
+    def applicability(self, investor, fid):
+        return next(m["applicability"] for m in self.a["investor_matrix"] if m["investor"] == investor and m["finding_id"] == fid)
+
+    def test_investors_and_holdings_match_the_capitalization(self):
+        cap = self.expected["capitalization"]["after_series_a_initial_closing"]["by_holder"]
+        stated = {i["name"]: {h["security_class"]: h["shares"] for h in i["holdings"]} for i in self.a["investors"]}
+        want = {self.name[k]: {("Series Seed Preferred" if c == "series-seed-preferred" else "Series A Preferred"): n for c, n in v.items()}
+                for k, v in cap.items() if k in self.name}
+        self.assertEqual(stated, want)
+        self.assertEqual({k: v[0]["shares"] for k, v in self.a["outstanding"].items()},
+                         {"Common": 10_000_000, "Series Seed Preferred": 3_000_000, "Series A Preferred": 8_160_000})
+
+    def test_superseded_seed_documents_are_out_of_the_current_view(self):
+        gone = {s["document_id"] for s in self.a["round_scope"]["superseded_documents"]}
+        self.assertEqual(gone, {"seed-charter", "seed-ira"})
+        self.assertFalse([f for f in self.a["findings"] if (f.get("governing_document") or {}).get("document_id") in gone])
+
+    def test_every_category_is_found_except_investor_specific_consents(self):
+        self.assertEqual([c["category"] for c in self.a["coverage"] if c["state"] != "found"], ["voting_consent"])
+
+    def test_major_investor_thresholds_T1_T2(self):
+        t = {x["answer_id"]: x["result"] for x in self.expected["thresholds"]}
+        for fid, key in (("ira:3.1:information_rights", "T1"), ("ira:4.1:participation_right", "T1"), ("rofr:2.2:co_sale", "T2")):
+            for inv, qualifies in t[key].items():
+                with self.subTest(fid=fid, investor=inv):
+                    self.assertEqual(self.applicability(self.name[inv], fid), "applies" if qualifies else "does_not_apply")
+
+    def test_liquidation_preference_and_drag_along(self):
+        pref = finding(self.a, "charter:2.1:preference")
+        self.assertEqual(pref["fields"]["preference_multiple"]["value"], "1")
+        self.assertEqual(pref["fields"]["pari_passu_with"]["value"], ["Series A Preferred", "Series Seed Preferred"])
+        self.assertEqual(pref["fields"]["senior_to"]["value"], ["Common"])
+        drag = finding(self.a, "voting:3.2:drag_along")
+        self.assertEqual(drag["status"], "supported")
+        d = drag["fields"]["drag_along"]
+        self.assertEqual(d["approval_combination"], "all_required")
+        self.assertEqual([t["approving_body"] for t in d["triggering_approvals"]][:2], ["Requisite Holders", "Board"])
+        self.assertEqual(d["triggering_approvals"][0]["value"], "majority")  # charter definition, via the Voting Agreement
+        self.assertEqual({o["kind"] for o in d["obligations"]},
+                         {"vote_in_favor", "vote_against_competing", "sell_same_proportion", "waive_appraisal", "execute_documents"})
+        self.assertEqual(len(d["limitations"]), 1)
+        self.assertEqual(len(d["limitations"][0]["items"]), 4)
+
+    def test_requisite_holders_position_C1(self):
+        c1 = next(x for x in self.expected["consents"] if x["answer_id"] == "C1")
+        self.assertFalse(c1["result"])
+        out = self.consent(self.a, self.name["cobalt-ridge"])
+        sale = next(x for x in out["actions"] if x["action_key"] == "sale_of_company")
+        pos = sale["approval_groups"][0]["investor_position"]
+        self.assertEqual((pos["state"], pos["can_approve_alone"], pos["investor_shares"], pos["class_outstanding"]),
+                         ("cannot_block_alone", False, 5_500_000, 11_160_000))
+
+    def test_series_a_director_seat_is_cobalt_ridges_T4(self):
+        self.assertEqual(self.applicability(self.name["cobalt-ridge"], "voting:1.2:board_designation"), "applies")
+        self.assertEqual(self.applicability(self.name["fernhill"], "voting:1.2:board_designation"), "does_not_apply")
+
+    def test_side_letter_rights_are_attributed_to_their_counterparty(self):
+        side = [f for f in self.a["findings"] if f["category"] == "side_letter_mfn"]
+        self.assertTrue(side)
+        self.assertFalse([f["id"] for f in side if not f["beneficiaries"]])
+        pell = finding(self.a, "seed-side-letter-pell:canonical-html-visible-9:side_letter_right")
+        self.assertEqual(pell["fields"]["affects_category"]["value"], "pro_rata")
+        self.assertEqual([b["party"] for b in pell["beneficiaries"]], [self.name["pell-street"]])
+
+    def test_history_matches_restated_provisions_and_never_infers_termination_from_omission(self):
+        self.assertEqual(self.history["counts"]["terminated"], 0)
+        pref = [e for e in self.history["events"] if e["category"] == "liquidation_preference" and e["subtype"] == "preference"]
+        self.assertTrue(pref and all(e["change"] == "modified" for e in pref))
+        for e in self.history["events"]:
+            if e["basis"] == "absence_only":
+                self.assertEqual(e["change"], "indeterminate")
 
 
 if __name__ == "__main__":

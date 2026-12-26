@@ -1335,6 +1335,18 @@
      {
       "evidence": {
        "document_id": "charter",
+       "end": 2502,
+       "quote": "The holders of Series A Preferred Stock, voting as a separate class, shall be entitled to elect one director",
+       "raw_sha256": "81a5567a357c132f96e5a1769260d0616ee8ca1a6abeac35ddfc824c586ed1c4",
+       "section_id": "canonical-text-1",
+       "start": 2394
+      },
+      "kind": "security_class",
+      "party": "Series A Preferred"
+     },
+     {
+      "evidence": {
+       "document_id": "charter",
        "end": 2576,
        "quote": "the holders of Common Stock shall be entitled to elect two directors",
        "raw_sha256": "81a5567a357c132f96e5a1769260d0616ee8ca1a6abeac35ddfc824c586ed1c4",
@@ -1362,6 +1374,19 @@
        "start": 2394
       },
       "value": [
+       {
+        "designating_party": "Series A Preferred",
+        "evidence": {
+         "document_id": "charter",
+         "end": 2502,
+         "quote": "The holders of Series A Preferred Stock, voting as a separate class, shall be entitled to elect one director",
+         "raw_sha256": "81a5567a357c132f96e5a1769260d0616ee8ca1a6abeac35ddfc824c586ed1c4",
+         "section_id": "canonical-text-1",
+         "start": 2394
+        },
+        "kind": "security_class",
+        "seats": 1
+       },
        {
         "designating_party": "Common",
         "evidence": {
@@ -1418,7 +1443,7 @@
     ],
     "status": "supported",
     "subtype": "board_designation",
-    "summary": "Board designation and governance rights (board designation) for Common.",
+    "summary": "Board designation and governance rights (board designation) for Series A Preferred, Common.",
     "summary_source": "dealspec_template_not_source_text",
     "threshold_conditioned": false,
     "thresholds": [],
@@ -5520,16 +5545,25 @@
     "evidence": [],
     "finding_id": "charter:6.2:board_designation",
     "investor": "Cedar Angel Fund LLC",
-    "reason": "No stated holding in Common.",
+    "reason": "No stated holding in Series A Preferred, Common.",
     "role": "beneficiary"
    },
    {
-    "applicability": "does_not_apply",
+    "applicability": "applies",
     "category": "board_governance",
-    "evidence": [],
+    "evidence": [
+     {
+      "document_id": "spa",
+      "end": 295,
+      "quote": "Harbor Seed Partners LP holds 1,500,000 Series A Preferred shares",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 230
+     }
+    ],
     "finding_id": "charter:6.2:board_designation",
     "investor": "Harbor Seed Partners LP",
-    "reason": "No stated holding in Common.",
+    "reason": "Holds Series A Preferred shares to which this class right attaches.",
     "role": "beneficiary"
    },
    {
@@ -5538,7 +5572,7 @@
     "evidence": [],
     "finding_id": "charter:6.2:board_designation",
     "investor": "Northstar Ventures Fund I LP",
-    "reason": "No stated holding in Common.",
+    "reason": "No stated holding in Series A Preferred, Common.",
     "role": "beneficiary"
    },
    {
@@ -5712,7 +5746,7 @@
     "role": "beneficiary"
    },
    {
-    "applicability": "conditional_unknown",
+    "applicability": "does_not_apply",
     "category": "information_inspection",
     "evidence": [
      {
@@ -5730,11 +5764,27 @@
       "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
       "section_id": "canonical-text-1",
       "start": 303
+     },
+     {
+      "document_id": "spa",
+      "end": 442,
+      "quote": "2,650,000 shares of Series B Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 371
+     },
+     {
+      "document_id": "spa",
+      "end": 521,
+      "quote": "1,500,000 shares of Series A Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 450
      }
     ],
     "finding_id": "ira:3.1:information_rights",
     "investor": "Cedar Angel Fund LLC",
-    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition but no affiliate holdings are stated.",
+    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition; the stated holdings account for every stated outstanding share and no holder is identified as an affiliate, so no affiliate holding can add to it.",
     "role": "beneficiary"
    },
    {
@@ -5798,7 +5848,7 @@
     "role": "beneficiary"
    },
    {
-    "applicability": "conditional_unknown",
+    "applicability": "does_not_apply",
     "category": "information_inspection",
     "evidence": [
      {
@@ -5816,11 +5866,27 @@
       "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
       "section_id": "canonical-text-1",
       "start": 303
+     },
+     {
+      "document_id": "spa",
+      "end": 442,
+      "quote": "2,650,000 shares of Series B Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 371
+     },
+     {
+      "document_id": "spa",
+      "end": 521,
+      "quote": "1,500,000 shares of Series A Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 450
      }
     ],
     "finding_id": "ira:3.2:inspection_rights",
     "investor": "Cedar Angel Fund LLC",
-    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition but no affiliate holdings are stated.",
+    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition; the stated holdings account for every stated outstanding share and no holder is identified as an affiliate, so no affiliate holding can add to it.",
     "role": "beneficiary"
    },
    {
@@ -5884,7 +5950,7 @@
     "role": "beneficiary"
    },
    {
-    "applicability": "conditional_unknown",
+    "applicability": "does_not_apply",
     "category": "pro_rata",
     "evidence": [
      {
@@ -5902,11 +5968,27 @@
       "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
       "section_id": "canonical-text-1",
       "start": 303
+     },
+     {
+      "document_id": "spa",
+      "end": 442,
+      "quote": "2,650,000 shares of Series B Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 371
+     },
+     {
+      "document_id": "spa",
+      "end": 521,
+      "quote": "1,500,000 shares of Series A Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 450
      }
     ],
     "finding_id": "ira:4.1:participation_right",
     "investor": "Cedar Angel Fund LLC",
-    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition but no affiliate holdings are stated.",
+    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition; the stated holdings account for every stated outstanding share and no holder is identified as an affiliate, so no affiliate holding can add to it.",
     "role": "beneficiary"
    },
    {
@@ -6102,7 +6184,7 @@
     "role": "bound"
    },
    {
-    "applicability": "conditional_unknown",
+    "applicability": "does_not_apply",
     "category": "transfer_rofr_cosale",
     "evidence": [
      {
@@ -6120,11 +6202,27 @@
       "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
       "section_id": "canonical-text-1",
       "start": 303
+     },
+     {
+      "document_id": "spa",
+      "end": 442,
+      "quote": "2,650,000 shares of Series B Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 371
+     },
+     {
+      "document_id": "spa",
+      "end": 521,
+      "quote": "1,500,000 shares of Series A Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 450
      }
     ],
     "finding_id": "rofr:2.1:rofr",
     "investor": "Cedar Angel Fund LLC",
-    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition but no affiliate holdings are stated.",
+    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition; the stated holdings account for every stated outstanding share and no holder is identified as an affiliate, so no affiliate holding can add to it.",
     "role": "beneficiary"
    },
    {
@@ -6188,7 +6286,7 @@
     "role": "beneficiary"
    },
    {
-    "applicability": "conditional_unknown",
+    "applicability": "does_not_apply",
     "category": "transfer_rofr_cosale",
     "evidence": [
      {
@@ -6206,11 +6304,27 @@
       "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
       "section_id": "canonical-text-1",
       "start": 303
+     },
+     {
+      "document_id": "spa",
+      "end": 442,
+      "quote": "2,650,000 shares of Series B Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 371
+     },
+     {
+      "document_id": "spa",
+      "end": 521,
+      "quote": "1,500,000 shares of Series A Preferred Stock are issued and outstanding",
+      "raw_sha256": "e4c56a427d205fc6519fa6517aaf20d3c74652691abb30b15da15856a8f023fe",
+      "section_id": "canonical-text-1",
+      "start": 450
      }
     ],
     "finding_id": "rofr:2.2:co_sale",
     "investor": "Cedar Angel Fund LLC",
-    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition but no affiliate holdings are stated.",
+    "reason": "Stated holding 250,000 Preferred is below the Major Investor threshold of 1,000,000. Affiliate holdings are aggregated by the definition; the stated holdings account for every stated outstanding share and no holder is identified as an affiliate, so no affiliate holding can add to it.",
     "role": "beneficiary"
    },
    {

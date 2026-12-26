@@ -22,7 +22,7 @@ ACTIONS = {
     "charter_amendment": ("Amendment of the certificate of incorporation",
                           r"amend.{0,60}(?:Certificate of Incorporation|Charter|Certificate)|alter the rights, preferences or privileges"),
     "senior_securities": ("Issuance of senior or pari passu securities",
-                          r"senior to|pari passu|create .{0,60}(?:class|series)|reclassif"),
+                          r"senior to|pari passu|create.{0,120}?(?:class|series)|unless the same ranks junior|reclassif"),
     "board_change": ("Change in board size or composition",
                      r"number of directors|\belect\b.{0,60}director|Board composition|remov.{0,30}director"),
     "liquidation": ("Liquidation or dissolution",
