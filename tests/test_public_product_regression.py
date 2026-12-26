@@ -115,9 +115,10 @@ class PublicProductRegressionTests(unittest.TestCase):
                     ).to_be_visible()
                     self.assertEqual(page.locator(".schedule-decision").count(), 5)
                     expect(page.locator(".schedule-assumptions").first).to_be_visible()
-                    expect(page.locator("#provisional-schedule-result")).to_contain_text(
-                        "not yet calculated"
+                    expect(page.locator(".schedule-review")).to_contain_text(
+                        "Review only"
                     )
+                    expect(page.locator("#provisional-schedule-result")).to_be_empty()
                 finally:
                     browser.close()
 
@@ -133,13 +134,27 @@ class PublicProductRegressionTests(unittest.TestCase):
                     candidates = page.locator("[data-source-candidate]")
                     self.assertGreaterEqual(candidates.count(), 2)
                     candidates.nth(0).click()
-                    first = page.locator("#original-source-evidence").inner_text()
                     expect(page.locator("#original-source-evidence")).to_contain_text(
                         "Original source evidence"
                     )
+                    self.assertEqual(
+                        page.locator("#original-source-evidence").get_attribute(
+                            "data-candidate-id"
+                        ),
+                        candidates.nth(0).get_attribute("data-source-candidate"),
+                    )
+                    first = page.locator("#original-source-evidence").inner_text()
                     candidates.nth(1).click()
+                    expect(page.locator("#original-source-evidence")).to_contain_text(
+                        "Original source evidence"
+                    )
+                    self.assertEqual(
+                        page.locator("#original-source-evidence").get_attribute(
+                            "data-candidate-id"
+                        ),
+                        candidates.nth(1).get_attribute("data-source-candidate"),
+                    )
                     second = page.locator("#original-source-evidence").inner_text()
-                    self.assertIn("Original source evidence", second)
                     self.assertNotEqual(first, second)
                 finally:
                     browser.close()
@@ -154,15 +169,10 @@ class PublicProductRegressionTests(unittest.TestCase):
                     page.goto(base + "/")
                     page.locator('#nav [data-page="packet-analysis"]').click()
                     page.locator("#run-provisional-schedule").click()
-                    result = page.locator("#provisional-schedule-result")
-                    expect(result).to_be_visible()
-                    text = result.inner_text()
-                    self.assertNotIn("verified calculation", text.lower())
-                    self.assertTrue(
-                        "unresolved" in text.lower()
-                        or "missing" in text.lower()
-                        or "not yet calculated" in text.lower()
-                    )
+                    status = page.locator("#provisional-schedule-status")
+                    expect(status).to_contain_text("Calculation not saved")
+                    expect(status).to_contain_text("Select a price candidate")
+                    expect(page.locator("#provisional-schedule-result")).to_be_empty()
                 finally:
                     browser.close()
 
@@ -174,9 +184,13 @@ class PublicProductRegressionTests(unittest.TestCase):
                 page = context.new_page()
                 try:
                     page.goto(base + "/")
+                    expect(page.locator("#mode-label")).to_have_text("Fictional source")
                     page.locator("#menu").click()
                     expect(page.locator(".sidebar")).to_have_class(
                         "sidebar open"
+                    )
+                    expect(page.locator("#menu")).to_have_attribute(
+                        "aria-expanded", "true"
                     )
                     page.locator('#nav [data-page="packet-analysis"]').click()
                     width = page.evaluate(
@@ -206,21 +220,44 @@ class PublicProductRegressionTests(unittest.TestCase):
                     expect(page.locator(".sidebar")).to_have_class(
                         "sidebar open"
                     )
+                    expect(menu).to_have_attribute("aria-expanded", "true")
+                    page.keyboard.press("Escape")
+                    expect(page.locator(".sidebar")).not_to_have_class(
+                        "sidebar open"
+                    )
+                    expect(menu).to_have_attribute("aria-expanded", "false")
+                    expect(menu).to_be_focused()
+                    page.keyboard.press("Enter")
+                    expect(page.locator(".sidebar")).to_have_class(
+                        "sidebar open"
+                    )
+                    page.locator("#close-nav").click()
+                    expect(page.locator(".sidebar")).not_to_have_class(
+                        "sidebar open"
+                    )
+                    expect(menu).to_have_attribute("aria-expanded", "false")
+                    menu.focus()
+                    page.keyboard.press("Enter")
+                    expect(page.locator(".sidebar")).to_have_class(
+                        "sidebar open"
+                    )
                     packet = page.locator(
                         '#nav [data-page="packet-analysis"]'
                     )
+                    expect(packet).to_be_visible()
                     packet.focus()
                     page.keyboard.press("Enter")
                     expect(page.locator(".sidebar")).not_to_have_class(
                         "sidebar open"
                     )
+                    expect(menu).to_have_attribute("aria-expanded", "false")
                     expect(page.locator("h1")).to_contain_text(
                         "Financing schedule review"
                     )
                 finally:
                     browser.close()
 
-    def test_separate_browser_sessions_do_not_share_saved_schedule(self):
+    def test_unauthenticated_session_cannot_read_saved_schedule(self):
         with public_demo() as base:
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch()
@@ -228,17 +265,17 @@ class PublicProductRegressionTests(unittest.TestCase):
                 second = browser.new_context(viewport={"width": 1280, "height": 850})
                 try:
                     first_page = first.new_page()
-                    first_page.goto(base + "/")
-                    status = first_page.evaluate(
-                        "fetch('/api/provisional-schedule-analysis').then(r=>r.status)"
+                    response = first_page.goto(
+                        base + "/api/provisional-schedule-analysis"
                     )
-                    self.assertIn(status, (404, 200))
+                    self.assertIsNotNone(response)
+                    self.assertEqual(response.status, 403)
                     second_page = second.new_page()
-                    second_page.goto(base + "/")
-                    second_status = second_page.evaluate(
-                        "fetch('/api/provisional-schedule-analysis').then(r=>r.status)"
+                    second_response = second_page.goto(
+                        base + "/api/provisional-schedule-analysis"
                     )
-                    self.assertIn(second_status, (404, 200))
+                    self.assertIsNotNone(second_response)
+                    self.assertEqual(second_response.status, 403)
                 finally:
                     browser.close()
 
@@ -250,8 +287,34 @@ class PublicProductRegressionTests(unittest.TestCase):
                 page = context.new_page()
                 try:
                     page.goto(base + "/")
-                    page.locator('#nav [data-page="packet-analysis"]').click()
+                    page.get_by_role("button", name="Explore Example Deal").click()
+                    from scripts.demo_synthetic_financing import scope_binding, select_candidate
+                    for decision in page.locator(".schedule-decision").all():
+                        decision.select_option("accepted")
+                    for row, shares, cash in (("initial", "10", "20"), ("milestone", "5", "10")):
+                        if row == "milestone":
+                            page.locator(".schedule-map details").nth(1).locator("summary").click()
+                        select_candidate(page, row, "price", "2.01")
+                        select_candidate(page, row, "shares", shares)
+                        select_candidate(page, row, "cash", cash)
+                        for key, value in (
+                            ("issuer", "Example Co"),
+                            ("investor", "Demo Buyer, Inc."),
+                            ("security_class", "Series A-2 Preferred Stock"),
+                            ("financing_round", "Series A-2"),
+                            ("closing_tranche", "Initial Closing" if row == "initial" else "Milestone Closing"),
+                        ):
+                            scope_binding(page, row, key, value)
+                        page.locator(f'.schedule-assumptions[data-key="{row}"]').fill(
+                            "Fictional scheduled arithmetic only; no completed transaction inferred."
+                        )
+                    page.locator("#run-provisional-schedule").click()
+                    expect(page.locator("#provisional-schedule-result")).to_contain_text(
+                        "20.1", timeout=10000
+                    )
+                    page.locator('#nav [data-page="overview"]').click()
                     page.locator("#revise-demo-source").click()
+                    page.locator('#nav [data-page="packet-analysis"]').click()
                     expect(page.locator("#provisional-schedule-result")).to_contain_text(
                         "historical",
                         timeout=5000,

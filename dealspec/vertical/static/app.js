@@ -191,13 +191,16 @@ function formSnapshot(){const out={};document.querySelectorAll('#content input[i
 function formRestore(saved){for(const [id,v] of Object.entries(saved)){if(id.startsWith('@details:')){const d=document.getElementById(id.slice(9));if(d)d.open=v.open;continue}const el=document.getElementById(id);if(!el||el.type==='file')continue;if('checked' in v)el.checked=v.checked;else if('values' in v){for(const option of el.options)option.selected=v.values.includes(option.value)}else el.value=v.value}}
 function render(){if(state.renderedPage===state.page)state.formCache[state.page]=formSnapshot();state.renderedPage=state.page;renderPage();formRestore(state.formCache[state.page]||{});state.formCache[state.page]=formSnapshot()}
 function renderPage(){nav();$('#content').innerHTML=({overview,documents,facts,findings,approval,waterfall,timeline,'packet-analysis':packetAnalysis})[state.page]();if(state.page==='findings')$('#content').insertAdjacentHTML('beforeend',issuancePanel()+tranchePanel());if(state.page==='waterfall'&&!isReal())waterUpdate()}
-function changePage(p){if(!pages.some(x=>x[0]===p)||publicDemo&&!['overview','packet-analysis','documents'].includes(p))return;state.formCache[state.page]=formSnapshot();state.page=p;$('.sidebar').classList.remove('open');render();$('#content').focus();window.scrollTo(0,0)}
+function changePage(p){if(!pages.some(x=>x[0]===p)||publicDemo&&!['overview','packet-analysis','documents'].includes(p))return;state.formCache[state.page]=formSnapshot();state.page=p;$('.sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');render();$('#content').focus();window.scrollTo(0,0)}
 function commandResults(){let q=$('#command-input').value.toLowerCase(),visible=publicDemo?pages.filter(([id])=>['overview','packet-analysis','documents'].includes(id)):pages;let entries=[...visible.map(([id,t])=>[t,'data-page="'+id+'"']),...report.documents.flatMap(d=>d.sections.map(s=>[d.title+' § '+s.id+' — '+s.text.slice(0,90),'data-doc="'+esc(d.id)+'" data-sec="'+esc(s.id)+'"']))];$('#command-results').innerHTML=entries.filter(x=>x[0].toLowerCase().includes(q)).slice(0,12).map(x=>btn(x[0],x[1],'command-item')).join('')||'No results'}
 function openCommand(){$('#command').showModal();$('#command-input').value='';commandResults();$('#command-input').focus()}
 document.addEventListener('change',e=>{if(e.target?.classList.contains('correction-source')){const o=e.target.selectedOptions[0],v=$('.correction-value[data-fact="'+CSS.escape(e.target.dataset.fact)+'"]');if(v&&o?.dataset.value)v.value=o.dataset.value}});
 document.addEventListener('change',e=>{if(e.target?.classList.contains('schedule-decision')&&e.target.value)inspectScheduleCandidate(e.target.dataset.id);if(e.target?.classList.contains('schedule-term')&&e.target.value)inspectScheduleCandidate(e.target.value)});
 document.addEventListener('click',async e=>{
- const t=e.target.closest('button');if(!t||!report)return;
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='menu'){const open=$('.sidebar').classList.toggle('open');t.setAttribute('aria-expanded',String(open));return}
+ if(t.id==='close-nav'){$('.sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#menu').focus();return}
+ if(!report)return;
  try{
   if(t.closest('#command-results'))$('#command').close();
   if(t.dataset.page)return changePage(t.dataset.page);
@@ -298,13 +301,11 @@ document.addEventListener('click',async e=>{
    case 'export':window.open('/api/report','_blank');break;
    case 'open-search':openCommand();break;
    case 'close-search':$('#command').close();break;
-   case 'menu':$('.sidebar').classList.toggle('open');break;
-   case 'close-nav':$('.sidebar').classList.remove('open');break;
   }
   }catch(err){t.disabled=false;if(t.id==='run-provisional-schedule')$('#provisional-schedule-status').innerHTML='<p class="calc-error" role="alert">Calculation not saved: '+esc(err.message)+'</p>';toast(err.message)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='exit'){state.exit=Number(e.target.value);waterUpdate()}if(e.target.id==='command-input')commandResults();if(e.target.closest('.schedule-map'))$('#provisional-schedule-status').textContent=''});
-document.addEventListener('keydown',e=>{if(e.target?.id==='command-input'){if(e.key==='Escape'){e.preventDefault();$('#command').close();$('#open-search').focus();return}if(e.key==='Enter'){const first=$('#command-results button');if(first){e.preventDefault();first.click();return}}}if(report&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCommand()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.sidebar').classList.contains('open')){$('.sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#menu').focus();return}if(e.target?.id==='command-input'){if(e.key==='Escape'){e.preventDefault();$('#command').close();$('#open-search').focus();return}if(e.key==='Enter'){const first=$('#command-results button');if(first){e.preventDefault();first.click();return}}}if(report&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCommand()}});
 api('snapshot').then(async s=>{replaceReport(s);if(isReal()){try{const [r,ps]=await Promise.all([fetch('/api/financing-analysis-report'),fetch('/api/provisional-schedule-analysis')]);state.financingReportAvailable=r.ok;state.provisionalSchedule=ps.ok?await ps.json():null;render()}catch{state.financingReportAvailable=false;state.provisionalSchedule=null}}}).catch(e=>$('#content').textContent='Cannot load workspace: '+e.message);
 
 // Exact decimal/fraction arithmetic for capitalization derivation (no floating point).
