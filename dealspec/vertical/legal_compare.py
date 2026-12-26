@@ -172,7 +172,8 @@ def rights_history(rounds):
             state = r["date_source"]
         packet, clauses = _round_evidence(r["documents"])
         built.append({"round_id": r["round_id"], "label": r.get("label") or r["round_id"], "analysis": analysis,
-                      "effective_date": date, "effective_date_state": state, "clauses": clauses, "packet": packet})
+                      "effective_date": date, "effective_date_state": state, "clauses": clauses, "packet": packet,
+                      "supersedes": r.get("supersedes") or {}})
     order_note = []
     dates = [b["effective_date"] for b in built]
     if any(d is None for d in dates):
@@ -192,6 +193,14 @@ def rights_history(rounds):
                     if roles or side:
                         instruments.append({"kind": kind, "roles": roles, "side_investors": side, "sections": sections,
                                             "text": c.body.strip(), "evidence": c.whole()})
+        # The packet index may record that a document supersedes a specific earlier one (a restated charter replaces the
+        # prior charter without saying so). That targets the named document only, and is labelled as packet metadata.
+        for new_id, old_ids in cur["supersedes"].items():
+            title = next((c for c in cur["clauses"] if c.doc["id"] == new_id), None)
+            if old_ids and title is not None:
+                instruments.append({"kind": "supersession", "roles": set(), "side_investors": set(), "sections": set(),
+                                    "document_ids": set(old_ids), "source": "packet_index", "by": new_id,
+                                    "text": f"Packet index: {new_id} supersedes {', '.join(old_ids)}.", "evidence": title.whole()})
         cur_by_key = {}
         for f in cur_f:
             cur_by_key.setdefault(_key(f), []).append(f)
@@ -203,6 +212,8 @@ def rights_history(rounds):
             label = f["governing_document"]["label"]
 
             def targets(i):
+                if i.get("document_ids") is not None:
+                    return f["governing_document"]["document_id"] in i["document_ids"]
                 if role == "side":
                     hit = bool(i["side_investors"] & parties) or ("side" in i["roles"] and not i["side_investors"])
                 else:
@@ -215,6 +226,17 @@ def rights_history(rounds):
                     "beneficiaries": sorted({b["party"] for b in f["beneficiaries"] if b["kind"] not in ("company", "approval_holders")}),
                     "from_round": prev["round_id"], "to_round": cur["round_id"], "from_finding": f["id"]}
             nxt = [x for x in cur_by_key.get(k, []) if x["id"] not in matched]
+            if not nxt:
+                # The same class right restated with a wider or narrower set of classes (e.g. a liquidation preference that
+                # now also covers a new series): same category and subtype, same agreement type, overlapping classes.
+                mine = {b["party"] for b in f["beneficiaries"] if b["kind"] in ("security_class", "defined_class")}
+                if not parties:
+                    same = [x for x in cur_f if x["id"] not in matched and x["category"] == f["category"] and x["subtype"] == f["subtype"]
+                            and x["governing_document"]["role"] == role and role != "side"
+                            and not any(b["kind"] == "named_investor" for b in x["beneficiaries"])]
+                    overlap = [x for x in same if mine & {b["party"] for b in x["beneficiaries"] if b["kind"] in ("security_class", "defined_class")}]
+                    # With no stated classes on one side, only an unambiguous single counterpart is matched.
+                    nxt = overlap if mine and overlap else same if len(same) == 1 else []
             explicit = {i["kind"] for i in hits}
             if "termination" in explicit or "waiver" in explicit:
                 kind = "terminated" if "termination" in explicit else "waived"
@@ -240,10 +262,14 @@ def rights_history(rounds):
                 continue
             if "supersession" in explicit:
                 inst = [i for i in hits if i["kind"] == "supersession"]
+                indexed = all(i.get("source") == "packet_index" for i in inst)
                 changes.append({**base, "to_finding": None, "classification": "terminated", "basis_kind": "superseding_agreement",
-                                "basis": f"The {cur['label']} agreement expressly supersedes the prior {role} agreement and contains no corresponding provision.",
+                                "basis": (f"The packet index records that {inst[0]['by']} supersedes {f['governing_document']['document_id']}, "
+                                          "and the superseding document contains no corresponding provision." if indexed else
+                                          f"The {cur['label']} agreement expressly supersedes the prior {role} agreement and contains no corresponding provision."),
                                 "evidence": [f["operative_rule"]["evidence"], *[i["evidence"] for i in inst]],
-                                "uncertainty": ["Confirm that no other surviving instrument preserves this right."]})
+                                "uncertainty": ["Confirm that no other surviving instrument preserves this right."]
+                                + (["Supersession is taken from the packet index, not from express language in the agreement text."] if indexed else [])})
                 continue
             if "preservation" in explicit:
                 inst = [i for i in hits if i["kind"] == "preservation"]

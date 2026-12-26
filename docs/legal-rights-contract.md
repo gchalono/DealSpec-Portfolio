@@ -26,9 +26,13 @@ HTTP (read-only, session-bound in the public demo; never allocates a demo sessio
 ## Inputs
 
 * `documents[]`: `{id, role, raw_sha256, projection_state, text, sections[{id,start,end,text}]}`. A section whose `text` does not equal `document.text[start:end]` is skipped.
-* Roles treated as **operative agreements**: `charter, spa, ira, voting, rofr, side, consent`. Other roles (`ic`, `other`, …) can be read and compared but never confer or impose rights and never establish holdings.
+* Roles treated as **operative agreements**: `charter, spa, ira, voting, rofr, side, consent`. Other roles (`ic`, `other`, …) can be read and compared but never confer or impose rights and never establish holdings. The one exception is a document of role `other` whose display name is a **Disclosure Schedule**. It is the company's stated capitalization for the purchase agreement, so it may establish holdings and outstanding counts, but never rights.
 * Clauses: one per projected line. A leading `[4.2]`, `4.2`, or `Section 4.2` sets the clause label. A labelled line with no operative language (e.g. an HTML heading `3.1 Delivery of Financial Statements`) is a heading; following unlabelled paragraphs inherit its label.
-* Holdings: one sentence per position in an operative document — `Northstar Ventures Fund I LP holds 2,000,000 Series B Preferred shares.` Purchase schedules are not treated as holdings.
+* Holdings: one sentence per position in an operative document — `Northstar Ventures Fund I LP holds 2,000,000 Series B Preferred shares.` Purchase schedules are not treated as holdings. Only holders of preferred stock are investors; stated common holdings (founders, Key Holders) are kept for approval thresholds.
+* Outstanding counts: `N shares of <class> are issued and outstanding`, or a `Total outstanding immediately following the Initial Closing: N shares of <class>, …` line. Counts stated "immediately prior to the Closing" are dropped for any class that has a post-closing count.
+* Enumerated items projected as their own lines (`(a) …`, `(b) …`) belong to the lead-in line ending in `:` that introduces them. Recognisers read them as that clause's items (restricted actions, drag-along obligations and conditions, board seats, information deliverables), and each item is cited from its own line.
+* `“X” has the meaning given in the Restated Certificate` takes X's definition from the named agreement type instead of reporting competing definitions.
+* Below a Major Investor threshold whose definition aggregates affiliates → `does_not_apply` only when the stated holdings sum exactly to the stated outstanding count of every class held, so no unlisted holder exists. Otherwise → `conditional_unknown`.
 * Optional `reviews`: `{finding_id: {fingerprint, reviewer, reviewed_at, decision: confirmed|rejected|needs_changes, rationale, conclusion?}}`.
 
 ## Canonical output (`dealspec-legal-rights-0.1`)
@@ -107,7 +111,7 @@ Category-specific `fields`:
 `{investor, finding_id, category, role: beneficiary|bound|approver, applicability: applies|does_not_apply|conditional_unknown, reason, evidence[]}`
 
 * Named rights apply only to the named investor (and are tested against any holder-specific ownership condition).
-* Major Investor / class rights are computed from stated holdings only. Missing holdings, unresolved definitions, unmeasurable measures (e.g. Registrable Securities without a conversion rule) or affiliate aggregation below threshold → `conditional_unknown`.
+* Major Investor / class rights are computed from stated holdings only. Missing holdings, unresolved definitions, unmeasurable measures (e.g. Registrable Securities without a conversion rule) or affiliate aggregation below threshold (unless the stated holdings cover every outstanding share; see Inputs) → `conditional_unknown`.
 * Approval rows say whether the investor participates in the vote. Blocking positions are computed only by the consent analysis, from stated holdings and stated outstanding shares.
 * Exclusion clauses and missing findings have no matrix rows. Non-operative sources are always `conditional_unknown`.
 
@@ -152,7 +156,7 @@ Producer: `legal_consent.analyze_action(analysis, action, investor=None)`; route
 {schema, status, snapshot_id, investor, assurance_eligible: false,
  actions[{action_key: new_financing|sale_of_company|charter_amendment|senior_securities|board_change|liquidation,
           label, completeness: complete|conditional|unresolved,
-          approval_groups[{approving_body, security_class, threshold, comparator, basis, threshold_row, matched_actions[{text, evidence}],
+          approval_groups[{approving_body, security_class, threshold, value (= threshold), comparator, basis, threshold_row, matched_actions[{text, evidence}],
                            source_finding, finding_status, review_state, condition_state: applies|conditional_unknown, condition_notes[],
                            evidence[], veto_holder?, investor_position?{state: can_block_alone|cannot_block_alone|indeterminate|not_this_investor,
                            can_approve_alone?, investor_shares?, class_outstanding?, reason, evidence[]}}],
@@ -182,7 +186,13 @@ Producer: `legal_consent.analyze_action(analysis, action, investor=None)`; route
 
 `legal_compare.rights_history(rounds)` with `rounds = [{round_id, label, documents, effective_date?}]` (chronological); route payload `legal_api.history_payload(report)`.
 
-Rounds come from a report-level `rounds[{round_id, label, effective_date?, document_ids[]}]` manifest or per-document `round_id`; without either the packet is one round (`status: "single_round_only"`, no change asserted).
+Rounds come from Claude 2's `report.financing_history.rounds[].documents[]`, a report-level `rounds[{round_id, label, effective_date?, document_ids[]}]` manifest, or per-document `round_id`. Without any of them the packet is one round (`status: "single_round_only"`, no change asserted).
+
+Superseded documents are removed from the current view (`round_scope.superseded_documents[{document_id, by, basis, evidence_text}]`) when:
+* `basis: "document_text"`: a later document says so ("supersedes …", or "the Prior Agreement shall be amended and restated in its entirety and superseded by this Agreement", with "Prior Agreement" resolved through its definition); or
+* `basis: "packet_metadata"`: the packet index lists the earlier document in a later document's `supersedes`. A restated charter replaces the prior charter without saying so. History events that rely on this carry the uncertainty "Supersession is taken from the packet index, not from express language in the agreement text."
+
+A provision restated with a wider or narrower set of classes is matched across rounds (`modified`) when the category, subtype and agreement type agree and the classes overlap, or when it is the only candidate. Named-investor rights still need an exact match.
 
 ```text
 {schema, status, rounds[{round_id, label, effective_date, effective_date_state, snapshot_fingerprint, counts, documents[{document_id, raw_sha256, role}]}],

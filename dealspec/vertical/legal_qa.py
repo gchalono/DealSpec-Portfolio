@@ -156,7 +156,10 @@ def _from_findings(analysis, findings, investors):
 
 
 def _category(analysis, cat, investors):
-    fs = [f for f in analysis["findings"] if f["category"] == cat and f["status"] != "missing"]
+    fs = [f for f in analysis["findings"] if f["status"] != "missing" and (
+        f["category"] == cat
+        # side-letter rights in this area (e.g. information rights granted by letter) answer the same question
+        or (f["category"] == "side_letter_mfn" and (f["fields"].get("affects_category") or {}).get("value") == cat))]
     if cat == "drag_along":
         fs = [f for f in fs if f["subtype"] == "drag_along"] or fs
     label = L.CATEGORIES[cat] if isinstance(L.CATEGORIES, dict) else cat
