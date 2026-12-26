@@ -1,0 +1,48 @@
+/* Financing Documents (Claude 2). Scoped to .docs-* and mark.doc-cite; no shared-token edits. */
+.docs-layout{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(220px,280px);gap:16px;align-items:start;margin-top:16px}
+.docs-library,.docs-refs{padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.docs-viewer{padding:20px 24px;min-width:0}
+.docs-sample-note{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-modeled-bg);color:var(--ds-modeled);font-size:12px;line-height:1.45;margin-bottom:14px}
+.docs-group h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-text-secondary);margin:14px 0 6px}
+.docs-group ul,.docs-ref-list,.docs-outline ol{list-style:none;margin:0;padding:0}
+.docs-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ds-text);cursor:pointer;font:inherit}
+.docs-item:hover{background:var(--ds-bg-subtle);border-color:var(--ds-line)}
+.docs-item.active{background:var(--ds-bg-selected);border-color:var(--ds-action)}
+.docs-item-title{font-size:13px;font-weight:600;line-height:1.35}
+.docs-item-meta{font-size:11px;color:var(--ds-text-secondary)}
+.docs-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.docs-head h2{margin:2px 0 0;font-size:20px}
+.docs-tags{display:flex;gap:6px;flex-wrap:wrap}
+.docs-banner{margin:12px 0;padding:8px 12px;border-left:3px solid var(--ds-modeled);background:var(--ds-modeled-bg);font-size:13px}
+.docs-cite{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:10px 12px;border:1px solid #d9b400;border-radius:8px;background:#fff8d6;font-size:13px}
+.docs-cite p{flex-basis:100%;margin:0;font-size:12px}
+.docs-cite.stale{border-color:var(--ds-attention);background:var(--ds-attention-bg)}
+.docs-cite .button{margin-left:auto}
+.docs-provenance,.docs-outline{margin:10px 0;font-size:13px}
+.docs-provenance summary,.docs-outline summary{cursor:pointer;color:var(--ds-action);font-weight:600}
+.docs-provenance dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:10px 0}
+.docs-provenance dt{color:var(--ds-text-secondary)}
+.docs-provenance dd{margin:0;overflow-wrap:anywhere}
+.docs-prov-list{font-size:12px;padding-left:18px}
+.docs-outline ol{columns:2;column-gap:16px;margin-top:8px}
+.docs-outline li{break-inside:avoid;padding:2px 0}
+.docs-body{margin-top:16px;padding-top:12px;border-top:1px solid var(--ds-line);font-family:var(--ds-value-font,Georgia,"Times New Roman",serif);font-size:15px;line-height:1.65;color:var(--ds-text)}
+.docs-body h1{font-size:20px;text-align:center;margin:18px 0 12px}
+.docs-body h2{font-size:16px;margin:20px 0 6px}
+.docs-body h3,.docs-body h4{font-size:15px;margin:14px 0 4px}
+.docs-body p{margin:0 0 10px}
+.docs-body h2,.docs-body h3,.docs-body h4{scroll-margin-top:80px}
+.docs-body .docs-section-focus{background:var(--ds-bg-selected)}
+.docs-table-wrap{overflow-x:auto;margin:10px 0 16px}
+.docs-table{border-collapse:collapse;width:100%;font-size:14px}
+.docs-table th,.docs-table td{border:1px solid var(--ds-line-strong);padding:6px 8px;text-align:left;vertical-align:top}
+.docs-table td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+mark.doc-cite{background:#ffe27a;color:inherit;padding:1px 0;border-radius:2px;box-shadow:0 0 0 2px #ffe27a}
+[data-cited="true"]{outline:2px solid #d9b400;outline-offset:3px;border-radius:2px}
+.docs-refs h2{font-size:15px;margin:0 0 8px}
+.docs-refs h3{font-size:13px;margin:16px 0 4px}
+.docs-ref-list li{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-bottom:1px solid var(--ds-line);font-size:12px}
+.docs-ref-actions{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.view-source{text-align:left}
+@media (max-width:1180px){.docs-layout{grid-template-columns:minmax(190px,230px) minmax(0,1fr)}.docs-refs{grid-column:1 / -1;position:static;max-height:none}}
+@media (max-width:760px){.docs-layout{grid-template-columns:minmax(0,1fr)}.docs-library{position:static;max-height:none}.docs-viewer{padding:16px}.docs-outline ol{columns:1}}

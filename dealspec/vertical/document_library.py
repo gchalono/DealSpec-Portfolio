@@ -333,13 +333,8 @@ def build_index(report, raw_by_id, manifest=None):
         if ref.get("raw_sha256") and ref["raw_sha256"] != doc.get("raw_sha256"):
             continue
         raw = raw_by_id[doc["id"]]
-        span = None
-        if ref.get("source_intervals"):
-            text, runs, _ = _projection(doc)
-            span = _raw_span(raw, text, runs, ref["start"], ref["end"])
-        if span is None:
-            text, runs, _ = _projection(doc)
-            span = _raw_span(raw, text, runs, ref["start"], ref["end"])
+        text, runs, _ = _projection(doc)
+        span = _raw_span(raw, text, runs, ref["start"], ref["end"])
         if span is None:
             continue
         citations[key] = make_citation(doc, raw, metas[doc["id"]], span[0], span[1], report.get("snapshot_id"),
@@ -414,6 +409,12 @@ def annotate_report(report, raw_by_id, manifest=None):
         out["documents"].append(annotated)
     out["citation_index"] = {"schema": CITATION_SCHEMA, "snapshot_id": report.get("snapshot_id"), "citations": citations}
     out["investors"] = _investors(report, raw_by_id, manifest)
+    sample_ids = {e["document_id"] for e in manifest.get("documents", [])}
+    present = [d for d in report.get("documents") or [] if d.get("id") in sample_ids]
+    out["sample_packet"] = ({"packet_id": manifest.get("packet_id"), "packet_version": manifest.get("packet_version"),
+                             "label": manifest.get("label"), "company": manifest["company"]["name"],
+                             "round": manifest["financing"]["round"], "documents_present": len(present),
+                             "documents_expected": len(sample_ids)} if present else None)
     return out
 
 
