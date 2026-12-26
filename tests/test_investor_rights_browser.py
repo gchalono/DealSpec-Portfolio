@@ -172,7 +172,7 @@ class InvestorRightsBrowserTests(unittest.TestCase):
             expect(board.locator("td").nth(1)).to_contain_text("Does not receive")
             expect(matrix.locator('tr[data-relation="investor_specific"]', has_text="Management rights letter").first).to_be_visible()
             expect(matrix.locator('tr[data-relation="same"]').first).to_be_visible()
-            page.wait_for_load_state("networkidle")  # AI panels load after first render
+            page.wait_for_timeout(2000)  # AI panels load and re-render after the first paint
             shot(page, "04-compare-investors.png", page.locator(".rx-matrix-card"))
             page.locator('[data-rx-compare="Illustrative Angel LLC"]').uncheck()
             expect(matrix.locator("thead th")).to_have_count(3)
