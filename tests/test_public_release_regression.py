@@ -75,7 +75,7 @@ class PublicReleaseRegressionTests(unittest.TestCase):
         status, _, body = self.request("GET", "/api/snapshot")
         self.assertEqual(status, 503)
 
-    def test_capacity_returns_503_after_only_session_is_allocated(self):
+    def test_capacity_returns_503_after_two_sessions_are_allocated(self):
         first_cookie, first = self.allocate()
         second_cookie, second = self.allocate()
         status, set_cookie, body = self.request("GET", "/api/snapshot")
