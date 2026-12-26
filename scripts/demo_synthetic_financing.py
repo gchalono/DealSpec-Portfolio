@@ -114,7 +114,7 @@ def main() -> None:
                 page.wait_for_timeout(8000)
                 page.locator('#nav [data-page="packet-analysis"]').click()
                 expect(page.locator("h2").filter(
-                    has_text="Authentic schedule candidates"
+                    has_text="Transaction Overview"
                 )).to_be_visible()
                 expect(page.locator(".schedule-decision")).to_have_count(5)
                 page.locator('[data-source-candidate]').first.click()
