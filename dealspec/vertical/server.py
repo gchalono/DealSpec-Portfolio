@@ -358,6 +358,23 @@ class Workspace:
         from .legal_rights import analyze_report
         return analyze_report(self.current())
 
+    def legal_consent(self, investor=None):
+        from .legal_api import consent_payload
+        return consent_payload(self.legal_rights(), investor)
+
+    def legal_compare(self, investors):
+        from .legal_compare import compare_investors
+        return compare_investors(self.legal_rights(), investors)
+
+    def rights_history(self):
+        from .legal_api import history_payload
+        return history_payload(self.current())
+
+    def ask(self, body, interpreter=None):
+        """Document-grounded answer; deterministic unless an operator configured a model interpreter."""
+        from .legal_qa import workspace_answer
+        return workspace_answer(self.current(), body, interpreter)
+
     def render_original_document(self, body):
         """Explicitly render one exact authorized HTML upload into review evidence."""
         if not isinstance(body, dict) or set(body) != {"snapshot_id", "document_id"}:
@@ -981,7 +998,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/health":
                 self.send_json({"status":"ok","mode":"public-synthetic-demo" if public_demo else "local"});return
             if public_demo:
-                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis"}:
+                if path not in {"/","/app.js","/style.css","/api/snapshot","/api/report","/api/original-candidate-evidence","/api/provisional-schedule-analysis","/api/provisional-schedule-report","/api/legal-rights","/api/rights-analysis","/api/consent-analysis","/api/legal-compare","/api/rights-history"}:
                     self.send_json({"error":"not found"},404);return
                 # Static page, script and stylesheet requests must not allocate scarce
                 # workspaces. Create the session when the application first asks for
@@ -1041,6 +1058,25 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if path=="/api/legal-rights":
                 with workspace.lock:self.send_json(workspace.legal_rights())
                 return
+            if path in ("/api/consent-analysis","/api/legal-compare"):
+                try:
+                    query=parse_qs(urlparse(self.path).query,strict_parsing=False)
+                    if set(query)-{"investor"}:raise ValueError("unsupported query")
+                    names=query.get("investor",[])
+                    if len(names)>4 or any(len(n)>200 for n in names):raise ValueError("too many investors")
+                    with workspace.lock:
+                        if path=="/api/consent-analysis":
+                            if len(names)>1:raise ValueError("one investor at most")
+                            result=workspace.legal_consent(names[0] if names else None)
+                        else:
+                            if len(names)<2:raise ValueError("select two to four investors")
+                            result=workspace.legal_compare(names)
+                except ValueError as exc:
+                    self.send_json({"error":str(exc)},400);return
+                self.send_json(result);return
+            if path=="/api/rights-history":
+                with workspace.lock:self.send_json(workspace.rights_history())
+                return
             if path=="/api/rights-analysis":
                 from .legal_rights_view import presentation_view
                 with workspace.lock:analysis=workspace.legal_rights()
@@ -1061,7 +1097,7 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
             if public_demo:
                 if self.path in {"/api/ingest","/api/render-original","/api/demo"}:
                     self.send_json({"error":"This public sandbox uses its preloaded fictional packet; document upload and reset are disabled."},403);return
-                if self.path not in {"/api/review","/api/correct-fact","/api/provisional-schedule-analysis","/api/source-evidence-options","/api/demo-revise-source"}:
+                if self.path not in {"/api/review","/api/correct-fact","/api/provisional-schedule-analysis","/api/source-evidence-options","/api/demo-revise-source","/api/ask"}:
                     self.send_json({"error":"not found"},404);return
                 try:workspace.bind(self,create=False)
                 except PermissionError:
@@ -1102,6 +1138,9 @@ def handler(workspace,*,issuance_reader=None,tranche_reader=None,public_demo=Fal
                     elif self.path=="/api/demo":
                         if set(body)!={"snapshot_id"}:raise ValueError("snapshot_id required")
                         result=workspace.ingest({"documents":sample(),"snapshot_id":body["snapshot_id"]})
+                    elif self.path=="/api/ask":
+                        from .legal_llm import from_environment
+                        result=workspace.ask(body,from_environment(public_demo=public_demo))
                     elif self.path=="/api/question":
                         if set(body)!={"snapshot_id","question"}:raise ValueError("question and snapshot required")
                         s=workspace.current()

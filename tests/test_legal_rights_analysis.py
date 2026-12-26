@@ -857,5 +857,173 @@ class RightsHistoryTests(unittest.TestCase):
         self.assertTrue(c["changed_terms"])
 
 
+class AskDealSpecTests(BaseCase):
+    def ask(self, q, **kw):
+        from dealspec.vertical.legal_qa import answer_question
+        return answer_question(self.out, self.docs, q, **kw)
+
+    def assert_grounded(self, r):
+        self.assertEqual(r["mode"], "deterministic_demo")
+        self.assertIn("No language model was called", r["mode_note"])
+        self.assertTrue(r["answer"]["paragraphs"])
+        for p in r["answer"]["paragraphs"]:
+            self.assertTrue(p["supported"])
+            for ev in p["citations"]:
+                doc = next(d for d in self.docs if d["id"] == ev["document_id"])
+                self.assertEqual((doc["text"][ev["start"]:ev["end"]], doc["raw_sha256"]), (ev["quote"], ev["raw_sha256"]))
+
+    def test_drag_along_answer_is_cited(self):
+        r = self.ask("What are the drag-along terms?")
+        self.assertEqual((r["status"], r["supporting_finding_ids"]), ("answered", ["voting:3.1:drag_along"]))
+        self.assert_grounded(r)
+
+    def test_consent_answer_states_position_and_never_authorizes(self):
+        r = self.ask("Can Northstar block a sale of the company?")
+        self.assert_grounded(r)
+        text = " ".join(p["text"] for p in r["answer"]["paragraphs"])
+        self.assertIn("cannot withhold this approval alone", text)
+        self.assertIn("does not determine", text)
+        self.assertEqual(r["consent_conclusion"], "approvals_identified_not_authorized")
+
+    def test_investor_specific_information_rights(self):
+        r = self.ask("What information rights does Harbor have?")
+        self.assert_grounded(r)
+        self.assertEqual(r["scope"]["investors"], [HARBOR])
+        self.assertIn("120 days", r["answer"]["paragraphs"][0]["text"])
+
+    def test_conflict_is_surfaced_not_resolved(self):
+        r = self.ask("What is the liquidation preference?")
+        self.assertTrue(any("inconsistently" in u["text"] for u in r["uncertainty"]))
+
+    def test_financial_and_unrelated_questions_are_out_of_scope(self):
+        self.assertEqual(self.ask("How much will Northstar receive in a $50M exit?")["status"], "out_of_scope")
+        self.assertEqual(self.ask("What's the weather tomorrow?")["status"], "out_of_scope")
+
+    def test_history_without_rounds_is_insufficient(self):
+        r = self.ask("How did Harbor's rights change from the prior round?")
+        self.assertEqual(r["status"], "insufficient_evidence")
+
+    def test_history_with_rounds_is_answered_from_change_records(self):
+        prior_dir = FIXTURES / "prior_round"
+        from dealspec.vertical.legal_api import history_payload
+        prior = [ingest_document("prior-" + k.replace("_", "-"), {"role": r, "format": "text", "content": (prior_dir / f"{k}.txt").read_text()})
+                 for k, r in (("ira", "ira"), ("side_harbor", "side"), ("spa", "spa"))]
+        h = history_payload(rounds=[{"round_id": "a", "label": "Series A", "documents": prior},
+                                    {"round_id": "b", "label": "Series B", "documents": self.docs}])
+        from dealspec.vertical.legal_qa import answer_question
+        r = answer_question(self.out, prior + self.docs, "How did Harbor's rights change from the prior round?", history=h)
+        self.assertEqual(r["status"], "answered")
+        text = " ".join(p["text"] for p in r["answer"]["paragraphs"])
+        self.assertIn("terminated", text)
+        self.assertIn("Omission is not termination", text)
+
+    def test_tampered_citation_is_removed(self):
+        from dealspec.vertical.legal_qa import verify_citations
+        paras = [{"text": "x", "citations": [dict(finding(self.out, "voting:3.1:drag_along")["operative_rule"]["evidence"], quote="forged")], "basis": "source"}]
+        self.assertEqual(len(verify_citations(paras, self.docs)), 1)
+        self.assertFalse(paras[0]["supported"])
+
+
+class LegalInterpreterTests(BaseCase):
+    def interp(self, response, **kw):
+        from dealspec.vertical.legal_llm import LegalInterpreter
+        calls = []
+
+        def transport(req):
+            calls.append(req)
+            return json.dumps(response) if not isinstance(response, str) else response
+        return LegalInterpreter(transport, model="test-model", **kw), calls
+
+    def grounded(self):
+        from dealspec.vertical.legal_qa import answer_question
+        return answer_question(self.out, self.docs, "What information rights does Harbor have?")
+
+    def test_requires_authorization_and_source_permission(self):
+        i, calls = self.interp({"paragraphs": []}, authorized=True)
+        with self.assertRaises(PermissionError):
+            i.rephrase(self.grounded(), self.docs, self.out)
+        self.assertEqual(calls, [])
+
+    def test_accepts_cited_paraphrase_as_provisional(self):
+        i, _ = self.interp({"paragraphs": [{"text": "Harbor Seed Partners LP receives annual audited statements within 120 days.", "citations": ["E1"]}]},
+                           authorized=True, source_processing_permitted=True)
+        r = i.rephrase(self.grounded(), self.docs, self.out)
+        self.assertEqual((r["mode"], r["review"]["state"], r["interpretation"]["status"]), ("live_model", "model_generated", "proposed"))
+        self.assertTrue(r["answer"]["grounding_paragraphs"])
+
+    def test_rejects_uncited_invented_numbers_and_parties(self):
+        i, _ = self.interp({"paragraphs": [
+            {"text": "Harbor gets statements within 30 days.", "citations": ["E1"]},
+            {"text": "Harbor has information rights.", "citations": []},
+            {"text": "Acme Capital LLC also receives them.", "citations": ["E1"]},
+            {"text": "Harbor has information rights.", "citations": ["E99"]}]}, authorized=True, source_processing_permitted=True)
+        r = i.rephrase(self.grounded(), self.docs, self.out)
+        self.assertEqual(r["mode"], "deterministic_demo")
+        self.assertEqual(len(r["interpretation"]["rejected"]), 4)
+
+    def test_never_enabled_in_public_demo(self):
+        from dealspec.vertical.legal_llm import from_environment
+        self.assertIsNone(from_environment(public_demo=True))
+
+
+class LegalRouteTests(unittest.TestCase):
+    def test_local_routes(self):
+        from dealspec.vertical.server import Workspace
+        ws = Workspace(":memory:")
+        try:
+            documents = {k.replace("_", "-"): {"role": ROLES[k], "format": "text", "content": t} for k, t in texts().items()}
+            ws.ingest({"mode": "real", "documents": documents})
+            consent = ws.legal_consent(NORTHSTAR)
+            self.assertEqual([a["action_key"] for a in consent["actions"]],
+                             ["new_financing", "sale_of_company", "charter_amendment", "senior_securities", "board_change", "liquidation"])
+            self.assertEqual(ws.rights_history()["status"], "single_round_only")
+            self.assertEqual(ws.legal_compare([NORTHSTAR, HARBOR])["schema"], "dealspec-investor-comparison-0.1")
+            sid = ws.current()["snapshot_id"]
+            self.assertEqual(ws.ask({"question": "What are the drag-along terms?", "snapshot_id": sid})["status"], "answered")
+            with self.assertRaises(ValueError):
+                ws.ask({"question": "What are the drag-along terms?", "snapshot_id": "stale"})
+        finally:
+            ws.close()
+
+    def test_public_demo_legal_routes_are_session_bound(self):
+        from dealspec.vertical.server import DealSpecHTTPServer, PublicDemoWorkspaceRouter, handler
+        router = PublicDemoWorkspaceRouter(max_sessions=2, idle_seconds=300)
+        server = DealSpecHTTPServer(("127.0.0.1", 0), handler(router, public_demo=True))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        host, port = server.server_address
+
+        def call(method, path, cookie=None, body=None):
+            conn = http.client.HTTPConnection(host, port, timeout=5)
+            headers = {"Cookie": cookie} if cookie else {}
+            if body is not None:
+                headers["Content-Type"] = "application/json"
+            conn.request(method, path, body=json.dumps(body) if body is not None else None, headers=headers)
+            r = conn.getresponse()
+            result = (r.status, r.getheader("Set-Cookie"), r.read())
+            conn.close()
+            return result
+        try:
+            for path in ("/api/consent-analysis", "/api/rights-history", "/api/legal-compare?investor=a&investor=b"):
+                self.assertEqual(call("GET", path)[0], 403)
+            self.assertEqual(call("POST", "/api/ask", body={"question": "x", "snapshot_id": "x"})[0], 403)
+            self.assertEqual(len(router._sessions), 0)
+            _, cookie, snap = call("GET", "/api/snapshot")
+            cookie = cookie.split(";", 1)[0]
+            sid = json.loads(snap)["snapshot_id"]
+            self.assertEqual(call("GET", "/api/consent-analysis", cookie)[0], 200)
+            self.assertEqual(call("GET", "/api/rights-history", cookie)[0], 200)
+            self.assertEqual(call("GET", "/api/legal-compare?investor=a", cookie)[0], 400)
+            status, _, body = call("POST", "/api/ask", cookie, {"question": "What are the drag-along terms?", "snapshot_id": sid})
+            self.assertEqual(status, 200)
+            out = json.loads(body)
+            self.assertEqual(out["mode"], "deterministic_demo")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+            router.close()
+
+
 if __name__ == "__main__":
     unittest.main()

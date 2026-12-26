@@ -219,6 +219,7 @@ def rights_history(rounds):
                 inst = [i for i in hits if i["kind"] in ("termination", "waiver")]
                 changes.append({**base, "to_finding": nxt[0]["id"] if nxt else None, "classification": kind,
                                 "basis": f"Express {inst[0]['kind']} language in {cur['label']}.",
+                                "basis_kind": "waiver" if kind == "waived" else "amendment",
                                 "evidence": [f["operative_rule"]["evidence"], *[i["evidence"] for i in inst]], "uncertainty": []})
                 if nxt:
                     matched.add(nxt[0]["id"])
@@ -229,7 +230,7 @@ def rights_history(rounds):
                 same = _terms(f) == _terms(g)
                 unc = [] if g["status"] == "supported" and f["status"] == "supported" else [
                     f"Source finding status: {f['id']} {f['status']}, {g['id']} {g['status']}."]
-                changes.append({**base, "to_finding": g["id"], "classification": "continued" if same else "modified",
+                changes.append({**base, "to_finding": g["id"], "classification": "continued" if same else "modified", "basis_kind": "operative_provision",
                                 "basis": ("Same provision terms in both rounds." if same else "Provision present in both rounds with different stated terms."),
                                 "changed_terms": [] if same else sorted(x for x in ("fields", "thresholds", "conditions", "exceptions")
                                                                          if _terms(f)[x] != _terms(g)[x]),
@@ -237,18 +238,18 @@ def rights_history(rounds):
                 continue
             if "supersession" in explicit:
                 inst = [i for i in hits if i["kind"] == "supersession"]
-                changes.append({**base, "to_finding": None, "classification": "terminated",
+                changes.append({**base, "to_finding": None, "classification": "terminated", "basis_kind": "superseding_agreement",
                                 "basis": f"The {cur['label']} agreement expressly supersedes the prior {role} agreement and contains no corresponding provision.",
                                 "evidence": [f["operative_rule"]["evidence"], *[i["evidence"] for i in inst]],
                                 "uncertainty": ["Confirm that no other surviving instrument preserves this right."]})
                 continue
             if "preservation" in explicit:
                 inst = [i for i in hits if i["kind"] == "preservation"]
-                changes.append({**base, "to_finding": None, "classification": "continued",
+                changes.append({**base, "to_finding": None, "classification": "continued", "basis_kind": "operative_provision",
                                 "basis": f"Express preservation language in {cur['label']}; the provision remains in the earlier instrument.",
                                 "evidence": [f["operative_rule"]["evidence"], *[i["evidence"] for i in inst]], "uncertainty": []})
                 continue
-            changes.append({**base, "to_finding": None, "classification": "indeterminate",
+            changes.append({**base, "to_finding": None, "classification": "indeterminate", "basis_kind": "absence_only",
                             "basis": f"Not found in the {cur['label']} documents, and no termination, waiver, supersession or preservation language "
                                      "addresses it. Omission is not termination.",
                             "evidence": [f["operative_rule"]["evidence"]],
@@ -261,14 +262,14 @@ def rights_history(rounds):
                     changes.append({"right_key": list(_key(g)), "category": g["category"], "subtype": g["subtype"],
                                     "beneficiaries": sorted({b["party"] for b in g["beneficiaries"] if b["kind"] not in ("company", "approval_holders")}),
                                     "from_round": prev["round_id"], "to_round": cur["round_id"], "from_finding": None, "to_finding": g["id"],
-                                    "classification": "indeterminate",
+                                    "classification": "indeterminate", "basis_kind": "absence_only",
                                     "basis": f"Recognised in the {cur['label']} documents, but no earlier {role} document was supplied, so whether it is new cannot be determined.",
                                     "evidence": [g["operative_rule"]["evidence"]], "uncertainty": [f"Earlier-round {role} document not supplied."]})
                     continue
                 changes.append({"right_key": list(_key(g)), "category": g["category"], "subtype": g["subtype"],
                                 "beneficiaries": sorted({b["party"] for b in g["beneficiaries"] if b["kind"] not in ("company", "approval_holders")}),
                                 "from_round": prev["round_id"], "to_round": cur["round_id"], "from_finding": None, "to_finding": g["id"],
-                                "classification": "added", "basis": f"First recognised in the {cur['label']} documents.",
+                                "classification": "added", "basis_kind": "operative_provision", "basis": f"First recognised in the {cur['label']} documents.",
                                 "evidence": [g["operative_rule"]["evidence"]],
                                 "uncertainty": [] if g["status"] == "supported" else [f"Source finding is {g['status']}."]})
     return {"schema": HISTORY_SCHEMA,
