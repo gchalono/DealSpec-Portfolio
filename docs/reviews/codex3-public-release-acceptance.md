@@ -57,3 +57,24 @@ GitHub compare results show #3 and #6 each add a distinct test file. #5 changes 
 4. Keep the demo link unpublished until the live journey and health check pass.
 
 The code-level review supports a synthetic-only portfolio release. Deployment and live-site verification remain outstanding; no confirmed release-blocking application defect was found.
+
+
+## Priority 2 — Private PR #122 narrow acceptance
+
+**PASS** for the narrowly scoped authenticated synthetic API conclusion envelope. This is not a public API approval or independent financial assurance.
+
+- Repository/PR: `gchalono/DealSpec#122`, open draft, based on `main`.
+- Exact candidate: `4380e9bce89396aef048770bb1052b10ce28d115`; tree `26fcfeca56f8b9be39f536cd3b418f7f16f40f1c`. Independently confirmed from GitHub commit/tree metadata.
+- Changed files: `dealspec/vertical/server.py` and `tests/test_issuance_ui.py`.
+- Hosted run 51869086994 completed successfully on the exact candidate. Independently checked the job and all steps: regression suite, synthetic operative-terms evaluation, frontend syntax, and Chromium browser E2E all succeeded.
+
+### Claims verified
+
+- The conclusion schema is `dealspec-source-linked-issuance-conclusion-0.1`, with current provisional and invalidated historical status.
+- The API reader closes over an operator-selected issuance ID and a read credential requested with `getpass`; the server binds to `127.0.0.1`. EvidenceStore authenticates the read token before retrieving and replaying the stored calculation. The unauthenticated local browser reader explicitly rejects non-synthetic sources.
+- The returned value fields preserve exact decimal strings from the existing deterministic issuance reconciliation: calculated USD `"250"`, stated USD `"255"`, difference `"5"`. The end-to-end assertion checks these exact strings.
+- The response includes the persisted breakdown, source authentication/raw hash and projection hash, packet fingerprint/version metadata, citations with exact source quote, and reviewer IDs/actors/credential IDs/timestamps.
+- EvidenceStore replay re-evaluates active source and operative review dependencies, checks method/policy/implementation identity, and marks changed or invalid dependencies historical with a reason. The test withdraws an approval and asserts `invalidated_historical` with `source_or_review_dependency_invalid`; it then revokes the analyst credential and verifies denial.
+- The integrated public portfolio JavaScript was checked for the private endpoint path and contains no `/api/issuance-calculation` call or proxy URL. Its synthetic fallback remains independent.
+
+No code or candidate branch was modified during this acceptance. No authentic documents were used.
